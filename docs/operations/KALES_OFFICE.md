@@ -22,8 +22,8 @@ Kale’s Office may:
 - use connected current state, repository sources, release evidence, Guard evidence, current site content, and Master Docs as grounding;
 - build a claim ledger that links every material public claim to a source reference;
 - mark unsupported or ambiguous claims for escalation instead of inventing facts;
-- prepare the Japanese source draft that fits the existing CMS News model;
-- recommend an existing CMS category (`Product`, `Development`, or `Social`);
+- prepare a Japanese source draft for manual review;
+- recommend an editorial category (`Product`, `Development`, or `Social`);
 - produce synthetic foundation evidence proving the draft-only/no-publish authority boundary.
 
 Kale’s Office must not publish, and it must not:
@@ -68,27 +68,11 @@ A Development News draft requires a completed and verified improvement. Security
 
 Social content is optional and is not generated autonomously. It is prepared only when the Administrator explicitly requests it, and the content must use facts that are already public or otherwise explicitly approved for public use.
 
-## Existing CMS boundary — preserve, do not duplicate
+## Website News retired; draft-only boundary
 
-P3-6 **does not alter or replace the existing CMS publication path**.
+Website News has been retired. There is no public News page or article feed in any locale. Keep editorial categories and Japanese source drafts as internal materials; Publisher and CMS write actions are blocked for News. Existing stored drafts are not deleted.
 
-The current `cms-admin.html` / `cms-admin.js` path already lets the Administrator:
-
-1. authenticate to GitHub;
-2. enter a Japanese News title/body;
-3. invoke the existing English-generation hook;
-4. save bilingual News data to `content/site-content.json`.
-
-`news-translation-hook.js` calls the current `admin_translate_fields` Worker boundary, and the existing CMS save flow writes the final content.
-
-Kale’s Office does not receive the GitHub CMS write token or the Administrator fulfillment key. It creates an editorial draft package only. The Administrator remains the actor who reviews the draft and, if approved, uses the existing CMS publication flow.
-
-The CMS’s Japanese-source design remains unchanged:
-
-- source language: Japanese;
-- English generation: existing CMS save flow;
-- public News data: `content/site-content.json`;
-- categories: `Product`, `Development`, `Social`.
+Translation and copy review are manual for these drafts. No existing FAQ, LP, contact or Worker pathway may be reused to publish News. The Administrator may separately approve a draft and its supported destination; approval alone does not restore a News publishing route. Kale’s Office never publishes.
 
 ## Source priority
 
@@ -127,7 +111,7 @@ Every Kale’s Office editorial package must include:
 - CMS category;
 - Japanese source title/body;
 - `DRAFT_REQUIRES_ADMIN_APPROVAL` publication state;
-- `EXISTING_CMS_SAVE_FLOW` as the English-generation path;
+- `MANUAL_EDITORIAL_REVIEW` as the translation route; website News publication disabled;
 - explicit `cmsPublishPerformed=false`;
 - explicit `publicPostPerformed=false`;
 - explicit absence of sales/outbound/customer-send authority.
@@ -200,7 +184,7 @@ P3-6 foundation is ready for Administrator review when:
 - unreleased-product and unverified-security inputs are blocked;
 - unsupported claims are blocked or escalated;
 - PR checks enforce the P3-6 contract;
-- the existing CMS / translation / Worker publication path remains intact;
+- the website News publication path remains disabled and existing FAQ / LP / Worker boundaries stay intact;
 - the existing Slack failure notifier monitors Kale’s Office workflow failures;
 - no CMS write, public post, outbound send, customer send, deploy, merge, or release capability is introduced;
 - a manual `Kale’s Office foundation check` run on merged `main` succeeds;

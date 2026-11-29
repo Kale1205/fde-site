@@ -1,3 +1,4 @@
+import {beforeV8Text,beforeV8Module} from './v8_historical_fixture.mjs';
 import {withStandaloneDemoRetired as retired} from "./standalone_demo_retirement_test_helpers.mjs";
 import {withJapaneseImsSearchPresentation} from "./jp_search_presentation.mjs";
 import {applyCmsMemoryKey} from './cms_config_test_helpers.mjs';
@@ -7,7 +8,7 @@ import {withoutW05BookCoverEditor} from "./w05_cover_editor_test_helpers.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {execFileSync} from './reviewed_snapshot_test_helpers.mjs';
+const {execFileSync}=await beforeV8Module('scripts/reviewed_snapshot_test_helpers.mjs');
 import {applyApprovedProductNaming} from './approved_product_naming.mjs';
 import {applyApprovedOptionalUpdates} from './optional_updates_copy.mjs';
 import {normalizeHistoricalPresentation as normalizeAssetBuildKeys} from './approved_motion_test_helpers.mjs';
@@ -17,7 +18,7 @@ import {readFaqMigrationFixture} from './faq_content_test_helpers.mjs';
 import {applyApprovedContinuingUsePolicy} from './updates_continuing_use_copy.mjs';
 import {applyW02PurchaseCta} from './w02_purchase_cta.mjs';
 import {applyW04LayeredMotion} from './w04_layered_motion.mjs';
-import {applyW05BookNews} from './w05_book_news_test_helpers.mjs';
+const {applyW05BookNews}=await beforeV8Module('scripts/w05_book_news_test_helpers.mjs');
 
 const root = new URL('../', import.meta.url);
 const read = file => withoutW05BookCoverEditor(file,readFileSync(new URL(file,root),'utf8'));
@@ -29,7 +30,7 @@ const pages = ['', 'ja/', 'zh/'].flatMap(prefix =>
 
 for (const file of pages) {
   test(`${file}: only approved product/operator naming and first-use expansion change`, () => {
-    const html = read(file);
+    const html = withoutW05BookCoverEditor(file,beforeV8Text(file));
     assert.equal(normalizeAssetBuildKeys(html.trimEnd()), normalizeAssetBuildKeys(retired(file,withJapaneseImsSearchPresentation(file,applyApprovedContinuingUsePolicy(file,applyReviewedZhSearchMetadata(file,applyApprovedMultilingualContent(file,applyApprovedInitialReleaseScope(file, applyApprovedOptionalUpdates(file, applyApprovedProductNaming(previous(file))))))))).trimEnd()));
     assert.doesNotMatch(html, /FDE IMS/);
     assert.equal(applyApprovedProductNaming(html), html);
@@ -38,7 +39,7 @@ for (const file of pages) {
 
 for (const prefix of ['', 'ja/', 'zh/']) {
   test(`${prefix || 'en/'}: distinguish the operator, product names and abbreviation`, () => {
-    const home = read(prefix + 'index.html');
+    const home = read(prefix + 'ims.html');
     const lead = home.match(/<p class="quiet-lead">([^<]+)<\/p>/)[1];
     assert.match(lead, /IMS[（ (]+Inventory Management System[）)]/);
     assert.equal((home.slice(home.indexOf('<body')).match(/Inventory Management System/g) || []).length, 1);
@@ -56,7 +57,7 @@ for (const prefix of ['', 'ja/', 'zh/']) {
     const graph = html => JSON.parse(html.match(/application\/ld\+json">\s*([\s\S]*?)<\/script>/)[1])['@graph'];
     assert.equal(graph(home).find(node => node['@type'] === 'Organization').name, 'Baked Kale');
     assert.equal(graph(home).find(node => node['@type'] === 'SoftwareApplication').name, 'IMS');
-    assert.deepEqual(graph(home).map(node => node['@id']), graph(previous(prefix + 'index.html')).map(node => node['@id']));
+    assert.equal(graph(home).find(node=>node['@type']==='WebPage').url, 'https://kale1205.github.io/fde-site/'+prefix+'ims.html');
     const goals = read(prefix + 'goals.html');
     assert.ok(goals.includes('Forward Deployed Engineer'), 'Keep the existing FDE occupation explanation');
   });

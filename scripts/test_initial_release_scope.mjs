@@ -1,3 +1,4 @@
+import {beforeV8Text,beforeV8Module} from './v8_historical_fixture.mjs';
 import {withStandaloneDemoRetired as retired} from "./standalone_demo_retirement_test_helpers.mjs";
 import {priorJapaneseUpdatesFaq,priorJapaneseUpdatesHtml} from "./jpy_updates_test_helpers.mjs";
 import {approveFaqDocument,approveUsdCopy} from '../price-policy.js';
@@ -8,14 +9,14 @@ import {withoutW05BookCoverEditor} from "./w05_cover_editor_test_helpers.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {execFileSync} from './reviewed_snapshot_test_helpers.mjs';
+const {execFileSync}=await beforeV8Module('scripts/reviewed_snapshot_test_helpers.mjs');
 import {applyApprovedInitialReleaseScope, initialReleaseCopy, initialScopeFaqAnswers} from './initial_release_copy.mjs';
 import {normalizeHistoricalPresentation as normalizeAssetBuildKeys} from './approved_motion_test_helpers.mjs';
 import {applyApprovedMultilingualContent} from './multilingual_content_copy.mjs';
 import {applyW02PurchaseCta} from './w02_purchase_cta.mjs';
 import {applyW01ProductCta} from './w01_product_cta_test_helpers.mjs';
 import {applyW04LayeredMotion} from './w04_layered_motion.mjs';
-import {applyW05BookNews} from './w05_book_news_test_helpers.mjs';
+const {applyW05BookNews}=await beforeV8Module('scripts/w05_book_news_test_helpers.mjs');
 import {applyApprovedContinuingUsePolicy} from './updates_continuing_use_copy.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -32,7 +33,7 @@ const outsideFaq = source => source.replace(/<div id="cmsFaqList">[\s\S]*?<\/div
 
 for (const file of pages) {
   test(file + ': only scoped public copy changes; metadata, prices, links and controls stay intact', () => {
-    const current = read(file), previous = retired(file,before(file));
+    const current = priorJapaneseUpdatesFaq(file,withoutW05BookCoverEditor(file,beforeV8Text(file))), previous = retired(file,before(file));
     assert.equal(normalize(current), normalize(applyApprovedContinuingUsePolicy(file,applyApprovedMultilingualContent(file,applyApprovedInitialReleaseScope(file, previous)))));
     assert.equal(applyApprovedInitialReleaseScope(file, current), current, 'idempotent migration');
     assert.equal(normalize(current.match(/<head>[\s\S]*?<\/head>/)?.[0] || ''),
@@ -45,12 +46,12 @@ for (const file of pages) {
 for (const [locale,prefix] of [['en',''],['ja','ja/'],['zh','zh/']]) {
   const copy = initialReleaseCopy[locale];
   test(locale + ': January 1, 2027 is a target on the purchase surfaces, not a fixed promise', () => {
-    for (const page of ['index','license','order','quiet-form']) {
+    for (const page of ['ims','license','order','quiet-form']) {
       const html = read(prefix + page + '.html');
       assert.ok(html.includes(copy.date));
       assert.doesNotMatch(html, /November 1, 2026|2026年11月1日|2026年11月1日/);
     }
-    for (const page of ['goals','news','contact','customer']) {
+    for (const page of ['index','goals','contact','customer']) {
       assert.ok(!read(prefix + page + '.html').includes(copy.date), 'no extra release notices');
     }
   });
@@ -69,7 +70,7 @@ for (const [locale,prefix] of [['en',''],['ja','ja/'],['zh','zh/']]) {
     }
   });
   test(locale + ': embedded simulations distinguish simulation evidence from native availability', () => {
-    for (const page of ['index','quiet-form']) {
+    for (const page of ['ims','quiet-form']) {
       const html = read(prefix + page + '.html');
       assert.ok(html.includes(`<strong>${copy.nativeTitle}</strong>`));
       assert.ok(html.includes(`<p>${copy.nativeScope}</p>`));

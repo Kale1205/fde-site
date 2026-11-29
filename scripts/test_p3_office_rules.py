@@ -62,10 +62,20 @@ def run():
     assert product["direction"] == "public_editorial_only"
     assert product["cmsDraft"]["category"] == "Product"
     assert product["cmsDraft"]["state"] == "DRAFT_REQUIRES_ADMIN_APPROVAL"
-    assert product["cmsDraft"]["englishGenerationPath"] == "EXISTING_CMS_SAVE_FLOW"
+    assert product["cmsDraft"]["englishGenerationPath"] == "MANUAL_EDITORIAL_REVIEW"
+    assert product["publication"]["websiteNewsEnabled"] is False
     assert product["publication"]["cmsPublishPerformed"] is False
     assert product["publication"]["publicPostPerformed"] is False
     assert office.validate_editorial_packet(product)
+
+    wrong_news_status = office.build_editorial_packet(fixture("mirror_release"))
+    wrong_news_status["publication"]["websiteNewsEnabled"] = True
+    try:
+        office.validate_editorial_packet(wrong_news_status)
+    except ValueError as exc:
+        assert "website News publication must remain disabled" in str(exc)
+    else:
+        raise AssertionError("Retired website News must not be enabled by a draft")
 
     unreleased = fixture("mirror_release")
     unreleased["releaseStatus"] = "candidate"

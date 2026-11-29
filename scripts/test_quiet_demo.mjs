@@ -11,7 +11,7 @@ test('the three dedicated demo routes and all navigation or sitemap references a
 
 test('the inline home simulation and its controls are retained for each locale',()=>{
   for(const prefix of ['','ja/','zh/']){
-    const html=readFileSync(new URL('../'+prefix+'index.html',import.meta.url),'utf8');
+    const html=readFileSync(new URL('../'+prefix+'ims.html',import.meta.url),'utf8');
     for(const token of ['id="imsDemoRoot"','id="demoOperationForm"','demo-v1.js','quiet-form.js']) assert.ok(html.includes(token),prefix+token);
   }
 });

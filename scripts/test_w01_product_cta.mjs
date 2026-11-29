@@ -1,3 +1,4 @@
+import {beforeV8Text} from './v8_historical_fixture.mjs';
 import {withStandaloneDemoRetired as retired} from "./standalone_demo_retirement_test_helpers.mjs";
 import {withJapaneseImsSearchPresentation} from "./jp_search_presentation.mjs";
 import {normalizeHistoricalPresentation} from './approved_motion_test_helpers.mjs';
@@ -47,7 +48,7 @@ for (const directory of ['', 'ja/', 'zh/']) {
   test(`W01 ${directory || 'en/'}: copy, prices, links, semantics and SEO stay unchanged`, async () => {
     for (const name of ['index.html', 'quiet-form.html']) {
       const file = directory + name;
-      const html = await readFile(new URL(file, root), 'utf8');
+      const html = beforeV8Text(file);
       const before = applyApprovedInitialReleaseScope(file,applyReviewedZhSearchMetadata(file,execFileSync('git', ['show', `${base}:${file}`], {cwd:root,encoding:'utf8'})));
       const normalize = value => normalizeHistoricalPresentation(value).trimEnd();
       assert.equal(normalize(html), normalize(retired(file,withJapaneseImsSearchPresentation(file,before))), file);

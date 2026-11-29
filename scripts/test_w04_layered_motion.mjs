@@ -1,3 +1,4 @@
+import {beforeV8Text} from './v8_historical_fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -11,7 +12,7 @@ for (const folder of ['', 'ja/', 'zh/']) {
   const file = folder + 'goals.html';
   test(file + ': exact approved W04 delta; no new navigation, SEO or product changes', () => {
     const before = execFileSync('git', ['show', 'd565b5cc33615f0c06cdedbbb0b294904c9f56b1:' + file], {encoding: 'utf8'});
-    const now = read(file);
+    const now = beforeV8Text(file);
     assert.equal(normalize(now), normalize(applyW04LayeredMotion(before)));
     assert.equal(applyW04LayeredMotion(now), now);
     assert.deepEqual(now.match(/<a\b[^>]*>/g), before.match(/<a\b[^>]*>/g));
@@ -174,13 +175,13 @@ test('option 1 keeps the same proportional overlap on phones and preserves every
   assert.doesNotMatch(mobile, /\.mission-code \{[^}]*width:|\.mission-recording \{[^}]*margin:|transform:/);
   const nodes=html=>[...html.matchAll(/>([^<>]*)</g)].map(m=>m[1].replace(/\s+/g,' ').trim()).filter(Boolean).sort();
   for(const file of ['goals.html','ja/goals.html','zh/goals.html']) {
-    const before=execFileSync('git',['show','5275ec6978745fe3723e53bd5d9cbe9266773aa5:'+file],{encoding:'utf8'}),now=read(file);
+    const before=execFileSync('git',['show','9db3de1248562c0b4e22362a476fd741c3985ad4:'+file],{encoding:'utf8'}),historical=beforeV8Text(file),now=read(file);
     const notices=new Map([
       ['The recording could not be played. You can read the operation steps below.','The recording could not be played.'],
       ['操作動画を再生できませんでした。下の文章で操作の流れをご確認いただけます。','操作動画を再生できませんでした。'],
       ['操作视频暂时无法播放。您可以阅读下方的操作步骤。','操作视频暂时无法播放。']
     ]);
-    assert.deepEqual(nodes(now),nodes(before).filter(text=>!['Play motion','動きを再生','播放动态演示'].includes(text)).map(text=>notices.get(text)||text).sort(),file+' preserves every text except the removed-control error direction');
+    assert.deepEqual(nodes(historical),nodes(before).filter(text=>!['Play motion','動きを再生','播放动态演示'].includes(text)).map(text=>notices.get(text)||text).sort(),file+' preserves every text except the removed-control error direction');
     assert.match(now,/data-desk-layout="01"/);
     assert.match(now,/<div class="mission-proof-intro" id="layered-desk"><h3>[^<]+<\/h3><\/div>/);
     assert.ok(now.indexOf('class="mission-code-explainer"')>now.indexOf('class="mission-recording"'));

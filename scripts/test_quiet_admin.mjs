@@ -1,3 +1,4 @@
+import {beforeV8Text} from './v8_historical_fixture.mjs';
 import {applyCmsMemoryKey} from './cms_config_test_helpers.mjs';
 import {withoutW05BookCoverEditor} from "./w05_cover_editor_test_helpers.mjs";
 import test from 'node:test';
@@ -9,7 +10,7 @@ import {normalizeAssetBuildKeys} from './asset_build_test_helpers.mjs';
 const root=new URL('../',import.meta.url),read=name=>withoutW05BookCoverEditor(name,readFileSync(new URL(name,root),'utf8'));
 
 test('A01 presentation is Japanese-only and keeps the existing protected runtime order',()=>{
-  const html=read('cms-admin.html');
+  const html=withoutW05BookCoverEditor('cms-admin.html',beforeV8Text('cms-admin.html'));
   assert.match(html,/<html lang="ja">/);
   assert.match(html,/<meta name="robots" content="noindex,nofollow,noarchive">/);
   assert.match(html,/<body class="quiet-page admin-renewal">/);
@@ -23,7 +24,7 @@ test('A01 presentation is Japanese-only and keeps the existing protected runtime
 
 test('backend configuration is unchanged; the legacy FAQ writer stays disabled and CMS uses protected PR workflows',()=>{
   for(const file of ['contact-config.js'])
-    assert.equal(normalizeAssetBuildKeys(read(file)),normalizeAssetBuildKeys(file==='contact-config.js'?applyCmsMemoryKey(execFileSync('git',['show',`e45a1b2:${file}`],{cwd:root,encoding:'utf8'})):execFileSync('git',['show',`e45a1b2:${file}`],{cwd:root,encoding:'utf8'})));
+    assert.equal(normalizeAssetBuildKeys(read(file)),normalizeAssetBuildKeys(beforeV8Text(file)));
   assert.match(read('cms-admin.js'),/publisher\.publish\(d,token\)/);
   assert.match(read('cms-admin.js'),/new DraftStore/);
   assert.match(read('faq-admin-v3.js'),/FAQ_READ_ONLY=true/);

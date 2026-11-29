@@ -6,7 +6,7 @@ import path from 'node:path';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => readFileSync(path.join(root, p), 'utf8');
 for (const prefix of ['', 'ja/']) {
-  const home = read(prefix + 'index.html');
+  const home = read(prefix + 'ims.html');
   assert.match(home, /class="button" href="#license-plus"/);
   assert.match(home, /class="quiet-text-link" href="#motion-demo"/);
   assert.doesNotMatch(home, /href="#preview-panel"/);
@@ -18,7 +18,7 @@ for (const prefix of ['', 'ja/']) {
   assert.match(home, /quiet-form\.css\?v=/);
   assert.match(home, /quiet-form\.js\?v=/);
   assert.doesNotMatch(home, /Explore freely|触って確認|Real interface/);
-  for (const name of ['index.html', 'goals.html', 'license.html', 'contact.html']) {
+  for (const name of ['ims.html', 'goals.html', 'license.html', 'contact.html']) {
     const html = read(prefix + name);
     assert.match(html, /gallery-ui\.css\?v=/);
     assert.ok(html.includes(prefix ? '概要' : 'Our Goals'));
@@ -45,9 +45,9 @@ for (const prefix of ['', 'ja/']) {
   assert.doesNotMatch(license, /Decision guides|判断ガイド|#guides|license-guide/);
 }
 assert.ok(statSync(path.join(root, 'assets/night-lab-20260915.webp')).size < 70000);
-assert.ok(read('index.html').includes('Your own system.'));
-assert.ok(read('ja/index.html').includes('自社開発は、'));
-assert.ok(read('ja/index.html').includes('ゼロからじゃなくていい。'));
+assert.ok(read('ims.html').includes('Your own system.'));
+assert.ok(read('ja/ims.html').includes('自社開発は、'));
+assert.ok(read('ja/ims.html').includes('ゼロからじゃなくていい。'));
 assert.match(read('gallery-ui.css'), /prefers-reduced-motion:\s*reduce/);
 assert.match(read('gallery-ui.js'), /reducedMotion\.addEventListener\("change", \(\) =>/);
 assert.match(read('gallery-ui.js'), /updateRow|stockButtons/);
@@ -64,7 +64,7 @@ assert.match(read('license.css'), /\.license-plan-switcher/);
 assert.match(read('license.css'), /\.license-plan-switcher\s*\{[^}]*display:\s*grid/);
 assert.doesNotMatch(read('license.css'), /\.license-plan-switcher\s*\{[^}]*position:\s*sticky/);
 const localizedPages = [
-  'index.html', 'license.html', 'goals.html', 'contact.html', 'news.html', 'order.html',
+  'index.html', 'ims.html', 'license.html', 'goals.html', 'contact.html', 'order.html',
 ];
 for (const prefix of ['', 'ja/', 'zh/']) {
   for (const name of [
@@ -75,9 +75,9 @@ for (const prefix of ['', 'ja/', 'zh/']) {
   ]) assert.equal(existsSync(path.join(root, prefix + name)), false, `${prefix + name} must stay removed`);
 }
 const comparisonExpectations = [
-  ['index.html', 'Excel, SaaS, or a system you can shape?', 'Typical cloud inventory SaaS'],
-  ['ja/index.html', 'Excel・SaaS・IMSの違い', '一般的なクラウド型在庫管理SaaS'],
-  ['zh/index.html', 'Excel、SaaS，还是可以自行调整的系统？', '一般的云端库存管理 SaaS'],
+  ['ims.html', 'Excel, SaaS, or a system you can shape?', 'Typical cloud inventory SaaS'],
+  ['ja/ims.html', 'Excel・SaaS・IMSの違い', '一般的なクラウド型在庫管理SaaS'],
+  ['zh/ims.html', 'Excel、SaaS，还是可以自行调整的系统？', '一般的云端库存管理 SaaS'],
 ];
 for (const [name, heading, cloudLabel] of comparisonExpectations) {
   const html = read(name);

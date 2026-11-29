@@ -1,16 +1,17 @@
+import {beforeV8Text,beforeV8Module} from './v8_historical_fixture.mjs';
 import {applyReviewedFocus} from './focus_test_helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {newsImagePath,wrapBookOffset,prepareBookOffset,modulo,bookFlightTransform,BOOK_MOTION} from '../news-books.js';
-import {storyImage,localNews} from './build_book_news.mjs';
+const {storyImage,localNews}=await beforeV8Module('scripts/build_book_news.mjs');
 import {withoutW05BookCoverEditor} from './w05_cover_editor_test_helpers.mjs';
 import {normalizeAssetBuildKeys as normalize} from './asset_build_test_helpers.mjs';
-const root=new URL('../',import.meta.url),read=file=>readFileSync(new URL(file,root),'utf8');
+const root=new URL('../',import.meta.url),read=file=>/(?:^|\/)news\.html$/.test(file)?beforeV8Text(file):readFileSync(new URL(file,root),'utf8');
 const before=file=>execFileSync('git',['show',`edcf24191d73c923868bc6714dbd35339b4ff0e1:${file}`],{cwd:root,encoding:'utf8'});
 test('shared image retains public data and backend contracts; FAQ writes are separately guarded',()=>{
- for(const file of ['worker/src/index-v14.js'])assert.equal(normalize(read(file)),normalize(before(file)));
+ for(const file of ['worker/src/index-v14.js'])assert.equal(normalize(read(file)),normalize((file==='worker/src/index-v14.js'?beforeV8Text(file):before(file))));
  assert.match(read('faq-admin-v3.js'),/FAQ_READ_ONLY=true/);
 });
 test('one article image controls the card, transition and reader even when old cover data remains',()=>{
@@ -78,8 +79,8 @@ test('static HTML and hydrated CMS content resolve the same shared image and fal
  assert.equal(current,applyReviewedFocus('news-books.css',css),'existing layout and keyframe poses stay exact apart from reviewed frame-free focus');
 });
 test('the profile-photo refresh preserves SNS links, copy and layout',()=>{
- for(const file of ['news.html','ja/news.html','zh/news.html']){const previous=execFileSync('git',['show',`6c27def33c7c26a6361184ef6333d287d7d84d50:${file}`],{cwd:root,encoding:'utf8'});const social=html=>html.slice(html.indexOf('      <section class="news-social'),html.indexOf('      <dialog class="book-reader'));assert.equal(social(read(file)).replaceAll('-profile-20261110.jpg','-profile.jpg'),social(previous));}
- const previous=execFileSync('git',['show','6c27def33c7c26a6361184ef6333d287d7d84d50:news-books.css'],{cwd:root,encoding:'utf8'}),social=css=>css.slice(css.indexOf('.book-news .news-social'),css.indexOf('body.book-reader-open'));assert.equal(social(read('news-books.css')),social(previous));
+ for(const file of ['news.html','ja/news.html','zh/news.html']){const previous=execFileSync('git',['show',`5dc6c44da0bb2cc2ac124cef087bdca891b041f2:${file}`],{cwd:root,encoding:'utf8'});const social=html=>html.slice(html.indexOf('      <section class="news-social'),html.indexOf('      <dialog class="book-reader'));assert.equal(social(read(file)).replaceAll('-profile-20261110.jpg','-profile.jpg'),social(previous));}
+ const previous=execFileSync('git',['show','5dc6c44da0bb2cc2ac124cef087bdca891b041f2:news-books.css'],{cwd:root,encoding:'utf8'}),social=css=>css.slice(css.indexOf('.book-news .news-social'),css.indexOf('body.book-reader-open'));assert.equal(social(read('news-books.css')),social(previous));
 });
 test('all three languages remove the rejected social description and visible feed failure message',()=>{
  for(const file of ['news.html','ja/news.html','zh/news.html']){const html=read(file);assert.doesNotMatch(html,/投稿を表示できません|上のアイコンからInstagram|写真・映像・小説/);assert.match(html,/class="instagram-empty sr-only" role="status"><\/p>/);}

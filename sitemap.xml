@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://kale1205.github.io/fde-site/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/" />
@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://kale1205.github.io/fde-site/ja/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/" />
@@ -22,7 +22,7 @@
   </url>
   <url>
     <loc>https://kale1205.github.io/fde-site/zh/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/" />
@@ -32,7 +32,7 @@
   </url>
   <url>
     <loc>https://kale1205.github.io/fde-site/license.html</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/license.html" />
@@ -42,7 +42,7 @@
   </url>
   <url>
     <loc>https://kale1205.github.io/fde-site/ja/license.html</loc>
-    <lastmod>2026-11-17</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/license.html" />
@@ -52,7 +52,7 @@
   </url>
   <url>
     <loc>https://kale1205.github.io/fde-site/zh/license.html</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/license.html" />
@@ -62,7 +62,7 @@
   </url>
   <url>
     <loc>https://kale1205.github.io/fde-site/goals.html</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/goals.html" />
@@ -72,7 +72,7 @@
   </url>
   <url>
     <loc>https://kale1205.github.io/fde-site/ja/goals.html</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/goals.html" />
@@ -82,7 +82,7 @@
   </url>
   <url>
     <loc>https://kale1205.github.io/fde-site/zh/goals.html</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/goals.html" />
@@ -92,7 +92,7 @@
   </url>
   <url>
     <loc>https://kale1205.github.io/fde-site/contact.html</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/contact.html" />
@@ -102,7 +102,7 @@
   </url>
   <url>
     <loc>https://kale1205.github.io/fde-site/ja/contact.html</loc>
-    <lastmod>2026-11-17</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/contact.html" />
@@ -112,7 +112,7 @@
   </url>
   <url>
     <loc>https://kale1205.github.io/fde-site/zh/contact.html</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/contact.html" />
@@ -121,34 +121,34 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kale1205.github.io/fde-site/contact.html" />
   </url>
   <url>
-    <loc>https://kale1205.github.io/fde-site/news.html</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/news.html" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://kale1205.github.io/fde-site/ja/news.html" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://kale1205.github.io/fde-site/zh/news.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kale1205.github.io/fde-site/news.html" />
+    <loc>https://kale1205.github.io/fde-site/ims.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/ims.html" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kale1205.github.io/fde-site/ja/ims.html" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://kale1205.github.io/fde-site/zh/ims.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kale1205.github.io/fde-site/ims.html" />
   </url>
   <url>
-    <loc>https://kale1205.github.io/fde-site/ja/news.html</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/news.html" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://kale1205.github.io/fde-site/ja/news.html" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://kale1205.github.io/fde-site/zh/news.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kale1205.github.io/fde-site/news.html" />
+    <loc>https://kale1205.github.io/fde-site/ja/ims.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/ims.html" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kale1205.github.io/fde-site/ja/ims.html" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://kale1205.github.io/fde-site/zh/ims.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kale1205.github.io/fde-site/ims.html" />
   </url>
   <url>
-    <loc>https://kale1205.github.io/fde-site/zh/news.html</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/news.html" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://kale1205.github.io/fde-site/ja/news.html" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://kale1205.github.io/fde-site/zh/news.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kale1205.github.io/fde-site/news.html" />
+    <loc>https://kale1205.github.io/fde-site/zh/ims.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/ims.html" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kale1205.github.io/fde-site/ja/ims.html" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://kale1205.github.io/fde-site/zh/ims.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kale1205.github.io/fde-site/ims.html" />
   </url>
   <url>
     <loc>https://kale1205.github.io/fde-site/ja/lp/</loc>

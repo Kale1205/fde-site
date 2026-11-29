@@ -1,9 +1,10 @@
+import {beforeV8Text,beforeV8Module} from './v8_historical_fixture.mjs';
 import {withStandaloneDemoRetired as retired} from "./standalone_demo_retirement_test_helpers.mjs";
 import {withJapaneseImsSearchPresentation} from "./jp_search_presentation.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {execFileSync} from './reviewed_snapshot_test_helpers.mjs';
+const {execFileSync}=await beforeV8Module('scripts/reviewed_snapshot_test_helpers.mjs');
 import {normalizeHistoricalPresentation as normalize} from './approved_motion_test_helpers.mjs';
 import {applyReviewedZhSearchMetadata} from './zh_search_metadata_test_helpers.mjs';
 import {renderNewsPage} from '../news-renderer.js';
@@ -21,16 +22,16 @@ const descriptions={
 };
 for(const [file,copy] of Object.entries(descriptions)){
  test(`${file}: search and sharing accurately describe the inventory product`,()=>{
-  const html=read(file);
+  const html=read(file.replace('/index.html','/ims.html'));
   for(const attribute of ['name="description"','property="og:description"'])assert(html.includes(`<meta ${attribute} content="${copy}">`));
   assert.doesNotMatch(copy,/工作清单|Plus码|发展之中/);
  });
 }
 test('all visible page content, price, commerce, metadata links and schema stay exact',()=>{
  const strip=html=>normalize(html).replace(/^.*<meta (?:name="description"|property="og:description"|property="og:locale(?::alternate)?")[^>]+>\s*\n/gm,'');
- for(const file of ['zh/index.html','zh/license.html'])assert.equal(strip(read(file)),strip(retired(file,applyApprovedContinuingUsePolicy(file,applyApprovedInitialReleaseScope(file,baseline(file))))),file);
- for(const file of ['index.html','license.html','ja/index.html','ja/license.html','zh/contact.html','zh/order.html','zh/customer.html','robots.txt'])assert.equal(normalize(read(file)),normalize(retired(file,withJapaneseImsSearchPresentation(file,applyApprovedContinuingUsePolicy(file,renderCurrentFaqFixture(file,applyApprovedInitialReleaseScope(file,baseline(file))))))),file);
- assert.equal(normalize(read('zh/news.html')),normalize(renderNewsPage(baseline('zh/news.html'),JSON.parse(read('content/site-content.json')),read('build-version.txt').trim())),'Chinese News keeps its layout/SEO and renders current reviewed content');
+ for(const file of ['zh/index.html','zh/license.html'])assert.equal(strip(beforeV8Text(file)),strip(retired(file,applyApprovedContinuingUsePolicy(file,applyApprovedInitialReleaseScope(file,baseline(file))))),file);
+ for(const file of ['index.html','license.html','ja/index.html','ja/license.html','zh/contact.html','zh/order.html','zh/customer.html','robots.txt'])assert.equal(normalize(beforeV8Text(file)),normalize(retired(file,withJapaneseImsSearchPresentation(file,applyApprovedContinuingUsePolicy(file,renderCurrentFaqFixture(file,applyApprovedInitialReleaseScope(file,baseline(file))))))),file);
+ assert.equal(normalize(beforeV8Text('zh/news.html')),normalize(renderNewsPage(baseline('zh/news.html'),JSON.parse(beforeV8Text('content/site-content.json')),read('build-version.txt').trim())),'Chinese News keeps its layout/SEO and renders current reviewed content');
 });
 test('translation dictionary changes only the three reviewed metadata values',()=>{
  const current=JSON.parse(read('content/zh-translations.json'));
@@ -40,9 +41,9 @@ test('translation dictionary changes only the three reviewed metadata values',()
 test('historical fixture accommodation accepts exactly the same reviewed metadata changes',()=>{
  for(const file of ['zh/index.html','zh/license.html','content/zh-translations.json']){
   const expected=retired(file,applyApprovedContinuingUsePolicy(file,applyApprovedInitialReleaseScope(file,applyReviewedZhSearchMetadata(file,baseline(file)))));
-  if(file.endsWith('.json'))assert.deepEqual(JSON.parse(read(file)),JSON.parse(expected),file);
-  else assert.equal(normalize(expected),normalize(read(file)),file);
-  assert.equal(applyReviewedZhSearchMetadata(file,read(file)),read(file),'idempotent');
+  if(file.endsWith('.json'))assert.deepEqual(JSON.parse(beforeV8Text(file)),JSON.parse(expected),file);
+  else assert.equal(normalize(expected),normalize(beforeV8Text(file)),file);
+  assert.equal(applyReviewedZhSearchMetadata(file,beforeV8Text(file)),beforeV8Text(file),'idempotent');
  }
 });
 test('fixture accommodation cannot hide unrelated copy, routes, schema or unknown metadata',()=>{

@@ -2,8 +2,8 @@ import {createHash} from 'node:crypto';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 
-export const loadingPages=['','ja/','zh/'].flatMap(prefix=>['index','license','goals','news','contact','order','customer','quiet-form'].map(name=>prefix+name+'.html'));
-export const loadingEntryPages=Object.freeze(['index.html','ja/index.html','zh/index.html']);
+export const loadingPages=['','ja/','zh/'].flatMap(prefix=>['index','ims','license','goals','contact','order','customer','quiet-form'].map(name=>prefix+name+'.html'));
+export const loadingEntryPages=Object.freeze(['index.html','ja/index.html','zh/index.html','ims.html','ja/ims.html','zh/ims.html']);
 export const loadingCopy={
  en:{label:'Preparing the page',preparing:'Preparing your page',done:'The page is ready.',partial:'Showing the page without waiting for every resource.',image:'Baked Kale character'},
  ja:{label:'ページの読み込み',preparing:'ページを準備しています',done:'ページを表示しました。',partial:'一部の読み込みを待たず、ページを表示しました。',image:'Baked Kaleのキャラクター'},
@@ -98,6 +98,9 @@ export function withPageLoading(file,source){
  if(!loadingPages.includes(file)||!/^<!doctype html>/i.test(source))return source;
  const version=source.includes('page-loading.css?v=BUILD')?'BUILD':readFileSync(new URL('../build-version.txt',import.meta.url),'utf8').trim(),prefix=file.includes('/')?'../':'';
  let html=stripLoadingHead(source,{strict:false}).replace(/<!-- FDE loading panel -->\n[\s\S]*?<!-- End FDE loading panel -->\n/g,'');
+ // Approved v8 landing is a distinct authored entry, with its own fail-open
+ // presentation. Keep the legacy loader on unchanged IMS product composition.
+ if(/<body\b[^>]*class="[^"]*\bbk-top\b/.test(html)&&loadingEntryPages.includes(file))return html;
  if(!loadingEntryPages.includes(file))return html;
  const firstStyle=html.indexOf('<link rel="stylesheet"'),chrome=html.indexOf('<!-- Shared site chrome -->');
  const boundary=chrome>=0?Math.min(firstStyle,chrome):firstStyle;if(boundary<0)throw Error(`Missing stylesheet boundary: ${file}`);

@@ -1,55 +1,68 @@
-import {withPublicPresentation,pathFor} from './public_presentation.mjs';
-export async function renderQuietHomepage(locale){return withPublicPresentation(`${locale==='en'?'':locale+'/'}index.html`,await renderQuietHomepageContent(locale));}
-// Promote the user-approved homepage without copying preview-only SEO or URLs.
-import { readFile, writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+// Canonical brand entrance (index.html) and the independent IMS catalog (ims.html).
+// Every input comes from editable, checked-in source; neither generator reads its target.
+import {existsSync,realpathSync} from 'node:fs';
+import {readFile, writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
 import path from 'node:path';
-import { renderQuietPreview } from './build_quiet_form_preview.mjs';
-import { approvedHeadPrefix } from './approved_head_prefix.mjs';
-import { withSiteTabIcon } from './site_tab_icon.mjs';
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const directories = { en: '', ja: 'ja/', zh: 'zh/' };
-
-async function renderQuietHomepageContent(locale) {
-  const prefix = locale === 'en' ? '' : '../';
-  const source = await readFile(path.join(root, directories[locale], 'index.html'), 'utf8');
-  const version = (await readFile(path.join(root, 'build-version.txt'), 'utf8')).trim();
-  // Keep each existing title, description, canonical, hreflang and entity IDs.
-  let head = withSiteTabIcon(approvedHeadPrefix(source, {jsonLd: true}), prefix);
-  head = head.replace(/(<script type="application\/ld\+json">)\s*([\s\S]*?)(<\/script>)/, (_, open, json, close) => {
-    const data = JSON.parse(json);
-    // The approved layout has no FAQ section. Never advertise invisible FAQs.
-    data['@graph'] = data['@graph'].filter(node => node['@type'] !== 'FAQPage');
-    return `${open}\n${JSON.stringify(data, null, 2)}\n${close}`;
-  });
+import {withPublicPresentation} from './public_presentation.mjs';
+import {withSharedImage} from './social_share_metadata.mjs';
+import {renderQuietPreview} from './build_quiet_form_preview.mjs';
+import {approvedHeadPrefix} from './approved_head_prefix.mjs';
+import {withSiteTabIcon} from './site_tab_icon.mjs';
+const root = fileURLToPath(new URL('../', import.meta.url));
+const template = name => readFile(new URL('./templates/v8/' + name, import.meta.url), 'utf8');
+const site = 'https://kale1205.github.io/fde-site/';
+const locales = {en:{dir:'', lang:'en', label:'English'}, ja:{dir:'ja/',lang:'ja',label:'日本語'}, zh:{dir:'zh/',lang:'zh-CN',label:'简体中文'}};
+const build = async () => (await readFile(path.join(root, 'build-version.txt'),'utf8')).trim();
+const html = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function settings(locale) { if (!Object.hasOwn(locales, locale)) throw new Error('Unsupported locale'); return locales[locale]; }
+function graphOf(head) { return JSON.parse(head.match(/<script type="application\/ld\+json">\s*([\s\S]*?)<\/script>/)[1]); }
+const scriptJSON = object => JSON.stringify(object,null,2).replaceAll('<','\\u003c');
+export async function renderBrandEntrance(locale) {
+  const {dir,lang}=settings(locale), prefix=dir?'../':'';
+  const [markup, languageCopy, metadata, version] = await Promise.all([template('entry.html.inc'), template('entry-locales.json'), template(`ims-${locale}.head.inc`),build()]);
+  const copy=JSON.parse(languageCopy)[locale], canonical=site+dir;
+  const graph=graphOf(metadata);
+  graph['@graph']=graph['@graph'].filter(node=>['Organization','WebSite','WebPage'].includes(node['@type']));
+  const page=graph['@graph'].find(node=>node['@type']==='WebPage');
+  Object.assign(page,{'@id':canonical+'#webpage',name:copy.title,url:canonical,inLanguage:lang});
+  const tokens=Object.fromEntries(Object.entries(copy).map(([key,value])=>[key,html(value)]));
+  Object.assign(tokens,{lang,build:version,prefix,canonical,graph:scriptJSON(graph),
+    lpAttrs:locale==='ja'?'href="./lp/"':`href="${locale==='en'?'./':'../'}ja/lp/" hreflang="ja" aria-label="${html(copy.lpLabel)}"`,
+    languageLinks:Object.entries(locales).filter(([key])=>key!==locale).map(([,to])=>`      <a href="${prefix+to.dir}" hreflang="${to.lang}" lang="${to.lang}">${to.label}</a>`).join('\n')});
+  return withSharedImage(markup.replace(/\{\{(\w+)\}\}/g,(_,key)=>{if(!Object.hasOwn(tokens,key))throw Error('Unknown entrance token '+key);return tokens[key]}));
+}
+export async function renderImsProduct(locale) {
+  const {dir}=settings(locale),prefix=dir?'../':'';
+  const authoredHead=await template(`ims-${locale}.head.inc`);
+  const checked=approvedHeadPrefix(authoredHead+'<link rel="stylesheet"></head>',{jsonLd:true});
+  if(checked!==authoredHead)throw Error('Unexpected assets in IMS metadata prefix');
+  let head=withSiteTabIcon(checked,prefix);
+  const version=await build();
   head += `<link rel="stylesheet" href="${prefix}gallery-ui.css?v=${version}">\n`;
   head += `<link rel="stylesheet" href="${prefix}quiet-form.css?v=${version}">\n`;
   head += `<link rel="stylesheet" href="${prefix}sculpture-motion.css?v=${version}">\n`;
   head += `<script type="module" src="${prefix}sculpture-motion.js?v=${version}"></script>\n`;
-  for (const script of ['gallery-ui.js', 'demo-v1.js', 'quiet-form.js']) {
-    head += `<script defer src="${prefix}${script}?v=${version}"></script>\n`;
-  }
-  const preview = await renderQuietPreview(locale);
-  const body = preview.slice(preview.indexOf('<body '))
-    .replaceAll('quiet-form.html', 'index.html')
-    .replace(/href="([^"]*)index\.html"/g, (_, directory) => `href="${directory || './'}"`);
-  return `${head}</head>\n${body}\n`;
+  for(const script of ['gallery-ui.js','demo-v1.js','quiet-form.js']) head += `<script defer src="${prefix}${script}?v=${version}"></script>\n`;
+  const preview=await renderQuietPreview(locale,{productPage:true});
+  const body=preview.slice(preview.indexOf('<body '))
+    .replace(/(<a class="locale-button" data-locale-link href=")([^"]*)quiet-form\.html(" hreflang=)/g,'$1$2ims.html$3')
+    .replaceAll('href="quiet-form.html"','href="./"');
+  return withSharedImage(withPublicPresentation(dir+'ims.html',`${head}</head>\n${body}\n`));
 }
-
-if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) {
-  let stale = false;
-  for (const locale of Object.keys(directories)) {
-    const target = path.join(root, directories[locale], 'index.html');
-    const output = await renderQuietHomepage(locale);
-    if (process.argv.includes('--check')) {
-      if ((await readFile(target, 'utf8')) !== output) {
-        console.error(`${directories[locale]}index.html is stale; run node scripts/build_quiet_homepages.mjs`);
-        stale = true;
-      }
-    } else {
-      await writeFile(target, output);
+// Compatibility name for callers of the original Quiet Form product composer.
+// New code must name its destination explicitly. This is NOT the v8 brand entrance.
+export const renderQuietHomepage=renderImsProduct;
+if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1])===fileURLToPath(import.meta.url)) {
+  let stale=false;
+  for (const [locale,{dir}] of Object.entries(locales)) {
+    for (const [file,render] of [['index.html',renderBrandEntrance],['ims.html',renderImsProduct]]) {
+      const output=await render(locale), target=path.join(root,dir,file);
+      if(process.argv.includes('--check')){
+        const current=await readFile(target,'utf8').catch(error=>{if(error.code==='ENOENT')return null;throw error;});
+        if(current!==output){console.error(`${dir}${file} is stale; run node scripts/build_quiet_homepages.mjs`);stale=true;}
+      } else { await writeFile(target,output); }
     }
   }
-  if (stale) process.exit(1);
+  if(stale)process.exitCode=1;
 }

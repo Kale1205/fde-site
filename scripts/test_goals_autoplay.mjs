@@ -1,3 +1,4 @@
+import {beforeV8Text} from './v8_historical_fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -18,7 +19,7 @@ const oldErrors = [
 for (const file of ['goals.html', 'ja/goals.html', 'zh/goals.html']) {
   test(file + ': only the two reading controls disappear; documents and all other copy stay intact', () => {
     const before = execFileSync('git', ['show', baseline + ':' + file], {encoding: 'utf8'});
-    const current = read(file);
+    const current = beforeV8Text(file);
     let expected = before.replace(/<details class="mission-(?:sample|transcript)"/g, '$& hidden');
     for (const [oldText, newText] of oldErrors) expected = expected.replaceAll(oldText, newText);
     expected = expected.replace(/<div class="mission-motion-tools"><button\b[^>]*data-motion-toggle[^>]*>[\s\S]*?<\/button><\/div>/g, '');

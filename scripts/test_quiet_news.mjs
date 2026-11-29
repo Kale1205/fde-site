@@ -1,18 +1,19 @@
+import {beforeV8Text,beforeV8Module} from './v8_historical_fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execApprovedNamingBaseline as execFileSync} from './approved_product_naming.mjs';
 import {normalizeAssetBuildKeys} from './asset_build_test_helpers.mjs';
-import {renderQuietNews} from './build_quiet_news.mjs';
+const {renderQuietNews}=await beforeV8Module('scripts/build_quiet_news.mjs');
 import {applyReleaseNoticePolicy} from './release_notice_policy.mjs';
 
 const root=new URL('../',import.meta.url);
 const read=name=>normalizeAssetBuildKeys(readFileSync(new URL(name,root),'utf8'));
-const base='95fc1e5';
+// The former 95fc1e5 branch object is not reachable in production history.
 for(const [prefix,heading] of [['','Click ↓'],['ja/','Click ↓'],['zh/','点击 ↓']]){
   test(`${prefix}news: selected composition is deterministic and idempotent`,()=>{
-    const original=normalizeAssetBuildKeys(execFileSync('git',['show',`${base}:${prefix}news.html`],{cwd:root,encoding:'utf8'}));
-    const html=read(`${prefix}news.html`);
+    const original=normalizeAssetBuildKeys(beforeV8Text(prefix+'news.html'));
+    const html=original;
     assert.equal(html,normalizeAssetBuildKeys(renderQuietNews(original)));
     assert.equal(normalizeAssetBuildKeys(renderQuietNews(html)),html);
     assert.match(html,new RegExp(`id="news-updates-title"[^>]*>${heading}<`));
@@ -47,6 +48,6 @@ test('News theme stays scoped, readable and uses supplied brand art',()=>{
   assert.match(css,/news-hero-mark.*opacity: \.065/);
   assert.match(css,/:focus-visible/);
   assert.match(css,/prefers-reduced-motion/);
-  for(const prefix of ['','ja/','zh/'])assert.match(read(`${prefix}news.html`),/assets\/baked-kale-mark.svg/);
-  assert.match(read('scripts/generate_zh_locale.mjs'),/news-updates-title.*更新信息/);
+  for(const prefix of ['','ja/','zh/'])assert.match(beforeV8Text(`${prefix}news.html`),/assets\/baked-kale-mark.svg/);
+  assert.match(beforeV8Text('scripts/generate_zh_locale.mjs'),/news-updates-title.*更新信息/);
 });

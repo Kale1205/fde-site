@@ -13,8 +13,8 @@ ALLOWED_PUBLIC_SOURCE_REFS = (
     "ja/index.html",
     "license.html",
     "ja/license.html",
-    "news.html",
-    "ja/news.html",
+    "ims.html",
+    "ja/ims.html",
     "why.html",
     "ja/why.html",
     "goals.html",
@@ -27,6 +27,7 @@ ALLOWED_LANGUAGES = {"ja", "en"}
 ALLOWED_PRE_RELEASE_CTAS = {"learn_more", "view_demo", "contact"}
 PUBLIC_SITE_HOST = "kale1205.github.io"
 PUBLIC_SITE_PREFIX = "/fde-site/"
+RETIRED_PUBLIC_PAGES = {"news.html", "demo.html"}
 
 AUTHORITY = {
     "outboundSend": False,
@@ -90,7 +91,7 @@ def validate_public_url(value):
     parsed = urlparse(url)
     if parsed.scheme != "https" or parsed.hostname != PUBLIC_SITE_HOST:
         raise ValueError("CTA_URL_MUST_USE_CURRENT_PUBLIC_SITE")
-    if not parsed.path.startswith(PUBLIC_SITE_PREFIX):
+    if not parsed.path.startswith(PUBLIC_SITE_PREFIX) or parsed.path.rsplit("/", 1)[-1] in RETIRED_PUBLIC_PAGES:
         raise ValueError("CTA_URL_MUST_USE_CURRENT_PUBLIC_SITE")
     return url
 
@@ -175,7 +176,7 @@ def sales_copy(source, validated, claims):
         if not validated["commercialLaunchReady"]:
             intro += " FDE IMSは現在開発中であり、正式販売開始を示す案内ではありません。"
         bullets = "\n".join(f"・{item['text']}" for item in claims)
-        cta = {"learn_more": "詳細は公開サイトでご確認ください。", "view_demo": "現在の開発プレビューは公開Demoでご確認いただけます。", "contact": "関心がありましたら、公開Contactからお問い合わせください。"}.get(validated["ctaIntent"], "詳細は公開サイトでご確認ください。")
+        cta = {"learn_more": "詳細は公開サイトでご確認ください。", "view_demo": "公開サイトで現在の操作プレビューをご確認いただけます。", "contact": "関心がありましたら、公開Contactからお問い合わせください。"}.get(validated["ctaIntent"], "詳細は公開サイトでご確認ください。")
         body = f"{intro}\n\n公開済み情報\n{bullets}\n\n{cta}"
     else:
         subject = clean(source.get("subject"), 180) or "Introduction to Baked Kale / FDE IMS"
@@ -183,7 +184,7 @@ def sales_copy(source, validated, claims):
         if not validated["commercialLaunchReady"]:
             intro += " FDE IMS is currently in development; this is not a notice that commercial sales are open."
         bullets = "\n".join(f"- {item['text']}" for item in claims)
-        cta = {"learn_more": "Please refer to the public site for current information.", "view_demo": "You can review the current development preview on the public Demo page.", "contact": "If this is relevant, please use the public Contact page to get in touch."}.get(validated["ctaIntent"], "Please refer to the public site for current information.")
+        cta = {"learn_more": "Please refer to the public site for current information.", "view_demo": "You can review the current development preview on the public site.", "contact": "If this is relevant, please use the public Contact page to get in touch."}.get(validated["ctaIntent"], "Please refer to the public site for current information.")
         body = f"{intro}\n\nPublished information\n{bullets}\n\n{cta}"
     if validated["ctaUrl"]:
         body += f"\n{validated['ctaUrl']}"

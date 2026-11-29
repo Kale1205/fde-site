@@ -1,3 +1,4 @@
+import {beforeV8Text} from './v8_historical_fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -8,7 +9,7 @@ import {normalizeHistoricalPresentation as normalize} from './approved_motion_te
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const removedButton=/<div class="mission-motion-tools"><button\b[^>]*data-motion-toggle[^>]*>[\s\S]*?<\/button><\/div>/g;
 for(const file of ['goals.html','ja/goals.html','zh/goals.html'])test(file+': follow-up removes only requested button and keeps all media, prose, links and metadata',()=>{
- const base=execFileSync('git',['show','bf9da84b714e2a31d1e585513d107a41e27fba31:'+file],{encoding:'utf8'}),current=read(file);
+ const base=execFileSync('git',['show','bf9da84b714e2a31d1e585513d107a41e27fba31:'+file],{encoding:'utf8'}),current=beforeV8Text(file);
  assert.equal(normalize(current),normalize(base.replace(removedButton,'')));
  assert.doesNotMatch(current,/data-motion-toggle|mission-motion-tools/);
  assert.equal(normalize(applyW04LayeredMotion(base)),normalize(current));

@@ -1,0 +1,16 @@
+/* Backdrop only; keeps subpage typography, media and layout from vD. */
+body.na5{isolation:isolate;background:#102c1f}
+.na5 .paint-field{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#071910 url("assets/paint-field.svg") center/cover no-repeat}
+.na5 .paint-field canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:.60;mix-blend-mode:screen}
+.na5 .paint-field.no-gl canvas{display:none}
+.na5 .paint-field::after{content:"";position:absolute;inset:0;background:linear-gradient(102deg,#031a0e94,#071a0f9c 63%,#031b0f73)}
+.na5 .paint-field.no-gl::before{content:"";position:absolute;inset:-9%;background:inherit;animation:na5-drift 19s ease-in-out infinite alternate}
+@keyframes na5-drift{from{transform:translate3d(-1%,-1%,0) scale(1)}to{transform:translate3d(2%,1%,0) scale(1.065)}}
+@media(prefers-reduced-motion:reduce){.na5 .paint-field.no-gl::before{animation:none}}
+body.na5:not(.na5-index) .site-shell{background:transparent}
+body.na5:not(.na5-index) .paint-field::after{background:linear-gradient(135deg,#f7f8ecf1,#f0f7e1e8 65%,#e5f4dce0)}
+/* Keep the foreground art and the original text styles exactly intact. */
+body.na5:not(.na5-index) .paint-field::after{background:linear-gradient(135deg,#f7f8ece3,#f0f7e1d9 65%,#e5f4dcd2)}
+body.na5:not(.na5-index) .mission-hero-band{
+ background:linear-gradient(105deg,#103929ca,#0b2d1ec4),url("assets/paint-field.svg") center 35%/cover no-repeat;
+}

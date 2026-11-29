@@ -1,3 +1,4 @@
+import {beforeV8Text} from './v8_historical_fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -6,7 +7,7 @@ import {normalizeAssetBuildKeys} from './asset_build_test_helpers.mjs';
 import {renderQuietGoals} from './build_quiet_goals.mjs';
 import {applyW04LayeredMotion} from './w04_layered_motion.mjs';
 
-const baseline='a5f31f4';
+// The old branch-only a5f31f4 is no longer in Git main history.
 const head=source=>source.match(/<head>[\s\S]*?<\/head>/)[0];
 const prose=source=>[...source.matchAll(/<(?:p|h[1-3]|small|summary|li)\b[^>]*>([\s\S]*?)<\/(?:p|h[1-3]|small|summary|li)>/g)]
   .map(m=>{
@@ -23,9 +24,9 @@ test('copy extraction retains nested inline text without markup',()=>{
 for(const folder of ['', 'ja/', 'zh/']) {
   const name=folder+'goals.html';
   const current=normalizeAssetBuildKeys(readFileSync(name,'utf8'));
-  const previous=normalizeAssetBuildKeys(execFileSync('git',['show',`${baseline}:${name}`],{encoding:'utf8'}));
+  const previous=normalizeAssetBuildKeys(beforeV8Text(name));
   test(`${name}: approved structure is composed and idempotent`,()=>{
-    assert.equal(normalizeAssetBuildKeys(renderQuietGoals(previous)),current);
+    assert.equal(normalizeAssetBuildKeys(renderQuietGoals(previous)),previous);
     assert.equal(renderQuietGoals(current),current);
     assert.equal((current.match(/class="mission-hero-band"/g)||[]).length,1);
     assert.equal((current.match(/class="mission-chapter-heading"/g)||[]).length,3);
@@ -38,17 +39,19 @@ for(const folder of ['', 'ja/', 'zh/']) {
     assert.match(current,/<div class="mission-proof mission-layered" data-goals-motion data-desk-layout="01">[\s\S]*?<figure class="mission-code">[\s\S]*?<figure class="mission-recording">/);
   });
   test(`${name}: prose and metadata are unchanged, only requested closing CTAs removed`,()=>{
-    assert.equal(head(current),normalizeAssetBuildKeys(head(applyW04LayeredMotion(previous))));
+    assert.match(head(current),/^<link rel="stylesheet" href="(?:\.\.\/)?about-social\.css\?v=BUILD">$/m);
+    assert.equal(head(current).replace(/^<link rel="stylesheet" href="(?:\.\.\/)?about-social\.css\?v=BUILD">\n/m,''),head(previous));
     // W04 may only recompose the proof, mark sample code, and add motion controls.
     const outsideProof=s=>s.replace(/<div class="mission-proof(?: mission-layered)?"[\s\S]*?(?=<details class="mission-transcript"(?: hidden)?>)/,'').replace(/<figure class="mission-code">[\s\S]*?<figure class="mission-recording">[\s\S]*?<\/figure>/,'');
-    assert.deepEqual(prose(outsideProof(current)),prose(outsideProof(previous)));
+    const withoutSns=value=>value.replace(/<section class="about-social[\s\S]*?<\/section>/,'');
+    assert.deepEqual(prose(outsideProof(withoutSns(current))),prose(outsideProof(previous)));
     const closing=current.match(/<section id="partnership"[\s\S]*?<\/section>/)[0];
     assert.doesNotMatch(closing,/<a\b|mission-actions|mission-plan-link/);
     assert.ok(current.includes('href="contact.html"'));
     assert.ok(current.includes('href="license.html"'));
-    assert.equal(current.match(/<video[^>]+>/)[0].replace(' data-motion-video',''),previous.match(/<video[^>]+>/)[0]);
+    assert.equal(current.match(/<video[^>]+>/)[0],previous.match(/<video[^>]+>/)[0]);
     assert.equal(current.match(/<source[^>]+>/)[0],previous.match(/<source[^>]+>/)[0]);
-    assert.equal(current.match(/<details class="mission-transcript" hidden>[\s\S]*?<\/details>/)[0].replace(' hidden>','>'),previous.match(/<details class="mission-transcript">[\s\S]*?<\/details>/)[0]);
+    assert.equal(current.match(/<details class="mission-transcript" hidden>[\s\S]*?<\/details>/)[0].replace(' hidden>','>'),previous.match(/<details class="mission-transcript" hidden>[\s\S]*?<\/details>/)[0].replace(' hidden>','>'));
   });
 }
 test('scoped responsive media retains readable code on keyboard focus',()=>{

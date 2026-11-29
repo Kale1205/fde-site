@@ -16,7 +16,7 @@ const faq=`<section class="section-frame" id="ims-faq" aria-labelledby="ims-faq-
 <dt><strong>今すぐ購入や試用はできますか？</strong></dt><dd>正式版は開発中で、購入受付はありません。トップページの操作プレビューでは、保存されないサンプルデータで基本操作を確認できます。正式版と接続するものではありません。</dd>
 </dl></section>`;
 export function withJapaneseImsSearchPresentation(file,source){
- if(file!=='ja/index.html'||!source.includes('<html lang="ja">'))return source;
+ if(!['ja/ims.html','ja/index.html'].includes(file)||!source.includes('<html lang="ja">'))return source;
  let result=source.replaceAll(titleBefore,titleAfter).replaceAll(summaryBefore,summaryAfter).replaceAll(schemaBefore,summaryAfter).replace(heroBefore,heroAfter);
  if(!result.includes('id="ims-faq"')&&result.includes(heroAfter))result=result.replace('</main>',faq+'\n</main>');
  return result;

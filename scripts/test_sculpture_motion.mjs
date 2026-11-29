@@ -10,7 +10,7 @@ import { PARTS } from '../adopted-sculpture-scenes.js';
 import { createHash } from 'node:crypto';
 
 test('all public home and Goals locales load the shared illustrations once', () => {
-  for (const prefix of ['', 'ja/', 'zh/']) for (const file of ['index.html', 'goals.html']) {
+  for (const prefix of ['', 'ja/', 'zh/']) for (const file of ['ims.html', 'goals.html']) {
     const html = readFileSync(new URL('../' + prefix + file, import.meta.url), 'utf8');
     assert.equal((html.match(/<script type="module" src="[^"<>]*sculpture-motion\.js\?v=/g) || []).length, 1);
     assert.equal((html.match(/<link rel="stylesheet" href="[^"<>]*sculpture-motion\.css\?v=/g) || []).length, 1);

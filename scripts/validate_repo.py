@@ -4,7 +4,6 @@ import json
 import re
 import sys
 from urllib.parse import urlsplit
-from static_news_validation import complete_static_news_lead
 from faq_validation import validate_faq_documents
 
 from sitemap_config import (
@@ -142,7 +141,7 @@ REMOVED_DECISION_PAGE_NAMES = {
     "small-business-inventory-management-software.html",
 }
 INDEXED_PAGE_NAMES = {
-    "index.html", "goals.html", "news.html", "contact.html",
+    "index.html", "ims.html", "goals.html", "contact.html",
     "license.html",
 }
 EN_PAGES = INDEXED_PAGE_NAMES | {"order.html", "customer.html"}
@@ -159,15 +158,15 @@ for prefix in ("", "ja/", "zh/"):
             fail(f"{retired_path}: removed decision-guide page must stay deleted")
 
 GALLERY_INNER_PAGE_NAMES = {
-    "goals.html", "news.html", "contact.html", "license.html",
+    "goals.html", "contact.html", "license.html",
 }
 GALLERY_INNER_PAGES = (
     GALLERY_INNER_PAGE_NAMES
     | {f"ja/{name}" for name in GALLERY_INNER_PAGE_NAMES}
     | {f"zh/{name}" for name in GALLERY_INNER_PAGE_NAMES}
 )
-COMMON_NAV_NAMES = ("index.html", "goals.html", "news.html")
-FOOTER_NAV_NAMES = ("goals.html", "news.html", "license.html", "contact.html")
+COMMON_NAV_NAMES = ("index.html", "goals.html")
+FOOTER_NAV_NAMES = ("goals.html", "license.html", "contact.html")
 
 OBSOLETE_FILES = {
     "contact-mailer.js", "fulfillment-v2.js", "faq-admin-v2.js", "translations.js",
@@ -328,15 +327,15 @@ for locale, fields in indexed_seo_values.items():
 
 # Search and AI discovery must be grounded in visible, bilingual product facts.
 QUIET_HOMEPAGES = {
-    rel for rel in ("index.html", "ja/index.html", "zh/index.html")
+    rel for rel in ("ims.html", "ja/ims.html", "zh/ims.html")
     if 'class="gallery-page quiet-home"' in public_source_text.get(rel, "")
 }
 # The approved Quiet Form home has its own explicit contracts; inner-page
 # commercial policies below remain untouched by this design-only renewal.
 quiet_home_markers = {
-    "index.html": ("Your own system. Not from scratch.", "Two starting points.", "Optional monthly subscription", "Purchaser updates and manages", "Updates is optional. You can use the version purchased without a subscription. Paid Updates never starts automatically.", "Target launch: January 1, 2027"),
-    "ja/index.html": ("自社開発は、 ゼロからじゃなくていい。", "出発点は2つ", "任意の月額契約", "購入者が更新・管理", "Updatesは任意契約です。未契約でも購入時のバージョンを利用でき、有料契約へ自動移行しません。", "発売目標：2027年1月1日"),
-    "zh/index.html": ("开发自己的系统， 不必从零开始。", "两种起点。", "可选月度订阅", "由购买方更新和管理", "Updates 为可选订阅。未订阅时仍可使用购买时的版本，不会自动转为付费订阅。", "目标发布日期：2027年1月1日"),
+    "ims.html": ("Your own system. Not from scratch.", "Two starting points.", "Optional monthly subscription", "Purchaser updates and manages", "Updates is optional. You can use the version purchased without a subscription. Paid Updates never starts automatically.", "Target launch: January 1, 2027"),
+    "ja/ims.html": ("自社開発は、 ゼロからじゃなくていい。", "出発点は2つ", "任意の月額契約", "購入者が更新・管理", "Updatesは任意契約です。未契約でも購入時のバージョンを利用でき、有料契約へ自動移行しません。", "発売目標：2027年1月1日"),
+    "zh/ims.html": ("开发自己的系统， 不必从零开始。", "两种起点。", "可选月度订阅", "由购买方更新和管理", "Updates 为可选订阅。未订阅时仍可使用购买时的版本，不会自动转为付费订阅。", "目标发布日期：2027年1月1日"),
 }
 for rel in sorted(QUIET_HOMEPAGES):
     visible = public_visible_text[rel]
@@ -344,21 +343,21 @@ for rel in sorted(QUIET_HOMEPAGES):
     for marker in quiet_home_markers[rel] + (("¥49,800", "¥99,800", "¥4,900") if rel.startswith("ja/") else ("$349", "$699", "$31", "$62")) + ("IMS", "License", "License Plus"):
         if marker not in visible:
             fail(f"{rel}: approved Quiet Form content missing: {marker}")
-    for marker in ('id="product"', 'id="plans"', 'id="license-plus"', 'id="motion-demo"', 'id="imsDemoRoot"', 'class="quiet-comparison"', 'scope="col"', 'quiet-form.css', 'quiet-form.js', 'demo-v1.js', 'license.html#comparison', 'goals.html', 'news.html', 'contact.html'):
+    for marker in ('id="product"', 'id="plans"', 'id="license-plus"', 'id="motion-demo"', 'id="imsDemoRoot"', 'class="quiet-comparison"', 'scope="col"', 'quiet-form.css', 'quiet-form.js', 'demo-v1.js', 'license.html#comparison', 'goals.html', 'contact.html'):
         if marker not in source:
             fail(f"{rel}: approved Quiet Form structure/runtime missing: {marker}")
     if "quiet-form.html" in source or "FAQPage" in source:
         fail(f"{rel}: normal homepage must not retain preview URLs or invisible FAQ schema")
 
 search_markers = {
-    "index.html": (
+    "ims.html": (
         "Your company’s system. Yours to build on.",
         "Excel, SaaS, or a system you can shape?",
         "Build your own", "Internal source changes", "One-time purchase",
         "IMS License Plus",
         "Deployment assistance, development services and support scope are not yet confirmed.",
     ),
-    "ja/index.html": (
+    "ja/ims.html": (
         "自社で使うシステムを、 自社で育てていく。",
         "Excel・SaaS・IMSの違い",
         "自社で設計", "社内向け改変", "買い切り",
@@ -420,14 +419,14 @@ if (ROOT / "llms.txt").exists():
     fail("llms.txt must not substitute for visible HTML and supported structured data")
 
 structured_faq_pairs = {
-    "index.html": (
+    "ims.html": (
         ("Can I purchase IMS now?", "No. IMS is still in development. The USD prices shown are unapproved candidates pending final international pricing, and purchasing is not yet available."),
         ("Can I try the product workflow?", "Yes. The simplified v1.0 demo uses sample data and lets you search inventory and try temporary Receive, Transfer, Count, and Ship actions."),
         ("Where can I review detailed terms or ask a question?", "Review the License page for the current planned terms, review each plan above for the responsibility split, or open Contact for the searchable FAQ and inquiry form."),
         ("Is IMS intended for teams using paper or spreadsheets?", "Yes. IMS is being designed for small businesses that want to move from paper or spreadsheets to a clearer receive, stock, and ship record."),
         ("Can Baked Kale FDE migrate or import data from an existing system?", "Not yet confirmed. Data-import formats, migration services, and deployment support will be defined before formal sales."),
     ),
-    "ja/index.html": (
+    "ja/ims.html": (
         ("IMSは今すぐ購入できますか？", "いいえ。IMSは現在開発中です。表示価格は日本円の予定価格で、購入機能はまだ利用できません。"),
         ("製品の操作を試せますか？", "はい。v1.0簡易デモではサンプルデータを使い、在庫検索と一時的な入庫・移動・棚卸・出庫操作を試せます。"),
         ("詳しい条件の確認や質問はどこでできますか？", "現在の予定条件はLicenseページ、責任分担は各プランの利用条件で確認できます。その他の質問は、お問い合わせページのFAQまたはフォームをご利用ください。"),
@@ -435,7 +434,7 @@ structured_faq_pairs = {
         ("既存システムのデータを移行・取り込みできますか？", "現在は未確定です。対応するファイル形式、データ移行、導入支援の範囲は、正式販売前にご案内します。"),
     ),
 }
-for rel in ("index.html", "ja/index.html", "zh/index.html"):
+for rel in ("ims.html", "ja/ims.html", "zh/ims.html"):
     expected_pairs = structured_faq_pairs.get(rel, ())
     source = public_source_text.get(rel, "")
     scripts = re.findall(r'<script\s+type="application/ld\+json">\s*(.*?)\s*</script>', source, re.DOTALL | re.IGNORECASE)
@@ -481,10 +480,10 @@ for rel in ("index.html", "ja/index.html", "zh/index.html"):
 
 # Japanese editorial headings are short labels, except the approved homepage statement.
 JA_SENTENCE_HEADINGS = {
-    ("ja/index.html", "h1", "自社で使うシステムを、 自社で育てていく。"),
-    ("ja/index.html", "h1", "自社開発は、ゼロからじゃなくていい。"),
-    ("ja/index.html", "h2", "触ってわかる、IMS。"),
-    ("ja/index.html", "h2", "Baked Kaleの現在地。"),
+    ("ja/ims.html", "h1", "自社で使うシステムを、 自社で育てていく。"),
+    ("ja/ims.html", "h1", "自社開発は、ゼロからじゃなくていい。"),
+    ("ja/ims.html", "h2", "触ってわかる、IMS。"),
+    ("ja/ims.html", "h2", "Baked Kaleの現在地。"),
 }
 for rel in sorted(JA_PAGES):
     for tag, heading in public_heading_text.get(rel, []):
@@ -494,12 +493,12 @@ for rel in sorted(JA_PAGES):
 # Active public commerce surfaces use two purchasable products. Updates may be
 # described only as a License add-on, never as a third or standalone product.
 PUBLIC_PLAN_PAGES = (
-    "index.html", "license.html", "order.html", "contact.html",
-    "ja/index.html", "ja/license.html", "ja/order.html", "ja/contact.html",
+    "ims.html", "license.html", "order.html", "contact.html",
+    "ja/ims.html", "ja/license.html", "ja/order.html", "ja/contact.html",
 )
 PUBLIC_PRICE_PAGES = (
-    "index.html", "license.html", "order.html",
-    "ja/index.html", "ja/license.html", "ja/order.html",
+    "ims.html", "license.html", "order.html",
+    "ja/ims.html", "ja/license.html", "ja/order.html",
 )
 QUIET_ORDER_PAGES = {
     rel for rel in ("order.html", "ja/order.html", "zh/order.html")
@@ -558,11 +557,11 @@ for rel in PUBLIC_PRICE_PAGES:
 
 # Bind the primary homepage cards to their actual prices and responsibilities.
 homepage_plan_facts = {
-    "index.html": {
+    "ims.html": {
         "<h3>IMS License</h3>": ("$349", "$31", "$62", "First 3 months of Updates included", "Source code and source-level modification are not included", "No automatic paid conversion"),
         "<h3>IMS License Plus</h3>": ("$699", "Full source code included", "Customer-server/self-hosted operation planned", "documentation planned", "Purchaser manages updates and security", "No included Updates entitlement"),
     },
-    "ja/index.html": {
+    "ja/ims.html": {
         "<h3>IMS License</h3>": ("49,800円", "4,900円", "購入後3か月はUpdatesを含む", "ソースコードとソースレベルの改変権は含まない", "有料契約へ自動移行しない"),
         "<h3>IMS License Plus</h3>": ("99,800円", "ソースコード一式", "顧客管理サーバーでの自社運用を予定", "資料を提供予定", "更新・セキュリティは購入者が管理", "Updates特典は含まない"),
     },
@@ -630,10 +629,10 @@ for rel in PUBLIC_PRICE_PAGES:
         fail(f"{rel}: unexpected {locale} monetary value(s): {', '.join(sorted(unexpected))}")
 
 currency_disclosure_markers = {
-    "index.html": "UNAPPROVED USD CANDIDATE",
+    "ims.html": "UNAPPROVED USD CANDIDATE",
     "license.html": "USD",
     "order.html": "USD",
-    "ja/index.html": "日本円",
+    "ja/ims.html": "日本円",
     "ja/license.html": "日本円",
     "ja/order.html": "JPY",
 }
@@ -644,12 +643,10 @@ for rel, marker in currency_disclosure_markers.items():
         fail(f"{rel}: explicit public price-book currency is missing: {marker}")
 
 required_markers = {
-    "index.html": ("class=\"news-strip", "id=\"product\"", "id=\"plans\"", "id=\"compare\"", "id=\"security\"", "id=\"faq\"", "gallery-ui.css", "gallery-ui.js", "cms-content.js", "data-demo-open"),
-    "ja/index.html": ("class=\"news-strip", "id=\"product\"", "id=\"plans\"", "id=\"compare\"", "id=\"security\"", "id=\"faq\"", "gallery-ui.css", "gallery-ui.js", "cms-content-ja.js", "data-demo-open"),
+    "ims.html": ("id=\"product\"", "id=\"plans\"", "id=\"compare\"", "id=\"security\"", "id=\"faq\"", "gallery-ui.css", "gallery-ui.js", "cms-content.js", "data-demo-open"),
+    "ja/ims.html": ("id=\"product\"", "id=\"plans\"", "id=\"compare\"", "id=\"security\"", "id=\"faq\"", "gallery-ui.css", "gallery-ui.js", "cms-content-ja.js", "data-demo-open"),
     "goals.html": ('id="fde"', 'id="approach"', 'id="partnership"', "mission-code", "stock_state", "ims-v1-operation-en.mp4"),
     "ja/goals.html": ('id="fde"', 'id="approach"', 'id="partnership"', "mission-code", "stock_state", "ims-v1-operation-ja.mp4"),
-    "news.html": ("cms-content.js", "cms-news-page", "book-news", "news-books.js", "id=\"book-news-data\"", "id=\"cmsInstagram\""),
-    "ja/news.html": ("cms-content-ja.js", "cms-news-page", "book-news", "news-books.js", "id=\"book-news-data\"", "id=\"cmsInstagram\""),
     "contact.html": ("contact-config.js", "contact-direct.js", "faq-cms.js"),
     "ja/contact.html": ("contact-config.js", "contact-direct.js", "faq-cms.js"),
 }
@@ -679,43 +676,46 @@ for rel in ("contact.html", "ja/contact.html"):
     if not static_contact_faq_ids.issubset(ids) or len(plain_html_text(fragment)) < 500:
         fail(f"{rel}: static Contact FAQ fallback must contain the three core product FAQs")
 
-static_news_titles = {
-    "news.html": "IMS updated to two products plus a License Updates add-on",
-    "ja/news.html": "IMSを2商品＋Updates追加オプションへ更新",
-}
-for rel, expected_title in static_news_titles.items():
+# News is explicitly retired; validate absence instead of expecting article fallbacks.
+cms_public = json.loads((ROOT / "content/site-content.json").read_text(encoding="utf-8"))
+if cms_public.get("news") != [] or cms_public.get("latestStrip", {}).get("enabled") is not False:
+    fail("Retired News must not be published in the public CMS feed or latest strip")
+for prefix in ("", "ja/", "zh/"):
+    retired = ROOT / f"{prefix}news.html"
+    if retired.exists():
+        fail(f"{retired.relative_to(ROOT)}: retired News route was restored")
+    for path in (ROOT / prefix).glob("*.html"):
+        source = path.read_text(encoding="utf-8")
+        old_route = re.search(r'''<a\b[^>]*\bhref=["'](?:[^"'>]*/)?news\.html(?:[?#][^"'>]*)?["']''', source, re.IGNORECASE)
+        if old_route:
+            fail(f"{path.relative_to(ROOT)}: active link points to retired News")
+if re.search(r'''/news\.html(?:[<"'])''', (ROOT / "sitemap.xml").read_text(encoding="utf-8")):
+    fail("Retired News must not be reintroduced into sitemap")
+
+# The new entrance is an identity/navigation surface, not a pricing page.
+for prefix in ("", "ja/", "zh/"):
+    rel = f"{prefix}index.html"
     source = public_source_text.get(rel, "")
-    if 'book-news' in source:
-        # The approved W05 bookshelf removes duplicate visible excerpts/lists.
-        # All current CMS articles remain readable as HTML without JavaScript.
-        locale = 'ja' if rel.startswith('ja/') else 'en'
-        cms = json.loads((ROOT / 'content/site-content.json').read_text(encoding='utf-8'))
-        for item in cms['news']:
-            match = re.search(r'<article data-static-news-id="' + re.escape(item['id']) + r'">([\s\S]*?)</article>', source)
-            if not match:
-                fail(f"{rel}: missing static full article {item['id']}")
-                continue
-            visible = plain_html_text(match.group(1))
-            expected_body = re.sub(r'\s+', ' ', item['body'][locale]).strip()
-            if item['title'][locale] not in visible or expected_body not in visible:
-                fail(f"{rel}: static full article is truncated or differs from CMS: {item['id']}")
-        if any(marker in source for marker in ('id="cmsLatestList"', 'id="cmsNewsWire"')):
-            fail(f"{rel}: removed duplicate News lists were reintroduced")
+    scripts = re.findall(r'<script type="application/ld\+json">\s*(.*?)\s*</script>', source, re.DOTALL)
+    if len(scripts) != 1:
+        fail(f"{rel}: expected one home identity graph")
         continue
-    lead_start = source.find('id="cmsNewsLead"')
-    latest_start = source.find('id="cmsLatestList"', lead_start + 1)
-    wire_start = source.find('id="cmsNewsWire"', latest_start + 1)
-    instagram_start = source.find('id="cmsInstagram"', wire_start + 1)
-    lead_fragment = source[lead_start:latest_start] if lead_start >= 0 and latest_start > lead_start else ""
-    latest_fragment = source[latest_start:wire_start] if latest_start >= 0 and wire_start > latest_start else ""
-    wire_fragment = source[wire_start:instagram_start] if wire_start >= 0 and instagram_start > wire_start else ""
-    required_news_terms = ("License", "License Plus", "Updates", "ソースコード" if rel.startswith("ja/") else "source code")
-    if not complete_static_news_lead(source, expected_title, required_news_terms):
-        fail(f"{rel}: static News lead fallback is missing or insubstantial")
-    if "latest-card" not in latest_fragment or not plain_html_text(latest_fragment):
-        fail(f"{rel}: static News latest fallback is missing")
-    if "wire-row" not in wire_fragment or not plain_html_text(wire_fragment):
-        fail(f"{rel}: static News archive fallback is missing")
+    try:
+        graph = json.loads(scripts[0])["@graph"]
+        types = [node.get("@type") for node in graph]
+        page = next(node for node in graph if node.get("@type")=="WebPage")
+        if sorted(types)!=["Organization","WebPage","WebSite"] or page.get("url")!=f"https://kale1205.github.io/fde-site/{prefix}":
+            fail(f"{rel}: home identity graph describes the wrong route or non-home entities")
+        if any(node.get("@type") in ("Offer","AggregateOffer","FAQPage") for node in walk_json(graph) if isinstance(node,dict)):
+            fail(f"{rel}: home identity graph must not advertise offers or hidden FAQs")
+    except (KeyError, TypeError, ValueError, StopIteration):
+        fail(f"{rel}: malformed home identity graph")
+    for marker in ('class="top-links"', 'href="./ims.html"', 'class="film-app"', 'src="./ims-operations.html"', 'asset'):
+        if marker not in source:
+            fail(f"{rel}: missing landing navigation or demo surface: {marker}")
+    for forbidden in ('id="plans"', 'class="ims-hand-motion"', '<form', 'stripe.com'):
+        if forbidden in source:
+            fail(f"{rel}: unexpected checkout, stale motion or product markup: {forbidden}")
 
 # W08 is an editable, local-only input review. Real lookup/payment stays gated.
 for prefix in ("", "ja/", "zh/"):
@@ -746,8 +746,8 @@ for rel, markers in pre_release_sales_pages.items():
             fail(f"{rel}: active sales/checkout surface must remain disabled: {forbidden}")
 
 for rel, markers in {
-    "index.html": ("IN DEVELOPMENT", "purchasing is not available"),
-    "ja/index.html": ("開発中", "購入機能はまだ利用できません"),
+    "ims.html": ("IN DEVELOPMENT", "purchasing is not available"),
+    "ja/ims.html": ("開発中", "購入機能はまだ利用できません"),
 }.items():
     visible = public_visible_text.get(rel, "")
     if rel in QUIET_HOMEPAGES:
@@ -997,7 +997,7 @@ for name in sorted(REMOVED_DECISION_PAGE_NAMES):
 
 # Product decisions stay on the plan-terms path. The removed standalone
 # decision-guide links and the retired Updates card must stay absent.
-for locale, rel in (("en", "index.html"), ("ja", "ja/index.html"), ("zh", "zh/index.html")):
+for locale, rel in (("en", "ims.html"), ("ja", "ja/ims.html"), ("zh", "zh/ims.html")):
     path = ROOT / rel
     source = public_source_text.get(rel, "")
     targets = {target for _, target in anchor_targets(path, source) if target}
@@ -1043,7 +1043,7 @@ for rel in sorted(GALLERY_INNER_PAGES):
             fail(f"{rel}: footer navigation link missing: {missing}")
 
     page_name = Path(rel).name
-    if page_name in {"why.html", "goals.html", "news.html"}:
+    if page_name in {"why.html", "goals.html"}:
         for label, blocks in (("desktop", desktop), ("mobile", mobile)):
             active_ok = any(
                 target == rel and attrs.get("aria-current", "").lower() == "page"
@@ -1116,7 +1116,7 @@ paired_seo = {
         "locale_hreflang": "en",
     },
 }
-for name in sorted(GALLERY_INNER_PAGE_NAMES):
+for name in sorted(GALLERY_INNER_PAGE_NAMES | {"ims.html"}):
     en_url = f"https://kale1205.github.io/fde-site/{name}"
     ja_url = f"https://kale1205.github.io/fde-site/ja/{name}"
     zh_url = f"https://kale1205.github.io/fde-site/zh/{name}"
@@ -1168,7 +1168,8 @@ for rel, expected in paired_seo.items():
         required_alternates.add(("zh-CN", expected["zh_url"]))
     for alternate in sorted(required_alternates - alternates):
         fail(f"{rel}: missing hreflang alternate {alternate}")
-    locale_tags = re.findall(r"<a\b[^>]*data-locale-link[^>]*>", text, re.IGNORECASE)
+    is_landing = rel in ("index.html", "ja/index.html", "zh/index.html")
+    locale_tags = re.findall(r"<a\b[^>]*hreflang[^>]*>" if is_landing else r"<a\b[^>]*data-locale-link[^>]*>", text, re.IGNORECASE)
     locale_ok = False
     for tag in locale_tags:
         attrs = dict((key.lower(), value) for key, _, value in re.findall(r"([:\w-]+)\s*=\s*([\"'])(.*?)\2", tag))

@@ -15,8 +15,10 @@ export function campaignPrice(key,original,locale,{live=false}={}){
 function stripPrices(source){return source.replace(/<!-- Campaign price (license|plus) -->\n([\s\S]*?)\n<!-- End campaign price \1 -->/g,(block,key,body)=>body.match(/<strong (?:class="(?:plan-price|order-product-price)"|data-license-price)[^>]*>[\s\S]*?<\/strong>/)?.[0]||block);}
 export function withCampaignPrices(file,source){
  if(!/^<!doctype html>/i.test(source))return source;
- const home=/^(?:(?:ja|zh)\/)?(?:index|quiet-form)\.html$/.test(file),order=/^(?:(?:ja|zh)\/)?order\.html$/.test(file),license=/^(?:(?:ja|zh)\/)?license\.html$/.test(file);
+ const home=/^(?:(?:ja|zh)\/)?(?:index|ims|quiet-form)\.html$/.test(file),order=/^(?:(?:ja|zh)\/)?order\.html$/.test(file),license=/^(?:(?:ja|zh)\/)?license\.html$/.test(file);
  if(!home&&!order&&!license)return source;
+ // The v8 entrance is a brand chooser; it intentionally has no price cards.
+ if(home && /class="bk-top(?:\s|")/.test(source))return source;
  const locale=localeOf(file),c=campaignCopy[locale],version=source.includes('campaign-prices.css?v=BUILD')?'BUILD':readFileSync(new URL('../build-version.txt',import.meta.url),'utf8').trim(),prefix=locale==='en'?'':'../';
  let html=stripPrices(approveUsdCopy(locale,source)).replace(/<!-- Campaign assets -->\n[\s\S]*?<!-- End campaign assets -->\n/g,'').replace(/<!-- Planned campaign terms -->\n[\s\S]*?<!-- End planned campaign terms -->\n/g,'');
  if(locale!=='ja'&&(home||order)){for(const [jpy,usd]of [['4,900','31'],['9,800','62']])for(const tag of ['strong','dd'])for(const unit of ['/mo','/月'])html=html.replaceAll(`<${tag}>¥${jpy}${unit}</${tag}>`,`<${tag}>$${usd}${unit}</${tag}>`);}
@@ -55,7 +57,7 @@ export function applyReviewedCampaign(file,source){
   if(blocks.length&&blocks.every(b=>priorCampaignBlocks.has(createHash('sha256').update(b).digest('hex'))))return withCampaignPrices(file,source);
   return source;
  }
- if(/(?:index|quiet-form)\.html$/.test(file)&&!source.includes('<strong class="plan-price">¥49,800</strong>'))return source;
+ if(/(?:index|ims|quiet-form)\.html$/.test(file)&&!source.includes('<strong class="plan-price">¥49,800</strong>'))return source;
  if(/order\.html$/.test(file)&&!source.includes('<strong class="order-product-price">¥49,800<small> JPY</small></strong>'))return source;
  if(file==='ja/license.html'&&!source.includes('<strong data-license-price>99,800円</strong>'))return source;
  return withCampaignPrices(file,source);

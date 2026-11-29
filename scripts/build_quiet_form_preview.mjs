@@ -1,6 +1,6 @@
 import {priceBook,money} from '../price-policy.js';
 import {withPublicPresentation,pathFor} from './public_presentation.mjs';
-export async function renderQuietPreview(locale){return withPublicPresentation(`${locale==='en'?'':locale+'/'}quiet-form.html`,await renderQuietPreviewContent(locale));}
+export async function renderQuietPreview(locale, {productPage=false}={}){return withPublicPresentation(`${locale==='en'?'':locale+'/'}quiet-form.html`,await renderQuietPreviewContent(locale,productPage));}
 import {withSharedImage} from './social_share_metadata.mjs';
 // A local, noindex design preview. Public homepages and commercial terms stay unchanged.
 import { readFile, writeFile } from 'node:fs/promises';
@@ -70,16 +70,12 @@ const copy = {
 };
 
 const locales = { en: '', ja: 'ja/', zh: 'zh/' };
-async function renderQuietPreviewContent(locale) {
+async function renderQuietPreviewContent(locale, productPage) {
   const c = copy[locale];
   const lpItem = locale === 'ja' ? '<span class="nav-destination-pending" data-lp-destination aria-disabled="true" aria-label="LP制作（準備中）">LP制作 <span class="nav-destination-status">準備中</span></span>' : '';
   const prefix = locale === 'en' ? '' : '../';
   // The homepage simulation is independent of the retired standalone route.
-  const workspaceSource = await readFile(path.join(root, locales[locale], 'index.html'), 'utf8');
-  const workspaceStart = workspaceSource.indexOf('<section class="demo-workspace"');
-  const workspaceEnd = workspaceSource.indexOf('<div class="mobile-stock"', workspaceStart);
-  if (workspaceStart < 0 || workspaceEnd < 0) throw new Error(`Missing approved ${locale} homepage demo workspace`);
-  const workspace = workspaceSource.slice(workspaceStart, workspaceEnd).trim();
+  const workspace = (await readFile(new URL('./templates/v8/ims-'+locale+'.workspace.inc', import.meta.url), 'utf8')).trim();
   const alternates = Object.entries(locales).map(([code, dir]) => `<link rel="alternate" hreflang="${code === 'zh' ? 'zh-CN' : code}" href="${prefix}${dir}quiet-form.html">`).join('\n');
   const languageLinks = Object.entries(locales).filter(([code]) => code !== locale).map(([code, dir]) => `<a class="locale-button" data-locale-link href="${prefix}${dir}quiet-form.html" hreflang="${code === 'zh' ? 'zh-CN' : code}" lang="${code === 'zh' ? 'zh-CN' : code}">${{en:'English',ja:'日本語',zh:'简体中文'}[code]}</a>`).join('');
   const productImage = (plus = false, hero = false) => `<img class="${hero ? 'sculpture' : 'comparison-sculpture'}" src="${prefix}assets/${plus ? 'ims-license-plus-customize' : 'ims-license-update'}.webp" alt="" width="960" height="960" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
@@ -99,9 +95,9 @@ ${alternates}
 <div class="site-shell language-${locale}">
 <header class="site-header">
 <a class="brand" href="quiet-form.html" aria-label="Baked Kale FDE"><img src="${prefix}assets/baked-kale-logo.svg" alt="Baked Kale FDE" width="980" height="240"></a>
-<nav class="desktop-nav" aria-label="${c.menu}"><a href="#plans">${c.product}</a>${lpItem}<a href="goals.html">${c.goals}</a><a href="news.html">${c.news}</a><a href="contact.html">${c.contact}</a></nav>
+<nav class="desktop-nav" aria-label="${c.menu}"><a href="#plans">${c.product}</a>${lpItem}<a href="goals.html">${c.goals}</a><a href="contact.html">${c.contact}</a></nav>
 <div class="header-actions">${languageLinks}<button class="menu-button" type="button" aria-label="${c.menu}" aria-expanded="false" aria-controls="mobile-nav"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224 128a8 8 0 0 1-8 8H40a8 8 0 0 1 0-16h176a8 8 0 0 1 8 8ZM40 72h176a8 8 0 0 0 0-16H40a8 8 0 0 0 0 16Zm176 112H40a8 8 0 0 0 0 16h176a8 8 0 0 0 0-16Z"/></svg></button></div>
-<nav class="mobile-nav" id="mobile-nav" aria-label="${c.menu}" hidden><a href="#plans">${c.product}</a>${lpItem}<a href="goals.html">${c.goals}</a><a href="news.html">${c.news}</a><a href="contact.html">${c.contact}</a></nav>
+<nav class="mobile-nav" id="mobile-nav" aria-label="${c.menu}" hidden><a href="#plans">${c.product}</a>${lpItem}<a href="goals.html">${c.goals}</a><a href="contact.html">${c.contact}</a></nav>
 </header>
 <main id="main-content">
 <section class="quiet-hero" id="product" aria-labelledby="hero-title">
@@ -130,9 +126,9 @@ ${workspace}
 <div class="mobile-stock" aria-label="${c.mobileStock}"><strong data-mobile-product>PC-1204</strong><dl><div><dt>${c.main}</dt><dd data-mobile-main>326</dd></div><div><dt>${c.osaka}</dt><dd data-mobile-osaka>20</dd></div><div><dt>${c.total}</dt><dd data-mobile-total>346</dd></div></dl></div>
 <p class="sample-note">${c.temporary}</p>
 </section>
-<section class="quiet-news section-frame"><div><h2 class="quiet-heading">${c.newsTitle}</h2><p>${c.newsBody}</p></div><a class="button" href="news.html">${c.newsLink} <span aria-hidden="true">→</span></a></section>
+${productPage?'':`<section class="quiet-news section-frame"><div><h2 class="quiet-heading">${c.newsTitle}</h2><p>${c.newsBody}</p></div></section>`}
 </main>
-<footer class="site-footer section-frame"><a href="quiet-form.html"><img src="${prefix}assets/baked-kale-logo.svg" alt="Baked Kale FDE" width="980" height="240"></a><nav class="footer-nav" aria-label="Footer"><a href="#plans">${c.product}</a>${lpItem}<a href="goals.html">${c.goals}</a><a href="news.html">${c.news}</a><a href="contact.html">${c.contact}</a></nav><small>© 2026 Baked Kale FDE</small></footer>
+<footer class="site-footer section-frame"><a href="quiet-form.html"><img src="${prefix}assets/baked-kale-logo.svg" alt="Baked Kale FDE" width="980" height="240"></a><nav class="footer-nav" aria-label="Footer"><a href="#plans">${c.product}</a>${lpItem}<a href="goals.html">${c.goals}</a><a href="contact.html">${c.contact}</a></nav><small>© 2026 Baked Kale FDE</small></footer>
 </div>
 </body></html>`;
   return withSharedImage(html);

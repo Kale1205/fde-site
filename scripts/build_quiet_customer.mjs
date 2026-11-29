@@ -17,8 +17,8 @@ function renderQuietCustomerContent(locale,home){
   if(!t)throw Error('Unknown customer locale');
   const version=home.match(/gallery-ui\.css\?v=([^"\s]+)/)[1];
   const icon=name=>`<img src="${prefix}assets/phosphor-${name}.svg" width="24" height="24" alt="" aria-hidden="true">`;
-  const header=home.match(/<header class="site-header">[\s\S]*?<\/header>/)[0].replaceAll('href="#plans"','href="index.html#plans"').replace(/href="([^"]*)" hreflang=/g,(_,directory)=>`href="${directory}customer.html" hreflang=`);
-  const footer=home.match(/<footer class="site-footer[\s\S]*?<\/footer>/)[0].replaceAll('href="#plans"','href="index.html#plans"');
+  const header=home.match(/<header class="site-header">[\s\S]*?<\/header>/)[0].replaceAll('href="#plans"','href="ims.html#plans"').replace(/href="([^"]*?)(?:ims\.html)?" hreflang=/g,(_,directory)=>`href="${directory}customer.html" hreflang=`);
+  const footer=home.match(/<footer class="site-footer[\s\S]*?<\/footer>/)[0].replaceAll('href="#plans"','href="ims.html#plans"');
   const alternates=[['en',''],['ja','ja/'],['zh-CN','zh/'],['x-default','']].map(([language,directory])=>`  <link rel="alternate" hreflang="${language}" href="https://kale1205.github.io/fde-site/${directory}customer.html">`).join('\n');
   const html = `<!doctype html>
 <html lang="${lang}">
@@ -75,7 +75,7 @@ ${footer}
 }
 
 if(process.argv[1]===fileURLToPath(import.meta.url))for(const locale of ['en','ja','zh']){
-  const prefix=locale==='en'?'':locale+'/',file=path.join(root,prefix,'customer.html'),home=readFileSync(path.join(root,prefix,'index.html'),'utf8'),output=renderQuietCustomer(locale,home);
+  const prefix=locale==='en'?'':locale+'/',file=path.join(root,prefix,'customer.html'),home=readFileSync(path.join(root,prefix,'ims.html'),'utf8'),output=renderQuietCustomer(locale,home);
   let source='';try{source=readFileSync(file,'utf8');}catch{}
   if(process.argv.includes('--check')){if(source!==output)throw Error(`${prefix}customer.html is stale`);}
   else if(source!==output)process.stdout.write(`*** Begin Patch\n*** ${source?'Update':'Add'} File: ${file}\n${source?'@@\n'+source.trimEnd().split('\n').map(x=>'-'+x).join('\n')+'\n':''}${output.trimEnd().split('\n').map(x=>'+'+x).join('\n')}\n*** End Patch\n`);

@@ -28,6 +28,7 @@ export function errorText(error){
   REQUEST_CHANGED:'既存の公開依頼と内容が異なります。重複PRは作りません。既存PRの状況を確認し、変更分は別の下書きとして保存してください。',
   BATCH_EMPTY:'公開待ちの記事がありません。下書きを確認して追加してください。',
   BATCH_CONFLICT:'同じ記事の編集と削除、または基準の異なる変更が含まれています。公開待ちから取り外し、最新の内容で確認してください。原稿は保持しています。',
+  NEWS_RETIRED:'お知らせの公開機能は終了しました。下書きは保持しています。',
   LAST_ARTICLE:'最後の1件は削除できません。ニュース画面を空にする変更は別途確認してください。',
   INVALID:'取得データを検証できません。公開処理を停止しました。入力は保持しています。'
  };
@@ -113,7 +114,7 @@ export function updateSitemap(xml,manifest,changed,date){
 }
 const normalizeCache=text=>text.replace(/(\.(?:js|css)\?v=)\d{8}-\d{6}/g,'$1BUILD');
 export class NewsPublisher {
- constructor({fetch=globalThis.fetch.bind(globalThis),persist=async d=>d,now=()=>new Date().toISOString()}={}){this.fetch=fetch;this.persist=persist;this.now=now;this.pending=new Map();}
+ constructor({fetch=globalThis.fetch.bind(globalThis),persist=async d=>d,now=()=>new Date().toISOString(),newsEnabled=true}={}){this.newsEnabled=newsEnabled;this.fetch=fetch;this.persist=persist;this.now=now;this.pending=new Map();}
  async api(path,token,options={}){
   if(!path.startsWith('/')||path.startsWith('//')||options.method&& !['POST','GET'].includes(options.method))throw new CmsError('INVALID');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);
@@ -167,6 +168,7 @@ export class NewsPublisher {
   return this.acceptPR(d,token,pr);
  }
  async requestPR(d,token){
+  if(!this.newsEnabled)throw new CmsError('NEWS_RETIRED');
   let existing=await this.existingPR(d,token);if(existing)return existing;const tx=d.request;let pr;
   try{const operation={create:'新規',edit:'編集',delete:'削除',media:'共通画像'}[d.operation];pr=await this.post(d,token,'/pulls',{head:tx.branch,base:'main',title:`News［${operation}］: ${d.record.title?.ja||'画像の変更'}`.slice(0,180),body:`CMS公開依頼 ${d.id}\n操作：${operation}\n\n日英中の確認済み原稿・画像・静的HTML・sitemapを一括変更します。\nmain保護を維持し、検査通過と本人承認後にのみマージしてください。\nCMSはマージ・自動承認を行いません。`,draft:false});}
   catch(error){
@@ -179,6 +181,7 @@ export class NewsPublisher {
   return this.acceptPR(d,token,pr);
  }
  async perform(d,token){
+  if(!this.newsEnabled)throw new CmsError('NEWS_RETIRED');
   if(!token)throw new CmsError('AUTH');
   if(!/^[a-f0-9-]{36}$/.test(d.id||'')||!Number.isInteger(d.revision)||d.revision<0)throw new CmsError('INVALID');
   const digest=await fingerprint(d);

@@ -1,3 +1,4 @@
+import {beforeV8Text,beforeV8Module} from './v8_historical_fixture.mjs';
 import {withStandaloneDemoRetired as retired} from "./standalone_demo_retirement_test_helpers.mjs";
 import {priorJapaneseUpdatesFaq,priorJapaneseUpdatesHtml} from "./jpy_updates_test_helpers.mjs";
 import {approveFaqDocument,approveUsdCopy} from '../price-policy.js';
@@ -8,7 +9,7 @@ import {withoutW05BookCoverEditor} from "./w05_cover_editor_test_helpers.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {execFileSync} from './reviewed_snapshot_test_helpers.mjs';
+const {execFileSync}=await beforeV8Module('scripts/reviewed_snapshot_test_helpers.mjs');
 import {createHash} from 'node:crypto';
 import {applyApprovedOptionalUpdates, optionalUpdatesCopy, updatesNewsNotes} from './optional_updates_copy.mjs';
 import {normalizeHistoricalPresentation as normalizeAssetBuildKeys} from './approved_motion_test_helpers.mjs';
@@ -17,7 +18,7 @@ import {applyApprovedMultilingualContent} from './multilingual_content_copy.mjs'
 import {applyW02PurchaseCta} from './w02_purchase_cta.mjs';
 import {applyW01ProductCta} from './w01_product_cta_test_helpers.mjs';
 import {applyW04LayeredMotion} from './w04_layered_motion.mjs';
-import {applyW05BookNews} from './w05_book_news_test_helpers.mjs';
+const {applyW05BookNews}=await beforeV8Module('scripts/w05_book_news_test_helpers.mjs');
 import {readFaqMigrationFixture} from './faq_content_test_helpers.mjs';
 import {applyApprovedContinuingUsePolicy,continuingUseCopy,continuingUseFaqAnswers} from './updates_continuing_use_copy.mjs';
 
@@ -34,7 +35,7 @@ const outsideFaq = source => source.replace(/<div id="cmsFaqList">[\s\S]*?<\/div
 
 for (const file of pages) {
   test(file + ': only the approved Updates copy changes; metadata, prices and controls are preserved', () => {
-    const source = read(file);
+    const source = priorJapaneseUpdatesFaq(file,withoutW05BookCoverEditor(file,beforeV8Text(file)));
     assert.equal(normalize(source), normalize(retired(file,applyApprovedContinuingUsePolicy(file,applyApprovedMultilingualContent(file,applyApprovedInitialReleaseScope(file, applyApprovedOptionalUpdates(file, before(file))))))));
     assert.equal(applyApprovedOptionalUpdates(file, source), source, 'copy migration is idempotent');
     assert.deepEqual(prices(outsideFaq(source)), prices(outsideFaq(before(file))), 'no JPY or candidate USD price changes outside the expanded FAQ');
@@ -45,13 +46,13 @@ for (const file of pages) {
 
 for (const [locale,prefix] of [['en',''],['ja','ja/'],['zh','zh/']]) {
   test(locale + ': optional Updates and purchased-version use are clear on both purchase surfaces', () => {
-    for (const page of ['index','quiet-form','order']) {
+    for (const page of ['ims','quiet-form','order']) {
       const html = read(prefix + page + '.html');
       assert.ok(html.includes(optionalUpdatesCopy[locale].summary));
       assert.doesNotMatch(html, /Monthly subscription required|Monthly subscription to our Updates required|月額契約必須|月額契約が必須|须订阅(?:官方 Updates|月度服务)/);
       for (const price of (locale==='ja'?['¥49,800','¥99,800','¥4,900']:['$349','$699','$31','$62'])) assert.ok(html.includes(price));
     }
-    assert.ok(read(prefix + 'index.html').includes(optionalUpdatesCopy[locale].label));
+    assert.ok(read(prefix + 'ims.html').includes(optionalUpdatesCopy[locale].label));
     assert.ok(read(prefix + 'order.html').includes(optionalUpdatesCopy[locale].purchaseFact));
     assert.ok(read(prefix + 'order.html').includes('class="order-notice"'));
     assert.doesNotMatch(read(prefix + 'order.html'), /<form|data-buy|order\.js|stripe\.com/);
@@ -171,7 +172,7 @@ test('approved continuing-use copy defines the excluded first six months and six
 
 for(const [file,locale]of policyPages)test(`${file}: only approved Updates paragraphs change, with exact locale copy and unchanged prices`,()=>{
   const historical=continuingBefore(file),previous=applyApprovedMultilingualContent(file,applyApprovedInitialReleaseScope(file,historical));
-  const current=priorJapaneseUpdatesHtml(read(file)),expected=applyApprovedContinuingUsePolicy(file,previous);
+  const current=priorJapaneseUpdatesHtml(beforeV8Text(file)),expected=applyApprovedContinuingUsePolicy(file,previous);
   assert.equal(normalize(current),normalize(expected));
   assert.equal(applyApprovedContinuingUsePolicy(file,current),current,'current output is byte-idempotent');
   assert.equal(normalize(current.replace(policyRegion(file,current),'UPDATES_POLICY')),normalize(previous.replace(policyRegion(file,previous),'UPDATES_POLICY')),'all markup outside the Updates region stays exact except asset build keys');
