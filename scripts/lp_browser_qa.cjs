@@ -89,7 +89,10 @@ async function verifyPhotoInspectMotion(target,touch=false){
  if(!early.same||early.count!==1||!equalRect(early.before.rect,early.after.rect)||early.before.opacity.some((value,i)=>Math.abs(value-early.after.opacity[i])>.02)||!paintIsClear(early.paint))throw Error('Early Escape snapped or replaced the opening flight '+JSON.stringify(early));
  const rgba=value=>{const parts=value.match(/[\d.]+/g).map(Number);return parts.length===3?[...parts,1]:parts;};
  const beforeBackdrop=rgba(early.before.paint[1].color),afterBackdrop=rgba(early.paint[1].color);
- if(beforeBackdrop.some((value,i)=>Math.abs(value-afterBackdrop[i])>(i===3?.03:2)))throw Error('Early Escape reset the backdrop alpha '+JSON.stringify(early));
+ // Engines may retain a transparent RGBA color's invisible RGB values
+ // or canonicalize them to black. Alpha and visible colors must still match.
+ const bothTransparent=beforeBackdrop[3]===0&&afterBackdrop[3]===0;
+ if(beforeBackdrop.some((value,i)=>(i===3||!bothTransparent)&&Math.abs(value-afterBackdrop[i])>(i===3?.03:2)))throw Error('Early Escape changed the rendered backdrop '+JSON.stringify(early));
  samples.push({early});await cleaned();
  // Reopen immediately; an old completion must not close or hide the new target.
  point=await pick();await queue('open',point);await activate(point);await measure('open');await opened();await target.waitForTimeout(100);
@@ -154,23 +157,37 @@ await page.waitForFunction(()=>document.documentElement.dataset.pageLoadingResul
 const loader=await page.evaluate(()=>({elapsed:window.__fdePageLoading.finished-window.__fdePageLoading.shownAt,skip:!!document.querySelector('[data-page-loading-skip]'),countVisible:document.querySelector('[data-page-loading-count]').getClientRects().length}));
 if(loader.elapsed<950||loader.elapsed>=1950||loader.skip||loader.countVisible)throw Error('LP one-second loader '+JSON.stringify(loader));
 await page.reload();if(await page.evaluate(()=>!!window.__fdePageLoading||document.documentElement.classList.contains('fde-loading')))throw Error('LP reload replayed the entry loader');
-for(const route of ['ja/lp/examples.html','ja/lp/service.html','ja/lp/diagnosis.html','ja/lp/cases/01.html','ja/news.html','ja/goals.html','ja/license.html']){
+// Retired News must remain a real 404. Verify it separately so the live-page
+// request listener still treats every broken request as a failure.
+for(const prefix of ['','ja/','zh/']){
+ const retired=await ctx.request.get(base+prefix+'news.html');
+ if(retired.status()!==404)throw Error('Retired News is not 404: '+prefix+retired.status());
+}
+for(const route of ['ja/lp/examples.html','ja/lp/service.html','ja/lp/diagnosis.html','ja/lp/cases/01.html','ja/goals.html','ja/license.html']){
  await page.goto(base+route);if(await page.locator('#page-loading').count())throw Error('Loader on non-entry: '+route);
 }
 if(errors.length)throw Error('Rapid route module startup errors: '+JSON.stringify(errors));
 console.log(engine,'gallery module graph survived rapid route warmup');
-await page.goto(base+'ja/news.html');await page.locator('a[data-lp-destination]:visible').first().click();
+await page.goto(base+'ja/goals.html');await page.locator('a[data-lp-destination]:visible').first().click();
+await page.waitForURL(base+'ja/lp/');
 await page.waitForFunction(()=>document.documentElement.dataset.pageLoadingResult==='complete');
 const navState=await page.evaluate(()=>window.__fdePageLoading.started);
 if(typeof navState!=='number')throw Error('LP menu entry did not run the loader');
-await page.goBack();if(await page.locator('#page-loading').count())throw Error('Loader after return to News');
-await page.goForward();if(await page.evaluate(()=>document.documentElement.classList.contains('fde-loading')))throw Error('LP history replayed the entry loader');
+await page.goBack();await page.waitForURL(base+'ja/goals.html');
+if(await page.locator('#page-loading').count())throw Error('Loader after return to About');
+await page.goForward();await page.waitForURL(base+'ja/lp/');
+if(await page.evaluate(()=>document.documentElement.classList.contains('fde-loading')))throw Error('LP history replayed the entry loader');
 if(new URL(await page.locator('.fde-link').getAttribute('href'),page.url()).pathname!==new URL(base+'ja/index.html').pathname)throw Error('FDE destination missing');
-await page.locator('.fde-link').click();
+await page.locator('.fde-link').click();await page.waitForURL(base+'ja/index.html');
+const productLink=page.locator('.top-links a[href="./ims.html"]');
+await productLink.waitFor({state:'visible'});
+if(await page.locator('#page-loading').count()||await page.evaluate(()=>!!window.__fdePageLoading))throw Error('The v8 entrance unexpectedly runs the product loader');
+await productLink.click();await page.waitForURL(base+'ja/ims.html');
 await page.waitForFunction(()=>document.documentElement.dataset.pageLoadingResult==='complete');
 const fdeElapsed=await page.evaluate(()=>window.__fdePageLoading.finished-window.__fdePageLoading.shownAt);
-if(fdeElapsed<1950||fdeElapsed>=2950)throw Error('FDE two-second entry duration '+fdeElapsed);
-await page.reload();if(await page.evaluate(()=>!!window.__fdePageLoading))throw Error('FDE reload replayed the entry loader');
+if(fdeElapsed<1950||fdeElapsed>=2950)throw Error('IMS product two-second entry duration '+fdeElapsed);
+await page.reload();if(await page.evaluate(()=>!!window.__fdePageLoading))throw Error('IMS product reload replayed the entry loader');
+console.log(engine,'retired News, LP history and v8/IMS navigation passed');
 await page.goto(base+'ja/lp/');
 await page.waitForFunction(()=>document.documentElement.dataset.pageLoadingResult==='complete');
 const wordmark=async target=>target.locator('.archive-wordmark').evaluateAll(xs=>{const f=document.querySelector('#field').getBoundingClientRect();const a=xs.map(x=>({t:x.textContent,hit:getComputedStyle(x).pointerEvents,r:x.getBoundingClientRect()})).filter(({r})=>r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight);const x=a.find(({r})=>Math.abs(r.left+r.width/2-f.width/2)<2&&Math.abs(r.top+r.height/2-f.height/2)<2);return x?{count:a.length,text:x.t,hit:x.hit}:null;});
@@ -302,7 +319,7 @@ await phone.locator('[data-do=reset]').tap();
 for(const [selector,dest] of [['.view-switch a[href="#works"]','#works'],['.view-switch a[href="#archive"]','#archive']]){await phone.locator(selector).tap();await phone.locator(dest+'.is-arriving').waitFor({state:'attached'});if(await phone.locator('.gather-print').count()<2)throw Error('mobile transition needs multiple images');await phone.locator('.gather-layer').waitFor({state:'detached'});}
 await touch.close();
 await page.setViewportSize({width:390,height:900});await page.goto(base+'ja/lp/diagnosis.html');await page.waitForTimeout(2200);await page.locator('#next').click();if(!await page.locator('#error').textContent())throw Error('empty validation');for(let i=0;i<12;i++){await page.locator('input[type=radio]').first().check();await page.locator('#next').click()}await page.locator('#request').click();if(!await page.locator('#lp-submit').isDisabled())throw Error('submit enabled');await page.locator('#return').click();await page.locator('#skip').click();if(await page.locator('#statconsent').isChecked())throw Error('consent default');await page.locator('#statconsent').check();await page.locator('#yes').click();if(!(await page.locator('#statstatus').textContent()).includes('送信や保存をしていません'))throw Error('stats false promise');await page.locator('#no').click();await page.locator('#return').click();await page.locator('#edit').click();if(await page.locator('#quiz').getAttribute('data-question-id')!=='01')throw Error('edit fail');
-for(const width of [320,390,768,1440,1920]){await page.setViewportSize({width,height:900});for(const p of ['ja/lp/','ja/lp/examples.html','ja/lp/service.html','ja/lp/diagnosis.html',...['','ja/','zh/'].flatMap(l=>['index','goals','news','license','contact'].map(n=>l+n+'.html'))]){await page.goto(base+p);await page.waitForTimeout(2200);const info=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+2,title:document.title,broken:[...document.images].filter(i=>i.getClientRects().length&&getComputedStyle(i).visibility!=='hidden'&&i.complete&&!i.naturalWidth).map(i=>i.src)}));if(info.overflow||info.broken.length){await page.screenshot({path:path.join(out,engine+'-failure.png')});throw Error(JSON.stringify({width,path:p,...info}));}results.push({width,path:p,pass:true});if(p.startsWith('ja/lp/')&&[320,390,1440].includes(width))await page.screenshot({path:path.join(out,engine+'-'+width+'-'+(p.split('/').pop()||'index')+'.png')});}}
+for(const width of [320,390,768,1440,1920]){await page.setViewportSize({width,height:900});for(const p of ['ja/lp/','ja/lp/examples.html','ja/lp/service.html','ja/lp/diagnosis.html',...['','ja/','zh/'].flatMap(l=>['index','ims','goals','license','contact'].map(n=>l+n+'.html'))]){await page.goto(base+p);await page.waitForTimeout(2200);const info=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+2,title:document.title,broken:[...document.images].filter(i=>i.getClientRects().length&&getComputedStyle(i).visibility!=='hidden'&&i.complete&&!i.naturalWidth).map(i=>i.src)}));if(info.overflow||info.broken.length){await page.screenshot({path:path.join(out,engine+'-failure.png')});throw Error(JSON.stringify({width,path:p,...info}));}results.push({width,path:p,pass:true});if(p.startsWith('ja/lp/')&&[320,390,1440].includes(width))await page.screenshot({path:path.join(out,engine+'-'+width+'-'+(p.split('/').pop()||'index')+'.png')});}}
 for(const width of [320,390,768,1440,1920]){
  await page.setViewportSize({width,height:900});
  for(let i=1;i<=10;i++){

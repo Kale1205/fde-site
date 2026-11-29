@@ -7,6 +7,7 @@ import {runInNewContext} from 'node:vm';
 import {applyW04LayeredMotion, sampleCode} from './w04_layered_motion.mjs';
 import {renderQuietGoals} from './build_quiet_goals.mjs';
 import {normalizeHistoricalPresentation as normalize} from './approved_motion_test_helpers.mjs';
+import {normalizeAssetBuildKeys} from './asset_build_test_helpers.mjs';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const baseline = '9db3de1248562c0b4e22362a476fd741c3985ad4';
@@ -29,7 +30,12 @@ for (const file of ['goals.html', 'ja/goals.html', 'zh/goals.html']) {
     const documentBody = /<details class="mission-(?:sample|transcript)"(?: hidden)?>([\s\S]*?)<\/details>/g;
     assert.deepEqual([...current.matchAll(documentBody)].map(m => m[1]), [...before.matchAll(documentBody)].map(m => m[1]));
     assert.equal(applyW04LayeredMotion(current), current);
-    assert.equal(renderQuietGoals(current), current);
+    // Historical markup retains its pinned build stamp; current composition
+    // stamps the current build. Ignore only the JS/CSS cache key for this
+    // cross-version comparison, and still require exact live idempotence.
+    assert.equal(normalizeAssetBuildKeys(renderQuietGoals(current)), normalizeAssetBuildKeys(current));
+    const live = read(file);
+    assert.equal(renderQuietGoals(live), live);
     assert.equal(normalize(applyW04LayeredMotion(before)), normalize(current));
   });
 }
