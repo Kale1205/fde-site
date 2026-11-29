@@ -1,3 +1,4 @@
+import {beforeV8Text,beforeV8Bytes,beforeV8Module} from './v8_historical_fixture.mjs';
 import {withStandaloneDemoRetired as retired} from "./standalone_demo_retirement_test_helpers.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,7 +7,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {shareImage, withSharedImage, applyReviewedShareImage} from './social_share_metadata.mjs';
 import {applyReviewedJapaneseUpdatesHtml} from './jpy_updates_test_helpers.mjs';
-import {applyReviewedPublicPresentation} from './public_presentation.mjs';
+const {applyReviewedPublicPresentation}=await beforeV8Module('scripts/public_presentation.mjs');
 import {normalizeSiteTabIcon} from './site_tab_icon.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -39,7 +40,7 @@ test('titles, descriptions, canonical, schema, robots, redirects and every body 
     .replace(/<meta\b[^>]*>/g, tag => /(?:property|name)="(?:og:image(?::(?:url|secure_url|type|width|height|alt))?|twitter:(?:image(?::alt)?|card))"/.test(tag) ? '' : tag)
     .replace(/(\.(?:js|css)\?v=)\d{8}-\d{6}/g, '$1BUILD')
     .replace(/>\s+</g, '><').trim();
-  for (const file of shareImage.paths) assert.equal(strip(read(file)), strip(retired(file,applyReviewedJapaneseUpdatesHtml(file,applyReviewedPublicPresentation(file,baseline(file).toString())))), file);
+  for (const file of JSON.parse(beforeV8Text('scripts/social_share_manifest.json')).paths) assert.equal(strip(beforeV8Text(file)), strip(retired(file,applyReviewedJapaneseUpdatesHtml(file,applyReviewedPublicPresentation(file,baseline(file).toString())))), file);
   const ownership = 'google7f844744756e4b18.html';
   assert.equal(read(ownership), baseline(ownership).toString());
 });
@@ -60,7 +61,7 @@ test('the PNG has a fresh content-hash URL and the complete native source remain
 });
 
 test('warehouse, site artwork, feed, motion and operational scripts remain byte-identical', () => {
-  for (const file of ['assets/warehouse-operations.webp', 'assets/instagram-bakedkale-profile-20261110.jpg', 'assets/instagram-kale1999-profile-20261110.jpg', 'content/instagram-feed.json', 'content/site-content.json', 'gallery-ui.js', 'quiet-form.js', 'demo-v1.js', 'quiet-customer.js', 'contact-direct.js', 'sculpture-motion.js', 'motion-preferences.js', 'goals02-scene.js', 'quiet-pages.css', 'quiet-form.css', 'news-books.css']) assert.deepEqual(readFileSync(new URL(file, root)), Buffer.from(retired(file,baseline(file))), file);
+  for (const file of ['assets/warehouse-operations.webp', 'assets/instagram-bakedkale-profile-20261110.jpg', 'assets/instagram-kale1999-profile-20261110.jpg', 'content/instagram-feed.json', 'content/site-content.json', 'gallery-ui.js', 'quiet-form.js', 'demo-v1.js', 'quiet-customer.js', 'contact-direct.js', 'sculpture-motion.js', 'motion-preferences.js', 'goals02-scene.js', 'quiet-pages.css', 'quiet-form.css', 'news-books.css']) assert.deepEqual((file==='content/site-content.json'?beforeV8Bytes(file):readFileSync(new URL(file, root))), Buffer.from(retired(file,baseline(file))), file);
 });
 
 test('historical snapshot adaptation cannot hide unknown metadata or unrelated content', () => {

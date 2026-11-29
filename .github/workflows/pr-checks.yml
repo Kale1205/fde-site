@@ -86,12 +86,14 @@ jobs:
       - name: Approved W05 circular books and Instagram-only feed boundary
         run: node --test scripts/test_w05_book_news.mjs scripts/test_w05_cover_editor.mjs scripts/test_news_motion.mjs scripts/test_news_motion_lifecycle.mjs
 
-      - name: CMS local drafts, pending batches and atomic protected-branch publication
-        run: node --test scripts/test_cms_news_workflow.mjs scripts/test_cms_news_batch_workflow.mjs scripts/test_cms_news_batch_safety.mjs scripts/test_cms_news_batch_ui.mjs
+      - name: Pinned legacy CMS News, live retirement and batch safety
+        run: |
+          node scripts/test_historical_cms_news.mjs
+          node --test scripts/test_cms_news_batch_safety.mjs scripts/test_cms_news_retired.mjs
 
       - name: CMS navigation and FAQ draft and protected-branch publication
         run: |
-          node --test scripts/test_cms_navigation.mjs scripts/test_faq_admin_readonly.mjs scripts/test_cms_faq_workflow.mjs scripts/test_cms_faq_navigation.mjs scripts/test_faq_renderer.mjs
+          node --test scripts/test_faq_admin_readonly.mjs scripts/test_cms_faq_workflow.mjs scripts/test_cms_faq_navigation.mjs scripts/test_faq_renderer.mjs scripts/test_cms_lp_media.mjs
           python scripts/test_faq_validation.py
           python scripts/test_sync_build_version.py
 
@@ -113,10 +115,17 @@ jobs:
         run: node scripts/build_quiet_demo.mjs --check
 
       - name: Approved multilingual homepages are current
-        run: node scripts/build_quiet_homepages.mjs --check
+        run: |
+          node scripts/build_quiet_homepages.mjs --check
+          node scripts/build_quiet_form_preview.mjs --check
+          node scripts/build_quiet_order.mjs --check
+          node scripts/build_quiet_customer.mjs --check
 
       - name: Chinese license locale is current
         run: node scripts/generate_zh_locale.mjs --check
+
+      - name: Current multilingual v8 routes and public retirement
+        run: node --test scripts/test_v8_public_routes.mjs scripts/test_v8_generators.mjs
 
       - name: Pre-staging integrity checks
         run: python scripts/validate_pre_staging.py

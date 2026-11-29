@@ -18,10 +18,10 @@ def valid_source(**overrides):
         "language": "en",
         "commercialLaunchReady": False,
         "ctaIntent": "view_demo",
-        "ctaUrl": "https://kale1205.github.io/fde-site/demo.html",
+        "ctaUrl": "https://kale1205.github.io/fde-site/",
         "audienceLabel": "small businesses evaluating inventory workflow tools",
-        "sourceRefs": ["content/site-content.json"],
-        "claims": [{"text": "FDE IMS is currently in development.", "sourceRef": "content/site-content.json", "supported": True}],
+        "sourceRefs": ["ims.html"],
+        "claims": [{"text": "FDE IMS is currently in development.", "sourceRef": "ims.html", "supported": True}],
     }
     source.update(overrides)
     return source
@@ -48,6 +48,10 @@ for bad, expected in (
     ({"containsRealRecipientData": True}, "FOUNDATION_REJECTS_REAL_RECIPIENT_DATA"),
     ({"recipientListProvided": True}, "FOUNDATION_REJECTS_RECIPIENT_LISTS"),
     ({"ctaIntent": "buy_now"}, "PRE_RELEASE_TRANSACTIONAL_CTA_BLOCKED"),
+    ({"sourceRefs": ["news.html"]}, "UNAPPROVED_PUBLIC_SOURCE_REF:news.html"),
+    ({"sourceRefs": ["ja/news.html"]}, "UNAPPROVED_PUBLIC_SOURCE_REF:ja/news.html"),
+    ({"ctaUrl": "https://kale1205.github.io/fde-site/ja/news.html"}, "CTA_URL_MUST_USE_CURRENT_PUBLIC_SITE"),
+    ({"ctaUrl": "https://kale1205.github.io/fde-site/demo.html"}, "CTA_URL_MUST_USE_CURRENT_PUBLIC_SITE"),
 ):
     try:
         build_outreach_packet(valid_source(**bad))
@@ -62,7 +66,7 @@ except ValueError as exc:
     assert "UNAPPROVED_PUBLIC_SOURCE_REF" in str(exc)
 
 try:
-    build_outreach_packet(valid_source(claims=[{"text": "future feature", "sourceRef": "content/site-content.json", "supported": False}]))
+    build_outreach_packet(valid_source(claims=[{"text": "future feature", "sourceRef": "ims.html", "supported": False}]))
     raise AssertionError("expected unsupported claim")
 except ValueError as exc:
     assert "UNSUPPORTED_OR_UNPUBLISHED_OUTREACH_CLAIM" in str(exc)

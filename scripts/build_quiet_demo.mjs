@@ -9,7 +9,7 @@ export function assertStandaloneDemoRetired() {
     if(existsSync(new URL(path,root))) throw Error(path+': the standalone IMS demo must stay removed');
   }
   const files=['sitemap.xml','sitemap-lastmod.json','gallery-ui.js','site.js','content/site-content.json','scripts/social_share_manifest.json',
-    ...['','ja/','zh/'].flatMap(prefix=>['index','quiet-form','customer','order','news'].map(page=>prefix+page+'.html'))];
+    ...['','ja/','zh/'].flatMap(prefix=>['index','ims','quiet-form','customer','order'].map(page=>prefix+page+'.html'))];
   for(const file of files) {
     if(destination.test(readFileSync(new URL(file,root),'utf8'))) throw Error(file+': contains a link to the retired standalone demo');
   }

@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
+import json
 from pathlib import Path
 import re
 import sys
+
+from kale_outreach_rules import ALLOWED_PUBLIC_SOURCE_REFS
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "kale-outreach.yml"
@@ -75,10 +78,20 @@ for marker in ("PRE_RELEASE_COMMERCE_TYPES", "FDE_COMMERCE_DISABLED_PRE_RELEASE"
     if marker not in worker_entry: fail(f"Production pre-release commerce gate missing marker: {marker}")
 for forbidden in ("type==='outreach'", 'type === "outreach"', "type:'outreach'"):
     if forbidden in worker_entry: fail("P3-7 must not add an Outreach send route to the production Worker")
-if '"news"' not in site_content: fail("Current public site-content News source is missing unexpectedly")
+try:
+    payload = json.loads(site_content)
+    if not isinstance(payload, dict) or payload.get("news") != []:
+        fail("Retired News must not be available as published Outreach grounding")
+except ValueError:
+    fail("Website grounding data must be valid JSON")
 
-for ref in ("content/site-content.json", "index.html", "ja/index.html", "license.html", "ja/license.html", "news.html", "ja/news.html", "why.html", "ja/why.html", "goals.html", "ja/goals.html"):
-    if not (ROOT / ref).exists(): fail(f"Approved public grounding source missing: {ref}")
+required_sources = {"content/site-content.json", "index.html", "ja/index.html", "ims.html", "ja/ims.html",
+                    "license.html", "ja/license.html", "why.html", "ja/why.html", "goals.html", "ja/goals.html"}
+if set(ALLOWED_PUBLIC_SOURCE_REFS) != required_sources:
+    fail("Approved grounding must match live public routes and exclude retired routes")
+for ref in sorted(required_sources):
+    if not (ROOT / ref).is_file():
+        fail(f"Approved public grounding source missing: {ref}")
 
 write_permission = re.compile(r"^\s*(contents|actions|pull-requests|id-token|checks|deployments|packages|statuses):\s*write\s*$", re.MULTILINE)
 if write_permission.search(workflow): fail("Kale Outreach workflow contains a write-capable GitHub permission")

@@ -1,3 +1,4 @@
+import {beforeV8Text} from './v8_historical_fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -6,6 +7,7 @@ import {runInNewContext} from 'node:vm';
 import {applyW04LayeredMotion, sampleCode} from './w04_layered_motion.mjs';
 import {renderQuietGoals} from './build_quiet_goals.mjs';
 import {normalizeHistoricalPresentation as normalize} from './approved_motion_test_helpers.mjs';
+import {normalizeAssetBuildKeys} from './asset_build_test_helpers.mjs';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const baseline = '9db3de1248562c0b4e22362a476fd741c3985ad4';
@@ -18,7 +20,7 @@ const oldErrors = [
 for (const file of ['goals.html', 'ja/goals.html', 'zh/goals.html']) {
   test(file + ': only the two reading controls disappear; documents and all other copy stay intact', () => {
     const before = execFileSync('git', ['show', baseline + ':' + file], {encoding: 'utf8'});
-    const current = read(file);
+    const current = beforeV8Text(file);
     let expected = before.replace(/<details class="mission-(?:sample|transcript)"/g, '$& hidden');
     for (const [oldText, newText] of oldErrors) expected = expected.replaceAll(oldText, newText);
     expected = expected.replace(/<div class="mission-motion-tools"><button\b[^>]*data-motion-toggle[^>]*>[\s\S]*?<\/button><\/div>/g, '');
@@ -28,7 +30,12 @@ for (const file of ['goals.html', 'ja/goals.html', 'zh/goals.html']) {
     const documentBody = /<details class="mission-(?:sample|transcript)"(?: hidden)?>([\s\S]*?)<\/details>/g;
     assert.deepEqual([...current.matchAll(documentBody)].map(m => m[1]), [...before.matchAll(documentBody)].map(m => m[1]));
     assert.equal(applyW04LayeredMotion(current), current);
-    assert.equal(renderQuietGoals(current), current);
+    // Historical markup retains its pinned build stamp; current composition
+    // stamps the current build. Ignore only the JS/CSS cache key for this
+    // cross-version comparison, and still require exact live idempotence.
+    assert.equal(normalizeAssetBuildKeys(renderQuietGoals(current)), normalizeAssetBuildKeys(current));
+    const live = read(file);
+    assert.equal(renderQuietGoals(live), live);
     assert.equal(normalize(applyW04LayeredMotion(before)), normalize(current));
   });
 }

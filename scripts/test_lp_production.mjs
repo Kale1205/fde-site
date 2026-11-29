@@ -1,3 +1,4 @@
+import {beforeV8Text} from './v8_historical_fixture.mjs';
 import {withStandaloneDemoRetired as retired} from "./standalone_demo_retirement_test_helpers.mjs";
 import {withJapaneseImsSearchPresentation} from './jp_search_presentation.mjs';
 import {applyReviewedJapaneseUpdatesHtml,applyReviewedJapaneseUpdatesPriceBook} from './jpy_updates_test_helpers.mjs';
@@ -26,8 +27,10 @@ test('opening date and future clocks cannot enable an unconnected LP submission'
 });
 test('Japanese menus replace only the known pending LP destination and retain FDE content',()=>{
  for(const name of ['index','quiet-form','license','goals','news','contact','customer','order']){
-  const file='ja/'+name+'.html',html=read(file);assert.equal(html.split(liveLpDestination).length-1,3,file);assert(!html.includes(pendingLpDestination));assert.equal(normalizeFde(html.replaceAll(liveLpDestination,pendingLpDestination)),normalizeFde(retired(file,withJapaneseImsSearchPresentation(file,applyReviewedJapaneseUpdatesHtml(file,previous(file))))),file);
+  const file='ja/'+name+'.html',html=beforeV8Text(file);assert.equal(html.split(liveLpDestination).length-1,3,file);assert(!html.includes(pendingLpDestination));assert.equal(normalizeFde(html.replaceAll(liveLpDestination,pendingLpDestination)),normalizeFde(retired(file,withJapaneseImsSearchPresentation(file,applyReviewedJapaneseUpdatesHtml(file,previous(file))))),file);
  }
+ for(const name of ['ims','quiet-form','license','goals','contact','customer','order']){const html=read('ja/'+name+'.html');assert.ok(html.includes(liveLpDestination),name);assert(!html.includes(pendingLpDestination),name);}
+ assert.match(read('ja/index.html'),/href="(?:\.\/)?lp\/"/);
  const changed=liveLpDestination.replace('href="lp/"','href="unknown/"');assert.equal(withLpDestination('ja/index.html',changed),changed);for(const file of ['index.html','zh/index.html','ja/unrelated.html'])assert.equal(withLpDestination(file,pendingLpDestination),pendingLpDestination);
 });
 test('approved LP pages have real canonical routes, current loader and unambiguous public status',()=>{
@@ -48,13 +51,13 @@ test('approved showcase is a repeating material archive with ten separately navi
  const js=read('ja/lp/parallel.js'),css=read('ja/lp/parallel.css'),html=read('ja/lp/index.html');
  for(const token of ['prefers-reduced-motion','pointermove','if(!points.size)clickBlock=0','currentPhotos','viewPhotos','pushState','startGather','endGather','setPointerCapture','cancelAnimationFrame','wrap(x+originX,W*z)','showModal()','hashchange',"b.tabIndex=-1"])assert(js.includes(token),token);
  assert(js.includes("tile.setAttribute('aria-hidden','true')"));
- assert(!js.includes('mini-number'));assert.equal((html.match(/id="archive-title">Baked Kale/g)||[]).length,1);assert(js.includes("mark.className='archive-wordmark'"));assert(css.includes('.archive-wordmark'));assert(html.includes('>Archive</a>'));assert(html.includes('>Stories</a>'));assert.equal((html.match(/class="story-collage"/g)||[]).length,10);assert.equal((html.match(/class="collage-print /g)||[]).length,70);assert(html.includes('class="fde-link" href="./../index.html"'));assert(read('ja/index.html').includes('const remaining=2000-'));assert(!read('ja/index.html').includes('>ページを表示</button>'));
+ assert(!js.includes('mini-number'));assert.equal((html.match(/id="archive-title">Baked Kale/g)||[]).length,1);assert(js.includes("mark.className='archive-wordmark'"));assert(css.includes('.archive-wordmark'));assert(html.includes('>Archive</a>'));assert(html.includes('>Stories</a>'));assert.equal((html.match(/class="story-collage"/g)||[]).length,10);assert.equal((html.match(/class="collage-print /g)||[]).length,70);assert(html.includes('class="fde-link" href="./../index.html"'));assert(read('ja/ims.html').includes('const remaining=2000-'));assert(!read('ja/index.html').includes('data-page-loading-bootstrap'));assert(!read('ja/index.html').includes('>ページを表示</button>'));
  assert(css.includes('prefers-reduced-motion:reduce'));assert(css.includes('touch-action:none'));
  for(let i=1;i<=10;i++){const n=String(i).padStart(2,'0'),path='cases/'+n,detail=read('ja/lp/'+path+'.html');assert(html.includes(path+'.html'));assert.equal(renderLpPage(path),detail);assert(!detail.includes('data-page-loading-bootstrap'));assert(detail.includes('../diagnosis.html'));assert(!/mailto:|contact-direct\.js/.test(detail));}
 });
 test('LP source uses an isolated approved cutout without replacing existing images or services',()=>{
  const png=readFileSync(new URL('../ja/lp/assets/bakedkale-character.png',import.meta.url));assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(hash(png),'fb2c331387feb995604b940e7361ee5d72c61704f8bda323aa875afeff7ab497');
- for(const file of ['assets/bakedkale-character.svg','assets/instagram-bakedkale-profile-20261110.jpg','gallery-ui.js','gallery-ui.css','quiet-pages.css','page-loading.js','page-loading.css','site-chrome.js','site-chrome.css','price-policy.js','content/site-content.json','content/instagram-feed.json','contact-direct.js','contact-config.js','motion-preferences.js'])assert.equal(normalize(read(file)),normalize(retired(file,applyReviewedJapaneseUpdatesPriceBook(file,previous(file)))),file);
+ for(const file of ['assets/bakedkale-character.svg','assets/instagram-bakedkale-profile-20261110.jpg','gallery-ui.js','gallery-ui.css','quiet-pages.css','page-loading.js','page-loading.css','site-chrome.js','site-chrome.css','price-policy.js','content/site-content.json','content/instagram-feed.json','contact-direct.js','contact-config.js','motion-preferences.js'])assert.equal(normalize(file==='content/site-content.json'?beforeV8Text(file):read(file)),normalize(retired(file,applyReviewedJapaneseUpdatesPriceBook(file,previous(file)))),file);
 });
 
 test('LP is the only offering and includes flyer and Web/SNS advertising production',()=>{
@@ -90,7 +93,7 @@ test('the diagnostic result distinguishes base price from additional fees and fi
 });
 test('LP and IMS introduction publish only the approved character tab icons; other surfaces keep their icon',()=>{
  for(const [prefix,paths] of [
-  ['', ['index.html']], ['../',['ja/index.html','zh/index.html']],
+  ['', ['ims.html']], ['../',['ja/ims.html','zh/ims.html']],
   ['../../',['index','examples','service','diagnosis'].map(x=>'ja/lp/'+x+'.html')],
   ['../../../',Array.from({length:10},(_,i)=>'ja/lp/cases/'+String(i+1).padStart(2,'0')+'.html')],
  ])for(const name of paths){

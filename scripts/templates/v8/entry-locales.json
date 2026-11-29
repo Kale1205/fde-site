@@ -1,0 +1,52 @@
+{
+  "en": {
+    "description": "Baked Kale makes IMS inventory software for small businesses and creates advertising and landing pages.",
+    "title": "Baked Kale | IMS, advertising & landing pages",
+    "skip": "Skip to content",
+    "frameTitle": "IMS interactive demo",
+    "proofLabel": "Actual IMS recording (Japanese interface, sample data, no audio)",
+    "caption": "IMS interactive preview (illustration)",
+    "captionDetail": ". The monitor and phone show the same receiving, shipping and stocktaking demo. Interacting stops automatic switching.",
+    "preview": "Preview",
+    "proofButton": "Actual IMS footage",
+    "lead": "Practical systems for small businesses.",
+    "services": "Services",
+    "ims": "IMS & FDE products",
+    "lp": "Advertising & landing pages",
+    "languages": "Language",
+    "lpLabel": "Advertising & landing pages (Japanese)"
+  },
+  "ja": {
+    "description": "Baked Kale。小規模事業者向け在庫管理ソフト FDE IMSと、広告・LP制作。",
+    "title": "Baked Kale | IMS・FDE製品と広告・LP制作",
+    "skip": "本文へスキップ",
+    "frameTitle": "IMS 操作デモ",
+    "proofLabel": "実際のIMS操作録画（合成データ・無音）",
+    "caption": "IMS 紹介CM（画面イメージ）",
+    "captionDetail": "。モニターとiPhoneに、同じ入庫・出庫・棚卸を表示するデモです。操作すると自動切替が止まります。",
+    "preview": "プレビュー",
+    "proofButton": "IMSの実画面",
+    "lead": "小さな事業に、使える仕組みを。",
+    "services": "サービス",
+    "ims": "IMS・FDE製品",
+    "lp": "広告・LP制作",
+    "languages": "言語"
+  },
+  "zh": {
+    "description": "Baked Kale 为小型企业提供 FDE IMS 库存管理软件，并制作广告和落地页。",
+    "title": "Baked Kale｜IMS、广告与落地页制作",
+    "skip": "跳到正文",
+    "frameTitle": "IMS 交互演示",
+    "proofLabel": "IMS 实际操作录像（日语界面，示例数据，无声音）",
+    "caption": "IMS 交互预览（示意）",
+    "captionDetail": "。显示器和手机同步演示入库、出库和盘点。开始操作后停止自动切换。",
+    "preview": "预览",
+    "proofButton": "IMS 实际操作录像",
+    "lead": "为小型企业打造实用的系统。",
+    "services": "服务",
+    "ims": "IMS 与 FDE 产品",
+    "lp": "广告与落地页制作",
+    "languages": "语言",
+    "lpLabel": "广告与落地页制作（日语）"
+  }
+}

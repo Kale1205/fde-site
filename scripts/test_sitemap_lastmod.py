@@ -8,10 +8,13 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 from generate_sitemap import generate_files
 from sitemap_config import (
     SITEMAP_HTML_PATHS,
+    SITEMAP_PAGES,
+    SITEMAP_NAMESPACE,
     SitemapStateError,
     expected_lastmods_for_base,
     load_lastmod_manifest,
@@ -120,6 +123,46 @@ class SitemapLastmodTests(unittest.TestCase):
         expected, changed = expected_lastmods_for_base(self.repo.root, "main")
         self.assertEqual(changed, set())
         self.assertEqual({path: expected[path] for path in routes}, dict.fromkeys(routes, BASE_DATE))
+
+    def test_new_ims_locale_group_can_replace_retired_news_without_losing_known_routes(self):
+        ims = {"ims.html", "ja/ims.html", "zh/ims.html"}
+        retired = {"news.html", "ja/news.html", "zh/news.html"}
+        manifest_path = self.repo.root / "sitemap-lastmod.json"
+        xml_path = self.repo.root / "sitemap.xml"
+        group_urls = {page.url for page in SITEMAP_PAGES if page.html_path in ims}
+        self.repo.git("switch", "main")
+        base = load_lastmod_manifest(self.repo.root)
+        base = {path: day for path, day in base.items() if path not in ims}
+        base.update(dict.fromkeys(retired, BASE_DATE))
+        manifest_path.write_text(json.dumps(base), encoding="utf-8")
+        self.repo.commit("Base manifest missing IMS despite indexed locale group", CONTENT_DATE)
+        self.repo.git("switch", "feature")
+        with self.assertRaisesRegex(SitemapStateError, "missing known routes"):
+            expected_lastmods_for_base(self.repo.root, "main")
+
+        self.repo.git("switch", "main")
+        url = f"{{{SITEMAP_NAMESPACE}}}url"
+        loc = f"{{{SITEMAP_NAMESPACE}}}loc"
+        xml = ET.parse(xml_path)
+        for entry in list(xml.getroot().findall(url)):
+            if entry.findtext(loc) in group_urls:
+                xml.getroot().remove(entry)
+        for path in sorted(retired):
+            entry = ET.SubElement(xml.getroot(), url)
+            ET.SubElement(entry, loc).text = "https://kale1205.github.io/fde-site/" + path
+        xml.write(xml_path, encoding="utf-8")
+        self.repo.commit("Historical sitemap before IMS routes and retirement", CACHE_DATE)
+        self.repo.git("switch", "feature")
+        (self.repo.root / "ja/ims.html").write_text(self.repo.html("ja/ims.html", "new IMS"), encoding="utf-8")
+        self.repo.commit("New Japanese IMS content", CONTENT_DATE)
+
+        expected, changed = expected_lastmods_for_base(self.repo.root, "main")
+        self.assertEqual(changed, {"ja/ims.html"})
+        self.assertEqual(expected["ja/ims.html"], CONTENT_DATE)
+        self.assertTrue(all(expected[path] == BASE_DATE for path in ims - {"ja/ims.html"}))
+        self.assertTrue(retired.isdisjoint(expected))
+        self.assertEqual(expected["ja/index.html"], BASE_DATE)
+        self.assertNotIn("news.html", render_sitemap(expected))
 
     def test_case_a_updates_only_materially_changed_html(self):
         target = "index.html"

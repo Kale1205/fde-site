@@ -28,18 +28,18 @@
     "docs/design-review/home-comparison-20260924/comparison.html",
     "docs/design-review/license-switcher-20260923/comparison.html",
     "goals.html",
+    "ims.html",
     "index.html",
     "ja/contact.html",
     "ja/customer.html",
     "ja/goals.html",
+    "ja/ims.html",
     "ja/index.html",
     "ja/license.html",
-    "ja/news.html",
     "ja/order.html",
     "ja/quiet-form.html",
     "ja/why.html",
     "license.html",
-    "news.html",
     "order.html",
     "overview.html",
     "products.html",
@@ -48,9 +48,9 @@
     "zh/contact.html",
     "zh/customer.html",
     "zh/goals.html",
+    "zh/ims.html",
     "zh/index.html",
     "zh/license.html",
-    "zh/news.html",
     "zh/order.html",
     "zh/quiet-form.html"
   ],
@@ -87,18 +87,10 @@
       "<meta property=\"og:image\" content=\"https://kale1205.github.io/fde-site/assets/warehouse-operations.webp\">",
       "<meta name=\"twitter:card\" content=\"summary_large_image\">"
     ],
-    "ja/news.html": [
-      "<meta property=\"og:image\" content=\"https://kale1205.github.io/fde-site/assets/warehouse-operations.webp\">",
-      "<meta name=\"twitter:card\" content=\"summary_large_image\">"
-    ],
     "ja/order.html": [],
     "ja/quiet-form.html": [],
     "ja/why.html": [],
     "license.html": [
-      "<meta property=\"og:image\" content=\"https://kale1205.github.io/fde-site/assets/warehouse-operations.webp\">",
-      "<meta name=\"twitter:card\" content=\"summary_large_image\">"
-    ],
-    "news.html": [
       "<meta property=\"og:image\" content=\"https://kale1205.github.io/fde-site/assets/warehouse-operations.webp\">",
       "<meta name=\"twitter:card\" content=\"summary_large_image\">"
     ],
@@ -123,11 +115,10 @@
       "<meta property=\"og:image\" content=\"https://kale1205.github.io/fde-site/assets/warehouse-operations.webp\">",
       "<meta name=\"twitter:card\" content=\"summary_large_image\">"
     ],
-    "zh/news.html": [
-      "<meta property=\"og:image\" content=\"https://kale1205.github.io/fde-site/assets/warehouse-operations.webp\">",
-      "<meta name=\"twitter:card\" content=\"summary_large_image\">"
-    ],
     "zh/order.html": [],
-    "zh/quiet-form.html": []
+    "zh/quiet-form.html": [],
+    "ims.html": [],
+    "ja/ims.html": [],
+    "zh/ims.html": []
   }
 }

@@ -1,5 +1,5 @@
-import {NewsPublisher,CmsError,REPO,persistedDraft,fingerprint,sha256,inspectImage,base64,applyDraft,updateSitemap} from './cms-news-workflow.js?v=20261128-213632';
-import {renderNewsPage} from './news-renderer.js?v=20261128-213632';
+import {NewsPublisher,CmsError,REPO,persistedDraft,fingerprint,sha256,inspectImage,base64,applyDraft,updateSitemap} from './cms-news-workflow.js?v=20261129-220505';
+import {renderNewsPage} from './news-renderer.js?v=20261129-220505';
 
 const CONTENT='content/site-content.json',NEWS=['news.html','ja/news.html','zh/news.html'];
 const clone=value=>structuredClone(value),json=value=>JSON.stringify(value,null,2)+'\n';
@@ -149,6 +149,7 @@ export class BatchPublisher extends NewsPublisher {
   for(const d of tx.snapshot)if(d.reviewedFingerprint!==await fingerprint(d))fail('REVIEW');
  }
  async requestPR(batch,token){
+  if(!this.newsEnabled)throw new CmsError('NEWS_RETIRED');
   let existing=await this.existingPR(batch,token);if(existing)return existing;
   const tx=batch.request;let pr;
   try{pr=await this.post(batch,token,'/pulls',{head:tx.branch,base:'main',title:`News［一括 ${tx.snapshot.length}件］: ${tx.snapshot[0].record.title?.ja||'記事の変更'}`.slice(0,180),body:`CMS一括公開依頼 ${batch.id}\n対象：${tx.snapshot.length}件\n\n${tx.snapshot.map(d=>`- ${{create:'新規',edit:'編集',delete:'削除'}[d.operation]}：${d.record.title?.ja||d.sourceId}`).join('\n')}\n\n日英中の確認済み原稿・画像・静的HTML・sitemapを一括変更します。\nmain保護を維持し、検査通過と本人承認後にのみマージしてください。\nCMSはマージ・自動承認を行いません。`,draft:false});}
@@ -168,6 +169,7 @@ export class BatchPublisher extends NewsPublisher {
   await this.assertRequest(batch);
  }
  async perform(batch,token){
+  if(!this.newsEnabled)throw new CmsError('NEWS_RETIRED');
   if(!token)fail('AUTH');
   if(!isId(batch.id)||!Number.isInteger(batch.revision)||batch.revision<0)fail('INVALID');
   entriesValid(batch.entries,{reviewed:true});if(!batch.entries.length)fail('BATCH_EMPTY');

@@ -4,13 +4,12 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import {withSharedImage} from './social_share_metadata.mjs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { renderQuietHomepage } from './build_quiet_homepages.mjs';
+import { renderBrandEntrance, renderImsProduct } from './build_quiet_homepages.mjs';
 import { renderQuietOrder } from './build_quiet_order.mjs';
 import { renderQuietCustomer } from './build_quiet_customer.mjs';
 import { applyReleaseNoticePolicy, removePurchaseStatusCopy, releaseCopy } from './release_notice_policy.mjs';
 import { renderStaticFaq } from './multilingual_content_copy.mjs';
 import { localizeW04Motion } from './w04_layered_motion.mjs';
-import {renderBookNews} from './build_book_news.mjs';
 import {applyApprovedContinuingUsePolicy} from './updates_continuing_use_copy.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,12 +22,16 @@ noticeTranslations.set(`${releaseCopy.en.date}. ${releaseCopy.en.unavailable}`, 
 for(const [en,zh]of [...noticeTranslations])noticeTranslations.set(approveUsdCopy('en',en),approveUsdCopy('zh',zh));
 for(const key of Object.keys(campaignCopy.en))noticeTranslations.set(campaignCopy.en[key],campaignCopy.zh[key]);
 for(const [en,zh]of [['Planned launch price','计划优惠价格'],['Planned price (USD)','计划价格（美元）'],['one-time USD · tax status pending','一次性美元计划价格・税务处理未定']])noticeTranslations.set(en,zh);
+for (const [en,zh] of [
+  ['Social accounts','社交账号'], ['Official and personal accounts.','品牌和个人账号。'],
+  ['Instagram · Personal','Instagram · 个人'], ['LinkedIn · Profile','LinkedIn · 个人主页'],
+]) noticeTranslations.set(en,zh);
 const pages = [
   'index.html',
+  'ims.html',
   'license.html',
   'goals.html',
   'contact.html',
-  'news.html',
   'order.html',
   'customer.html',
 ];
@@ -144,10 +147,6 @@ function renderPage(name) {
   if (name === 'license.html') {
     translated = applyApprovedContinuingUsePolicy('zh/license.html', translated);
   }
-  if (name === 'news.html') {
-    // This editorial section is not the commercial Updates product label.
-    translated = translated.replace(/(<h2 id="news-updates-title"[^>]*>)[^<]+/, '$1更新信息');
-  }
   if (name === 'contact.html') {
     translated = translated.replace('<p>02 / CONTACT FORM</p>', '<p>02 / 咨询表单</p>');
     translated = renderStaticFaq(translated);
@@ -165,21 +164,19 @@ function renderPage(name) {
       .replace(/(aria-label=")[^"]+/, `$1${label}`));
     }
   }
-  if(name==='news.html'&&output.includes('book-news'))return renderBookNews(applyReleaseNoticePolicy(translated,'news'));
   return applyReleaseNoticePolicy(translated,name.replace('.html',''));
 }
 
 mkdirSync(path.join(root, 'zh'), { recursive: true });
 let stale = false;
 for (const name of pages) {
-  // The approved homepage has manually authored three-language copy in one
-  // shared renderer. Do not translate it back to the retired source-home UI.
-  const output = withPublicPresentation('zh/'+name,withSharedImage(name === 'index.html' && /class="gallery-page quiet-home"/.test(readFileSync(path.join(root, name), 'utf8'))
-    ? await renderQuietHomepage('zh')
-    : name === 'order.html' && readFileSync(path.join(root,name),'utf8').includes('order-renewal')
-      ? renderQuietOrder(readFileSync(path.join(root,'zh',name),'utf8'),await renderQuietHomepage('zh'))
-      : name === 'customer.html'
-        ? renderQuietCustomer('zh',readFileSync(path.join(root,'zh/index.html'),'utf8'))
+  // Hand-authored entrance copy and the product catalog have separate sources.
+  const output = name === 'index.html' ? await renderBrandEntrance('zh')
+    : name === 'ims.html' ? await renderImsProduct('zh')
+    : withPublicPresentation('zh/'+name, withSharedImage(
+      name === 'order.html' && readFileSync(path.join(root,name),'utf8').includes('order-renewal')
+        ? renderQuietOrder(readFileSync(path.join(root,'zh',name),'utf8'), await renderImsProduct('zh'))
+        : name === 'customer.html' ? renderQuietCustomer('zh', await renderImsProduct('zh'))
         : renderPage(name)));
   const outputPath = path.join(root, 'zh', name);
   if (process.argv.includes('--check')) {

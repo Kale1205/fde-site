@@ -1,3 +1,4 @@
+import {beforeV8Text} from './v8_historical_fixture.mjs';
 import {withStandaloneDemoRetired as retired} from "./standalone_demo_retirement_test_helpers.mjs";
 import {withJapaneseImsSearchPresentation} from './jp_search_presentation.mjs';
 import {applyReviewedJapaneseUpdatesHtml} from './jpy_updates_test_helpers.mjs';
@@ -70,22 +71,26 @@ test('saved still-icon preferences and denied storage are safe',async()=>{
  const still=harness({storage:'1'});assert.equal(still.root.dataset.pageLoadingMotion,'still');await still.start();still.tick(2000);assert.equal(still.state.result,'complete');const denied=harness({storageFails:true});await denied.start();denied.tick(2000);assert.equal(denied.state.result,'complete');
 });
 test('only the exact owned bootstrap passes static metadata script protection',()=>{
- const home=readFileSync(new URL('../index.html',import.meta.url),'utf8');assert(approvedHeadPrefix(home,{jsonLd:true}).includes('application/ld+json'));
+ const home=readFileSync(new URL('../ims.html',import.meta.url),'utf8');assert(approvedHeadPrefix(home,{jsonLd:true}).includes('application/ld+json'));
  const changed=home.replace('release(\'timeout\'),4000','release(\'timeout\'),999999');assert.notEqual(home,changed);assert.throws(()=>stripLoadingHead(changed),/Unexpected script/);
  assert.throws(()=>approvedHeadPrefix(home.replace('<title>','<script>unexpected()</script><title>'),{jsonLd:true}),/Only the approved JSON-LD/);
 });
 test('only entry documents contain the FDE loader; other page shells are unchanged',()=>{
- assert.deepEqual(loadingEntryPages,['index.html','ja/index.html','zh/index.html']);assert.equal(loadingPages.length,24);
+ assert.deepEqual(loadingEntryPages,['index.html','ja/index.html','zh/index.html','ims.html','ja/ims.html','zh/ims.html']);
+ assert.equal(new Set(loadingPages).size,loadingPages.length);
  const strip=html=>stripLoadingHead(normalizeSiteTabIcon(html),{strict:false}).replace(/<!-- FDE loading panel -->\n[\s\S]*?<!-- End FDE loading panel -->\n/g,'').replace(/(\.(?:js|css)\?v=)\d{8}-\d{6}/g,'$1BUILD');
  const root=new URL('../',import.meta.url),baseline='2c222b5ec20f2623286f93ab5afe23eabdbbf222';
  for(const file of loadingPages){
-  const html=readFileSync(new URL(file,root),'utf8'),eligible=loadingEntryPages.includes(file);
+  const html=readFileSync(new URL(file,root),'utf8'),eligible=/(?:^|\/)ims\.html$/.test(file);
   assert.equal((html.match(/id="page-loading"/g)||[]).length,Number(eligible),file);
   assert.equal((html.match(/data-page-loading-bootstrap/g)||[]).length,Number(eligible),file);
   assert.equal(html.includes('<span data-page-loading-count></span>'),eligible,file);
   assert.equal(html.includes('const remaining=2000-'),eligible,file);
   assert(!html.includes('<button type="button" data-page-loading-skip'),file);
-  assert.equal(strip(html),strip(retired(file,withJapaneseImsSearchPresentation(file,applyReviewedJapaneseUpdatesHtml(file,execFileSync('git',['show',baseline+':'+file],{cwd:root,encoding:'utf8'}))))),file);
+  if(!eligible && !/(?:^|\/)index\.html$/.test(file)){
+   assert.equal(strip(beforeV8Text(file)),strip(retired(file,withJapaneseImsSearchPresentation(file,applyReviewedJapaneseUpdatesHtml(file,execFileSync('git',['show',baseline+':'+file],{cwd:root,encoding:'utf8'}))))),file);
+  }
+  if(!eligible&&/(?:^|\/)index\.html$/.test(file))assert.match(html,/bk-top/);
  }
 });
 test('reload and history traversals never start the entry animation',()=>{

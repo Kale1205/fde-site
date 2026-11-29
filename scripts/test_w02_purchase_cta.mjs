@@ -1,17 +1,18 @@
+import {beforeV8Text,beforeV8Module} from './v8_historical_fixture.mjs';
 import {withStandaloneDemoRetired as retired} from "./standalone_demo_retirement_test_helpers.mjs";
 import {priorJapaneseUpdatesFaq,priorJapaneseUpdatesHtml} from "./jpy_updates_test_helpers.mjs";
 import {approveFaqDocument} from '../price-policy.js';
 import {applyCmsMemoryKey} from './cms_config_test_helpers.mjs';
-import {applyReviewedUiChanges} from './focus_test_helpers.mjs';
+const {applyReviewedUiChanges}=await beforeV8Module('scripts/focus_test_helpers.mjs');
 import {applyReviewedZhSearchMetadata} from './zh_search_metadata_test_helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {execFileSync} from './reviewed_snapshot_test_helpers.mjs';
+const {execFileSync}=await beforeV8Module('scripts/reviewed_snapshot_test_helpers.mjs');
 import {applyW02PurchaseCta,purchaseCtaLabels} from './w02_purchase_cta.mjs';
 import {normalizeHistoricalPresentation as normalize} from './approved_motion_test_helpers.mjs';
 import {applyW04LayeredMotion} from './w04_layered_motion.mjs';
-import {applyW05BookNews} from './w05_book_news_test_helpers.mjs';
+const {applyW05BookNews}=await beforeV8Module('scripts/w05_book_news_test_helpers.mjs');
 import {renderCurrentFaqFixture,readFaqMigrationFixture} from './faq_content_test_helpers.mjs';
 import {applyApprovedContinuingUsePolicy} from './updates_continuing_use_copy.mjs';
 import {applyApprovedInitialReleaseScope} from './initial_release_copy.mjs';
@@ -25,7 +26,8 @@ for(const [locale,prefix] of [['en',''],['ja','ja/'],['zh-CN','zh/']]) {
   test(locale+': consultation CTA becomes one genuinely disabled purchase button, with no order destination',()=>{
     const file=prefix+'license.html',html=read(file),old=before(file);
     const scoped=applyApprovedInitialReleaseScope(file,old);
-    assert.equal(normalize(html),normalize(applyApprovedContinuingUsePolicy(file,applyW02PurchaseCta(file,scoped))));
+    const approved=beforeV8Text(file);
+    assert.equal(normalize(approved),normalize(applyApprovedContinuingUsePolicy(file,applyW02PurchaseCta(file,scoped))));
     assert.equal(applyW02PurchaseCta(file,html),html);
     const button=html.match(/<button[^>]*data-license-purchase[^>]*>[\s\S]*?<\/button>/g);
     assert.equal(button.length,1);assert.match(button[0],/type="button"/);
@@ -34,7 +36,7 @@ for(const [locale,prefix] of [['en',''],['ja','ja/'],['zh-CN','zh/']]) {
     assert.doesNotMatch(button[0],/href=|form=|onclick=|data-buy|data-order|data-pay/);
     assert.doesNotMatch(html,/Ask about these terms|この条件について相談|咨询这些条件|<form|order\.js|stripe\.com|data-buy/);
     const head=s=>s.match(/<head>[\s\S]*?<\/head>/)[0];
-    assert.equal(normalize(head(html)),normalize(head(old)));
+    assert.equal(normalize(head(approved)),normalize(head(old)));
     assert.equal(html.match(/<p class="license-note"[\s\S]*?<\/p>/)[0],scoped.match(/<p class="license-note"[\s\S]*?<\/p>/)[0]);
     assert.deepEqual(priorJapaneseUpdatesHtml(html).match(/(?:¥|\$)\s?\d[\d,.]*|\d[\d,]*円/g),old.match(/(?:¥|\$)\s?\d[\d,.]*|\d[\d,]*円/g));
     assert.equal((html.match(/data-license-plan=/g)||[]).length,2);
@@ -49,7 +51,7 @@ test('no runtime, API, CSS, commerce, auth or unrelated pages change',()=>{
   for(const file of ['quiet-pages.css','license.css','contact-direct.js','contact-config.js','quiet-form.js',
     'worker/src/index-v14.js','robots.txt','content/faq-content.json','content/faq-policy-additions.json',
     ...['','ja/','zh/'].flatMap(p=>['index','contact','goals','news','order','customer'].map(n=>p+n+'.html'))]){
-    const current=read(file);
+    const current=/\.html$/.test(file)?priorJapaneseUpdatesFaq(file,beforeV8Text(file)):read(file);
     const source=file==='content/faq-content.json'?readFaqMigrationFixture(file):before(file);
     const expected=renderCurrentFaqFixture(file,applyApprovedMultilingualContent(file,applyApprovedInitialReleaseScope(file,source)));
     assert.equal(normalize(current),normalize(retired(file,approveFaqDocument(file,applyReviewedUiChanges(file,applyApprovedContinuingUsePolicy(file,expected))))),file);

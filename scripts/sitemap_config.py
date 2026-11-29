@@ -93,7 +93,7 @@ SITEMAP_PAIRS = (
     _pair("license.html", "monthly", "0.9", include_zh=True),
     _pair("goals.html", "monthly", "0.8", include_zh=True),
     _pair("contact.html", "monthly", "0.7", include_zh=True),
-    _pair("news.html", "weekly", "0.7", include_zh=True),
+    _pair("ims.html", "monthly", "0.9", include_zh=True),
 )
 # Japanese-only LP entries have no translated public equivalents. Do not
 # advertise review tools or fictional case pages as search destinations.
@@ -349,7 +349,9 @@ def expected_lastmods_for_base(root, base_ref, current_lastmods=None):
             }
         except ET.ParseError as exc:
             raise SitemapStateError("could not validate newly admitted URLs against base sitemap") from exc
-        new_routes = {group.page.html_path for group in SITEMAP_STANDALONE if group.page.url not in base_urls}
+        # A newly indexed page must be absent by canonical URL in the trusted
+        # base, whether it is a standalone page or part of a language group.
+        new_routes = {page.html_path for page in SITEMAP_PAGES if page.url not in base_urls}
         if missing - new_routes:
             raise SitemapStateError(f"base lastmod manifest is missing known routes: {sorted(missing - new_routes)}")
 

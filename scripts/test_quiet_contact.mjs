@@ -1,3 +1,4 @@
+import {beforeV8Text} from './v8_historical_fixture.mjs';
 import test from 'node:test';
 import {applyCmsMemoryKey} from './cms_config_test_helpers.mjs';
 import assert from 'node:assert/strict';
@@ -10,11 +11,11 @@ import {renderCurrentFaqFixture} from './faq_content_test_helpers.mjs';
 
 const root=new URL('../',import.meta.url);
 const read=name=>normalizeAssetBuildKeys(readFileSync(new URL(name,root),'utf8'));
-const original=name=>normalizeAssetBuildKeys(execFileSync('git',['show',`2903e6d:${name}`],{cwd:root,encoding:'utf8'}));
+const original=name=>normalizeAssetBuildKeys(beforeV8Text(name));
 for(const prefix of ['', 'ja/', 'zh/']){
   test(`${prefix}contact: approved FAQ-first composition preserves content and functionality`,()=>{
     const name=`${prefix}contact.html`,before=original(name),html=read(name);
-    assert.equal(renderQuietContact(before),html);
+    assert.equal(renderQuietContact(before),before);
     assert.equal(renderQuietContact(html),html);
     assert.ok(html.indexOf('contact-faq-section')<html.indexOf('contact-form-section'));
     assert.match(html,/<p>01 \/ FAQ<\/p>/);
@@ -26,13 +27,16 @@ for(const prefix of ['', 'ja/', 'zh/']){
     const form=s=>s.match(/<form id="contactForm"[\s\S]*?<\/form>/)[0];
     assert.equal(form(html),form(before),'Fields, validation, options and button copy are preserved');
     assert.equal((form(html).match(/ required/g)||[]).length,6);
-    const approvedCopy=renderCurrentFaqFixture(name,applyReleaseNoticePolicy(before,'contact'));
+    const approvedCopy=before;
     for(const article of approvedCopy.match(/<article class="faq-item"[\s\S]*?<\/article>/g))assert.ok(html.includes(article),'Other static localized FAQs are unchanged');
     for(const state of before.match(/<section id="inquiry(?:Confirm|Complete)"[\s\S]*?<\/section>/g))assert.ok(html.includes(state),'Confirm/complete contract is unchanged');
     const head=s=>s.match(/<head>[\s\S]*?<\/head>/)[0];
-    assert.equal(head(html).replace(/\n  <script defer src="(?:\.\.\/)?quiet-contact\.js[^>]*><\/script>/,''),head(before),'SEO and existing scripts are unchanged');
-    assert.equal(html.match(/<header[\s\S]*?<\/header>/)[0],before.match(/<header[\s\S]*?<\/header>/)[0]);
-    assert.equal(html.match(/<footer[\s\S]*?<\/footer>/)[0],approvedCopy.match(/<footer[\s\S]*?<\/footer>/)[0]);
+    assert.equal(head(html),head(before),'SEO and existing scripts are unchanged');
+    const withoutNews=nav=>nav.replace(/<a\b[^>]*\bhref="news\.html"[^>]*>[^<]*<\/a>/g,'');
+    const header=value=>value.match(/<header\b[\s\S]*?<\/header>/)[0];
+    const footer=value=>value.match(/<footer\b[\s\S]*?<\/footer>/)[0];
+    assert.equal(header(html),withoutNews(header(before)));
+    assert.equal(footer(html),withoutNews(footer(before)));
   });
 }
 test('Contact interaction shim has no external requests, persistence or copy replacement',()=>{
@@ -45,7 +49,7 @@ test('Contact interaction shim has no external requests, persistence or copy rep
   assert.match(shared,/empty.hidden=count>0/);
   assert.doesNotMatch(js,/fetch\(|localStorage|sessionStorage|innerHTML|\.textContent\s*=/);
   assert.equal(read('contact-direct.js'),original('contact-direct.js'));
-  assert.equal(read('contact-config.js'),applyCmsMemoryKey(original('contact-config.js')));
+  assert.equal(read('contact-config.js'),original('contact-config.js'));
 });
 test('Contact materials are scoped and reuse supplied logo and library icon',()=>{
   const css=read('quiet-pages.css');

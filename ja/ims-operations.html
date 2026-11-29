@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+<!-- Shared official Instagram image -->
+<meta property="og:image" content="https://kale1205.github.io/fde-site/assets/social/baked-kale-instagram-share-36bd831a4bf1.png">
+<meta property="og:image:secure_url" content="https://kale1205.github.io/fde-site/assets/social/baked-kale-instagram-share-36bd831a4bf1.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="緑の背景にBaked Kaleの文字と白い立体アイコン。公式Instagramのプロフィール画像。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kale1205.github.io/fde-site/assets/social/baked-kale-instagram-share-36bd831a4bf1.png">
+<meta name="twitter:image:alt" content="緑の背景にBaked Kaleの文字と白い立体アイコン。公式Instagramのプロフィール画像。">
+<!-- End shared official Instagram image -->
+
+  <meta name="robots" content="noindex,follow">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IMS / Stock Control</title>
+  <style>html,body{margin:0;background:#181a16;color-scheme:dark}</style>
+  <link rel="stylesheet" href="../ims-room.css?v=20261129-220505">
+  <script defer src="../assets/ims-room-motion.js?v=20261129-220505"></script>
+  <script defer src="../assets/ims-room.js?v=20261129-220505"></script>
+</head>
+<body>
+  <main id="ims">
+    <section class="room-stage" aria-label="IMS 操作デモ">
+      <div class="room-photo" aria-hidden="true"></div>
+      <header class="room-top">
+        <span class="room-brand">BAKED KALE</span>
+        <span class="room-index"><span data-room-index>01</span> / 03</span>
+      </header>
+
+      <div class="room-card" data-room-card>
+        <div class="room-card-inner" data-room-inner>
+          <h2 class="room-title">Warehouse</h2>
+          <p class="room-sub">棚 A-01 · 棚 A-02 · 棚 A-03</p>
+
+          <div class="room-slider" data-room-sliderbox>
+            <div class="room-slider-fill" data-room-fill></div>
+            <div class="room-slider-thumb" data-room-thumb aria-hidden="true"></div>
+            <span class="room-slider-label"><span class="room-ico" data-room-slider-icon></span><span data-room-slider-label>入庫</span></span>
+            <span class="room-slider-value" data-room-slider-value>5 個</span>
+            <input class="room-range" type="range" min="0" max="14" step="1" value="5" data-room-range aria-label="入庫数">
+          </div>
+
+          <div class="room-row">
+            <span class="room-ico" data-room-row1-icon></span>
+            <span class="room-row-label" data-room-row1-label>紙コップ</span>
+            <span class="room-row-value" data-room-row1-value>104 個</span>
+            <span class="room-row-state" data-room-row1-state>棚 A-01</span>
+          </div>
+
+          <div class="room-row">
+            <span class="room-ico" data-room-row2-icon></span>
+            <span class="room-row-label" data-room-row2-label>在庫アラート</span>
+            <span class="room-row-state" data-room-row2-state>On</span>
+            <button type="button" class="room-toggle" data-room-toggle aria-pressed="true" aria-label="在庫アラートの切り替え"><span class="room-knob"></span></button>
+          </div>
+
+          <div class="room-chips" role="group" aria-label="操作プリセット">
+            <button type="button" class="room-chip" data-room-chip="0" aria-pressed="true">入庫</button>
+            <button type="button" class="room-chip" data-room-chip="1" aria-pressed="false">出庫</button>
+            <button type="button" class="room-chip" data-room-chip="2" aria-pressed="false">棚卸</button>
+          </div>
+
+          <p class="room-toast" data-room-toast role="status"></p>
+        </div>
+      </div>
+
+      <footer class="room-bottom">
+        <p class="room-caption">Stock <em>control</em></p>
+        <p class="room-tagline">RECEIVING, SHIPPING, STOCKTAKING<br>IN ONE TOUCH</p>
+      </footer>
+    </section>
+  </main>
+  <noscript>操作デモの表示にはJavaScriptを使用します。</noscript>
+</body>
+</html>

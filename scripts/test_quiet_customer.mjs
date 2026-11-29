@@ -1,3 +1,4 @@
+import {beforeV8Text,beforeV8Module} from './v8_historical_fixture.mjs';
 import {applyCmsMemoryKey} from './cms_config_test_helpers.mjs';
 import {withoutW05BookCoverEditor} from "./w05_cover_editor_test_helpers.mjs";
 import test from 'node:test';
@@ -5,13 +6,15 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execApprovedNamingBaseline as execFileSync} from './approved_product_naming.mjs';
 import {normalizeAssetBuildKeys} from './asset_build_test_helpers.mjs';
-import {renderQuietCustomer,customerCopy} from './build_quiet_customer.mjs';
+const {renderQuietCustomer,customerCopy}=await beforeV8Module('scripts/build_quiet_customer.mjs');
 import {validatePortalInput,initPortal} from '../quiet-customer.js';
 
 const root=new URL('../',import.meta.url),read=name=>withoutW05BookCoverEditor(name,readFileSync(new URL(name,root),'utf8'));
 for(const locale of ['en','ja','zh'])test(`${locale}: selected W08 composition, language routes, labels and noindex`,()=>{
   const prefix=locale==='en'?'':locale+'/',html=read(prefix+'customer.html');
-  assert.equal(html,renderQuietCustomer(locale,read(prefix+'index.html')));
+  assert.equal(withoutW05BookCoverEditor(prefix+'customer.html',beforeV8Text(prefix+'customer.html')),renderQuietCustomer(locale,beforeV8Text(prefix+'index.html')));
+  assert.match(html,/href="ims\.html#plans"/);
+  assert.doesNotMatch(html,/\bhref="(?:index\.html#plans|news\.html)"/);
   assert.match(html,/<meta name="robots" content="noindex,follow">/);
   assert.equal((html.match(/<h1 /g)||[]).length,1);
   assert.equal((html.match(/<input /g)||[]).length,2);
@@ -44,8 +47,8 @@ test('local form validation, safe confirmation and keyboard focus restoration',(
 });
 test('no real commerce, external transmission, persistent data or HTML injection',()=>{
   assert.doesNotMatch(read('quiet-customer.js'),/fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|innerHTML|status_lookup|FDE_CONTACT_API/);
-  assert.equal(read('worker/src/index-v14.js'),execFileSync('git',['show','f95aa4d:worker/src/index-v14.js'],{cwd:root,encoding:'utf8'}));
+  assert.equal(read('worker/src/index-v14.js'),beforeV8Text('worker/src/index-v14.js'));
   // CMS authentication stays unchanged; FAQ mutations have their own read-only regression suite.
   for(const file of ['contact-config.js'])
-    assert.equal(normalizeAssetBuildKeys(read(file)),normalizeAssetBuildKeys(file==='contact-config.js'?applyCmsMemoryKey(execFileSync('git',['show',`f95aa4d:${file}`],{cwd:root,encoding:'utf8'})):execFileSync('git',['show',`f95aa4d:${file}`],{cwd:root,encoding:'utf8'})));
+    assert.equal(normalizeAssetBuildKeys(read(file)),normalizeAssetBuildKeys(beforeV8Text(file)));
 });

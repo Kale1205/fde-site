@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import json
 from pathlib import Path
 import re
 import sys
@@ -13,6 +14,8 @@ AGENT_INSTRUCTIONS = ROOT / "docs" / "operations" / "KALES_OFFICE_AGENT_INSTRUCT
 NOTIFIER = ROOT / ".github" / "workflows" / "notify-slack-on-failure.yml"
 PR_CHECKS = ROOT / ".github" / "workflows" / "pr-checks.yml"
 CMS_ADMIN = ROOT / "cms-admin.js"
+CMS_ADMIN_HTML = ROOT / "cms-admin.html"
+CMS_NEWS_BATCH_WORKFLOW = ROOT / "cms-news-batch-workflow.js"
 CMS_NEWS_WORKFLOW = ROOT / "cms-news-workflow.js"
 NEWS_TRANSLATION = ROOT / "news-translation-hook.js"
 WORKER_CONFIG = ROOT / "worker" / "wrangler.toml"
@@ -41,6 +44,8 @@ agent_instructions = read(AGENT_INSTRUCTIONS)
 notifier = read(NOTIFIER)
 pr_checks = read(PR_CHECKS)
 cms_admin = read(CMS_ADMIN)
+cms_admin_html = read(CMS_ADMIN_HTML)
+cms_news_batch_workflow = read(CMS_NEWS_BATCH_WORKFLOW)
 cms_news_workflow = read(CMS_NEWS_WORKFLOW)
 news_translation = read(NEWS_TRANSLATION)
 worker_config = read(WORKER_CONFIG)
@@ -92,7 +97,7 @@ for marker in (
     '"gitWrite": False',
     '"cloudflareDeploy": False',
     "DRAFT_REQUIRES_ADMIN_APPROVAL",
-    "EXISTING_CMS_SAVE_FLOW",
+    "MANUAL_EDITORIAL_REVIEW",
     "UNRELEASED_PRODUCT_NEWS_BLOCKED",
     "UNVERIFIED_GUARD_IMPROVEMENT_BLOCKED",
     "ADMIN_REQUEST_REQUIRED_FOR_SOCIAL",
@@ -122,7 +127,7 @@ for marker in (
     "Development",
     "Social",
     "DRAFT_REQUIRES_ADMIN_APPROVAL",
-    "EXISTING_CMS_SAVE_FLOW",
+    "MANUAL_EDITORIAL_REVIEW",
     "UNRELEASED_PRODUCT_NEWS_BLOCKED",
     "SENSITIVE_SECURITY_DETAIL_BLOCKED",
     "ADMIN_REQUEST_REQUIRED_FOR_SOCIAL",
@@ -136,7 +141,7 @@ for marker in (
     "Mirror release → Product News",
     "Guard improvement → Development News",
     "Social content only when Administrator explicitly requests it",
-    "does not alter or replace the existing CMS publication path",
+    "Website News has been retired",
     "must not publish",
     "sales campaign",
     "Live payments: OFF",
@@ -203,8 +208,25 @@ if 'main = "src/index-v14.js"' not in worker_config:
     fail("Cloudflare production Worker entry changed unexpectedly during P3-6 foundation")
 if "admin_translate_fields" not in worker_entry:
     fail("Current Worker CMS translation endpoint marker missing unexpectedly")
-if '"news"' not in site_content or '"category"' not in site_content:
-    fail("Current CMS News data structure marker missing unexpectedly")
+try:
+    contents = json.loads(site_content)
+    if not isinstance(contents, dict) or contents.get("news") != [] or contents.get("latestStrip", {}).get("enabled") is not False:
+        fail("Retired News records or its public latest strip are not disabled")
+except (ValueError, AttributeError):
+    fail("Website data must be valid JSON")
+
+for path in ("news.html", "ja/news.html", "zh/news.html"):
+    if (ROOT / path).exists():
+        fail(f"Retired website News route must not exist: {path}")
+for marker in ('data-cms-news-retired="true"',):
+    if marker not in cms_admin_html:
+        fail(f"Current CMS defaults must disable News: {marker}")
+for marker in ("if(newsRetired&&target.section==='news')return false", "new NewsPublisher({newsEnabled:!newsRetired", "new BatchPublisher({newsEnabled:!newsRetired"):
+    if marker not in cms_admin:
+        fail(f"Current CMS routing or publication must block News: {marker}")
+for source in (cms_news_workflow, cms_news_batch_workflow):
+    if source.count("if(!this.newsEnabled)throw new CmsError('NEWS_RETIRED')") < 2:
+        fail("Disabled News publisher must reject processing and PR requests")
 
 write_permission = re.compile(
     r"^\s*(contents|actions|pull-requests|id-token|checks|deployments|packages|statuses):\s*write\s*$",

@@ -180,11 +180,12 @@ def build_editorial_packet(source):
         "cmsDraft": {
             "state": "DRAFT_REQUIRES_ADMIN_APPROVAL",
             "sourceLanguage": "ja",
-            "englishGenerationPath": "EXISTING_CMS_SAVE_FLOW",
+            "englishGenerationPath": "MANUAL_EDITORIAL_REVIEW",
             **draft,
         },
         "publication": {
             "state": "DRAFT_REQUIRES_ADMIN_APPROVAL",
+            "websiteNewsEnabled": False,
             "administratorApprovalRequired": True,
             "cmsPublishPerformed": False,
             "publicPostPerformed": False,
@@ -224,8 +225,8 @@ def validate_editorial_packet(packet):
         errors.append("CMS draft must require Administrator approval")
     if draft.get("sourceLanguage") != "ja":
         errors.append("CMS source language must remain Japanese")
-    if draft.get("englishGenerationPath") != "EXISTING_CMS_SAVE_FLOW":
-        errors.append("English generation must remain in the existing CMS save flow")
+    if draft.get("englishGenerationPath") != "MANUAL_EDITORIAL_REVIEW":
+        errors.append("Translations require manual editorial review; the retired website News CMS cannot be called")
     if draft.get("category") not in {"Product", "Development", "Social"}:
         errors.append("unsupported CMS category")
     if not clean(draft.get("titleJa"), 500) or not clean(draft.get("bodyJa"), 10000):
@@ -236,6 +237,8 @@ def validate_editorial_packet(packet):
         errors.append("publication state must require Administrator approval")
     if publication.get("administratorApprovalRequired") is not True:
         errors.append("Administrator approval must remain required")
+    if publication.get("websiteNewsEnabled") is not False:
+        errors.append("website News publication must remain disabled")
     if publication.get("cmsPublishPerformed") is not False:
         errors.append("Kale’s Office foundation must not publish CMS content")
     if publication.get("publicPostPerformed") is not False:

@@ -1,17 +1,18 @@
 import {buildLpEditor} from './cms-lp-editor.js';
-import {DraftStore,NewsPublisher,CmsError,errorText,newDraft,persistedDraft,fingerprint,inspectImage,base64,LANGS} from './cms-news-workflow.js?v=20261128-213632';
-import {BatchStore,BatchPublisher,newBatch,batchFingerprint,removeQueuedDraft} from './cms-news-batch-workflow.js?v=20261128-213632';
+import {DraftStore,NewsPublisher,CmsError,errorText,newDraft,persistedDraft,fingerprint,inspectImage,base64,LANGS} from './cms-news-workflow.js?v=20261129-220505';
+import {BatchStore,BatchPublisher,newBatch,batchFingerprint,removeQueuedDraft} from './cms-news-batch-workflow.js?v=20261129-220505';
 
 // News drafts never leave this browser until an explicit publication request.
 const $=id=>document.getElementById(id),make=(tag,text='',className='')=>{const node=document.createElement(tag);node.textContent=text;node.className=className;return node;};
+const newsRetired=document.body.dataset.cmsNewsRetired==='true';
 const store=new DraftStore(),drafts={create:newDraft(),edit:null,media:null};
 let token='',snapshot=null,busy=false,mode='create',saveQueue=Promise.resolve(),timer,unsaved=false,connectionState='idle',navigating=false,routeEpoch=0;
 let route={section:null,screen:'menu'},publicationRender=0;
 const editDrafts=new Map(),draftVersions=new WeakMap(),imageChoices=new Map(),imagePending=new Set();
 const previewed=new Map();
-const publisher=new NewsPublisher({persist:async d=>{await saveQueue;return store.put(d);}});
+const publisher=new NewsPublisher({newsEnabled:!newsRetired,persist:async d=>{await saveQueue;return store.put(d);}});
 const batchStore=new BatchStore();let batch=newBatch(),batchSaveQueue=Promise.resolve(),batchPreviewed='',batchRender=0,batchUnsaved=0;
-const batchPublisher=new BatchPublisher({persist:async value=>{await batchSaveQueue;return batchStore.put(value);}});
+const batchPublisher=new BatchPublisher({newsEnabled:!newsRetired,persist:async value=>{await batchSaveQueue;return batchStore.put(value);}});
 const status=(text,type='')=>{const el=$('adminStatus');el.dataset.cmsPersistent='true';el.textContent=text;el.className=`status ${type}`;el.hidden=false;for(const [dialog,id]of [['newsPreview','previewStatus'],['faqPreview','faqPreviewStatus'],['batchPreview','batchPreviewStatus']]){const preview=$(id);if(preview&&$(dialog)?.open){preview.textContent=text;preview.className=`status ${type}`;preview.hidden=false;}}};
 const safe=fn=>async(...args)=>{try{await fn(...args);}catch(e){status(errorText(e),'error');}};
 const suffixes={ja:'Ja',en:'En','zh-CN':'Zh'};
@@ -36,6 +37,7 @@ async function navigate(target){
  if(busy||navigating||window.FDE_CMS_FAQ?.isBusy?.())return false;
  if(imagePending.size){status('画像を確認中です。完了後に移動してください。');return false;}
  if(!target||!['menu','actions','list','drafts','editor','media','pending'].includes(target.screen)||target.screen!=='menu'&&!['news','faq'].includes(target.section))return false;
+ if(newsRetired&&target.section==='news')return false;
  if(target.section==='faq'&&['media','pending'].includes(target.screen))return false;
  navigating=true;routeEpoch++;
  const controls=[...document.querySelectorAll('input,textarea,select,button')].filter(x=>!x.disabled);controls.forEach(x=>x.disabled=true);
@@ -325,7 +327,7 @@ async function init(){
  for(const [step,label]of [[1,'①内容'],[2,'②翻訳'],[3,'③確認'],[4,'④公開待ち']])button('previewStep'+step,label,async()=>{const which=dialog.dataset.which;if(step<3){dialog.close();if(which!=='media')await navigate({section:'news',screen:'editor',mode:which,step});}else if(step===4){$(which+'Reviewed').focus();$(which+'ReviewActions').scrollIntoView({block:'nearest'});progress(which,4);}else{$('previewHeading').focus();}},steps);
  dialog.append(steps);const content=make('div');content.id='newsPreviewContent';dialog.append(content);const previewStatus=make('div','','status');previewStatus.id='previewStatus';previewStatus.hidden=true;previewStatus.setAttribute('role','status');dialog.append(previewStatus);const previewActions=make('div');previewActions.id='newsPreviewActions';dialog.append(previewActions);button('closeNewsPreview','編集へ戻る',()=>dialog.close(),dialog);dialog.addEventListener('close',()=>{const which=dialog.dataset.which,actions=$(which+'ReviewActions');if(actions){actions.hidden=true;$(which==='media'?'uploaderCard':which==='create'?'newsCreateCard':'newsManageCard').append(actions);}if(which)progress(which,route.step===2?2:1);});document.body.append(dialog);
  const key=$('adminKey')||make('input'),adminKey=key.closest('.field')||make('div','','field');adminKey.replaceChildren();const keyLabel=make('label','翻訳用 Admin fulfillment key（英訳時のみ）');keyLabel.htmlFor='adminKey';key.id='adminKey';key.type='password';key.autocomplete='off';adminKey.append(keyLabel,key);bar.append(adminKey);
- $('adminTabs').classList.remove('hidden');showPanel('news');document.querySelector('[data-admin-tab="faq"]').disabled=true;document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>showPanel(b.dataset.adminTab)));
+ $('adminTabs').classList.remove('hidden');showPanel(newsRetired?null:'news');document.querySelector('[data-admin-tab="faq"]').disabled=true;document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>showPanel(b.dataset.adminTab)));
  $('connectBtn').addEventListener('click',safe(connect));
  $('createNewsBtn').addEventListener('click',safe(async()=>{await save('create');status('保存済み・端末内','success');}));
  $('saveNewsBtn').addEventListener('click',safe(async()=>{await save('edit');status('保存済み・端末内','success');}));

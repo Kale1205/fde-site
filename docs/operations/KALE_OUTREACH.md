@@ -112,14 +112,14 @@ The P3-7 deterministic foundation permits these current public sources:
 - `ja/index.html`
 - `license.html`
 - `ja/license.html`
-- `news.html`
-- `ja/news.html`
-- `demo.html`
-- `ja/demo.html`
+- `ims.html`
+- `ja/ims.html`
 - `why.html`
 - `ja/why.html`
 - `goals.html`
 - `ja/goals.html`
+
+Retired News and standalone Demo routes are not sources or CTA destinations. Link to the interactive preview on the live homepage.
 
 For real outreach work, source priority is:
 

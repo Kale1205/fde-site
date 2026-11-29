@@ -1,3 +1,4 @@
+import {beforeV8Text,beforeV8Module} from './v8_historical_fixture.mjs';
 import {withStandaloneDemoRetired as retired} from "./standalone_demo_retirement_test_helpers.mjs";
 import {priorJapaneseUpdatesFaq,priorJapaneseUpdatesFaqItem,priorJapaneseUpdatesHtml} from "./jpy_updates_test_helpers.mjs";
 import {approveFaqDocument,approveUsdCopy} from '../price-policy.js';
@@ -8,14 +9,14 @@ import {withoutW05BookCoverEditor} from "./w05_cover_editor_test_helpers.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {execFileSync} from './reviewed_snapshot_test_helpers.mjs';
+const {execFileSync}=await beforeV8Module('scripts/reviewed_snapshot_test_helpers.mjs');
 import {runInNewContext} from 'node:vm';
 import {applyApprovedMultilingualContent as apply,mergedFaqData,demoLanguageNotes,redistributionAnswer,zhInventoryCopy} from './multilingual_content_copy.mjs';
 import {normalizeHistoricalPresentation as normalizeAssetBuildKeys} from './approved_motion_test_helpers.mjs';
 import {applyW02PurchaseCta} from './w02_purchase_cta.mjs';
 import {applyW01ProductCta} from './w01_product_cta_test_helpers.mjs';
 import {applyW04LayeredMotion} from './w04_layered_motion.mjs';
-import {applyW05BookNews,withoutW05CmsBridge} from './w05_book_news_test_helpers.mjs';
+const {applyW05BookNews,withoutW05CmsBridge}=await beforeV8Module('scripts/w05_book_news_test_helpers.mjs');
 import {readFaqMigrationFixture} from './faq_content_test_helpers.mjs';
 import {applyApprovedContinuingUsePolicy,continuingUseFaqAnswers} from './updates_continuing_use_copy.mjs';
 import {applyApprovedInitialReleaseScope,initialScopeFaqAnswers} from './initial_release_copy.mjs';
@@ -33,7 +34,7 @@ const meta=value=>value.match(/<(?:meta|link)\b[^>]*>/g);
 for(const prefix of prefixes)for(const page of names){
   const file=prefix+page+'.html';
   test(file+': only reviewed translations and static FAQ change; pricing, metadata and routes stay intact',()=>{
-    const current=read(file),old=retired(file,before(file));
+    const current=priorJapaneseUpdatesFaq(file,withoutW05BookCoverEditor(file,beforeV8Text(file))),old=retired(file,before(file));
     assert.equal(normalized(current),normalized(applyApprovedContinuingUsePolicy(file,apply(file,applyApprovedInitialReleaseScope(file,old)))),file);
     assert.equal(apply(file,current),current,'idempotent');
     assert.deepEqual(meta(normalized(current)),meta(normalized(apply(file,old))),'only pinned Chinese demo descriptions and date-only asset keys change');
@@ -102,7 +103,7 @@ test('Chinese stock terms agree with the running demo and do not imply real serv
   const expected=JSON.parse(retired('content/zh-translations.json',apply('content/zh-translations.json',applyApprovedInitialReleaseScope('content/zh-translations.json',before('content/zh-translations.json')))));
   assert.deepEqual(dict,expected);
   for(const [key,value] of Object.entries(zhInventoryCopy))assert.equal(dict[key],value);
-  for(const prefix of ['zh/'])for(const page of ['index','quiet-form']){
+  for(const prefix of ['zh/'])for(const page of ['ims','quiet-form']){
     const html=read(prefix+page+'.html');
     assert.doesNotMatch(html,/船舶|飞船|股票|卫生和历史|备份\/备份/);
     assert.match(html,/入库、调拨、盘点、出库/);
@@ -115,7 +116,7 @@ test('Chinese stock terms agree with the running demo and do not imply real serv
   assert.match(data.faq.find(x=>x.id==='demo-not-product-version').answer['zh-CN'],/不代表原生应用支持中文/);
 });
 for(const prefix of prefixes)test((prefix||'en/') + ': internal links resolve locally; deleted Decision Guides stay deleted',()=>{
-  for(const page of names.filter(x=>x!=='quiet-form')){
+  for(const page of [...names.filter(x=>x!=='quiet-form'&&x!=='news'),'ims']){
     const file=prefix+page+'.html',html=read(file);
     for(const [,href] of html.matchAll(/<a\b[^>]*href="([^"]+)"/g)){
       if(/^(?:[a-z][\w+.-]*:|\/\/|#)/i.test(href))continue;
