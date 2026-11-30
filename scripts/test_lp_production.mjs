@@ -35,7 +35,7 @@ test('Japanese menus replace only the known pending LP destination and retain FD
 });
 test('approved LP pages have real canonical routes, current loader and unambiguous public status',()=>{
  for(const name of ['index','examples','service','diagnosis']){
-  const html=read('ja/lp/'+name+'.html');assert.equal(renderLpPage(name),html);assert(!/<base\b|lp-preview\/|非公開確認版|本番への反映は、別途/.test(html));assert.equal((html.match(/data-lp-reception/g)||[]).length,1);assert(html.includes('受付開始予定：2026年12月1日'));assert(html.includes('正規見積の受付・送信は準備中'));
+  const html=read('ja/lp/'+name+'.html');assert.equal(renderLpPage(name),html);assert(!/<base\b|lp-preview\/|非公開確認版|本番への反映は、別途/.test(html));assert.equal((html.match(/data-lp-reception/g)||[]).length,1);assert(html.includes('正規見積の受付は準備中です。制作例と12問の参考診断をご覧いただけます。'));assert.doesNotMatch(html,/受付開始予定|2026年12月1日/);
   const entry=name==='index';assert(html.includes('assets/bakedkale-character.png'));assert.equal(html.includes('../../page-loading.js?v='),entry);assert.equal(html.includes('const remaining=1000-'),entry);assert.equal(html.includes('4000'),entry);assert(!html.includes('<button type="button" data-page-loading-skip'));assert.equal(html.includes('<span data-page-loading-count hidden>'),entry);const canonical=html.match(/<link rel="canonical" href="([^"]+)"/);assert(canonical);assert.equal(new URL(canonical[1]).href,'https://kale1205.github.io/fde-site/ja/lp/'+(name==='index'?'':name+'.html'));assert(!/<form\b|action=|href="mailto:|contact-direct\.js/.test(html));
  }
 });
