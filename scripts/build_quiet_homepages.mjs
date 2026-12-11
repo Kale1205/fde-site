@@ -24,7 +24,12 @@ async function renderJapaneseProduct() {
 }
 export async function renderBrandEntrance(locale) {
   const {dir,lang}=settings(locale), prefix=dir?'../':'';
-  const [markup, languageCopy, metadata, version] = await Promise.all([locale === 'ja' ? readFile(new URL('./templates/v11/entry-ja.html.inc', import.meta.url), 'utf8') : template('entry.html.inc'), template('entry-locales.json'), template(`ims-${locale}.head.inc`),build()]);
+  const entry = locale === 'ja'
+    ? readFile(new URL('./templates/v11/entry-ja.html.inc', import.meta.url), 'utf8')
+    : template('entry.html.inc');
+  const [markup, languageCopy, metadata, version] = await Promise.all([
+    entry, template('entry-locales.json'), template(`ims-${locale}.head.inc`), build(),
+  ]);
   const copy=JSON.parse(languageCopy)[locale], canonical=site+dir;
   const graph=graphOf(metadata);
   graph['@graph']=graph['@graph'].filter(node=>['Organization','WebSite','WebPage'].includes(node['@type']));
