@@ -156,7 +156,7 @@ html[data-lp-theme="dark"] .parallel-page #archive .material-print {
 /* One photo flight runs in either direction while the real dialog stays modal. */
 #inspect.is-photo-inspect .inspect-sheet{animation:none;transform:none}
 #inspect:is(.is-opening,.is-returning){background:transparent}
-#inspect.is-opening::backdrop{animation:inspect-return-backdrop 280ms ease-out reverse both}
+#inspect.is-opening::backdrop{animation:inspect-open-backdrop 280ms ease-out reverse both}
 #inspect.is-returning::backdrop{animation:inspect-return-backdrop 280ms ease-out both}
 #inspect:is(.is-opening,.is-returning) .inspect-sheet{background:transparent;animation:none}
 #inspect:is(.is-opening,.is-returning) .inspect-image{visibility:hidden}
@@ -164,5 +164,7 @@ html[data-lp-theme="dark"] .parallel-page #archive .material-print {
 .is-inspect-return-target{opacity:0}
 .inspect-return-flight{position:fixed;z-index:2;pointer-events:none;transform-origin:0 0;isolation:isolate;overflow:hidden}
 .inspect-return-flight>.photo{position:absolute;inset:0 auto auto 0;width:100%;height:100%;max-height:none;aspect-ratio:auto!important;transform-origin:0 0;margin:0}
+/* A fresh close animation starts at the sampled opacity even when Escape interrupts opening. */
+@keyframes inspect-open-backdrop{from{background:var(--canvas)}to{background:transparent}}
 @keyframes inspect-return-backdrop{from{background:var(--inspect-backdrop-start,var(--canvas))}to{background:transparent}}
 @keyframes inspect-return-controls{to{opacity:0}}
