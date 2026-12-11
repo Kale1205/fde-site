@@ -101,6 +101,8 @@ export function withPageLoading(file,source){
  // Approved v8 landing is a distinct authored entry, with its own fail-open
  // presentation. Keep the legacy loader on unchanged IMS product composition.
  if(/<body\b[^>]*class="[^"]*\bbk-top\b/.test(html)&&loadingEntryPages.includes(file))return html;
+ if (file === 'ja/index.html' && html.includes('<body data-water-entry>')) return html;
+ if (file === 'ja/ims.html' && html.includes('data-ims-chrome="v6"')) return html;
  if(!loadingEntryPages.includes(file))return html;
  const firstStyle=html.indexOf('<link rel="stylesheet"'),chrome=html.indexOf('<!-- Shared site chrome -->');
  const boundary=chrome>=0?Math.min(firstStyle,chrome):firstStyle;if(boundary<0)throw Error(`Missing stylesheet boundary: ${file}`);

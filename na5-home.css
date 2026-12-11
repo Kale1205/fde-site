@@ -1,0 +1,90 @@
+/* NA-5: vD page structure and content; one continuous backdrop, no section boxes. */
+body.na5-index{
+ --na5-pale:#f5fff3;--na5-body:#e0ede2;--na5-mute:#c0d6c4;--na5-lime:#d2f3a1;
+ --na5-seam:#b6d8bd45;--na5-dark:#081c13;
+ background:#0a261a!important;color:var(--na5-pale);isolation:isolate;
+}
+.na5-index .site-shell,
+.na5-index .site-shell::before,
+.na5-index main,
+.na5-index .site-header,
+.na5-index .site-footer,
+.na5-index :is(.quiet-hero,.section-frame,.mission-hero-band,.mission-text,.mission-copy,.quiet-plans,.updates-strip,.license-intro,.license-document,.license-note,.license-callout,.license-decision,.license-details,.license-detail-body,.license-content,.portal-document,.order-document,.content-section,.contact-hero,.business-profile,.social-directory,.social-network,.news-library,.faq-result-item,.faq-item,.contact-faq-highlight,.na3-ledger,.na3-story-body){background:transparent!important;box-shadow:none!important}
+.na5-index :is(.section-frame,.mission-hero-band,.mission-text,.mission-copy,.license-callout,.license-note,.license-decision,.updates-strip,.portal-document,.order-document,.social-directory,.social-network,.na3-ledger,.na3-story-body){border:0!important;border-radius:0!important}
+.na5-index :is(h1,h2,h3,h4,h5,p,li,dt,dd,label,figcaption,small,legend,time,.release-line,.hp-current,.hp-was,.hp-duration,.plan-price,.updates-strip,.matrix-symbol,.faq-q,.faq-a,.brand-wordmark,.site-footer small){color:var(--na5-body)}
+.na5-index :is(h1,h2,h3,h4,h5,.plan-price,.quiet-comparison td>span,.brand-wordmark,.quiet-heading){color:var(--na5-pale)!important}
+.na5-index :is(.eyebrow,.license-eyebrow,.decision-label,.accent-line,.hp-annotation,.matrix-symbol.positive){color:var(--na5-lime)!important}
+.na5-index :is(.plan-top p,.quiet-news p,.updates-note,.updates-strip strong,.faq-a,.hp-was,.hp-duration,.social-intro,.mission-lead,.muted){color:var(--na5-body)!important}
+.na5-index :is(main,.site-footer) a{color:var(--na5-lime);text-underline-offset:.24em}
+.na5-index :is(.site-header,.site-footer) a:not(.header-contact){color:var(--na5-pale)}
+.na5-index .site-header{border-bottom:1px solid var(--na5-seam)}
+.na5-index .site-footer{border-top:1px solid var(--na5-seam)!important}
+.na5-index :is(.button,.plan-top a,.header-contact,.locale-button,.menu-button){color:var(--na5-pale)!important;background:#123a28b5!important;box-shadow:none!important;border:1px solid #a5c3ac8c!important;border-radius:999px!important}
+.na5-index :is(.button,.plan-top a,.header-contact,.locale-button,.menu-button):hover{background:#23573b!important}
+.na5-index :is(a,button,summary,input,select,textarea):focus-visible{outline:2px solid #e2f7ba!important;outline-offset:4px}
+.na5-index .mobile-nav{background:#0c2519!important}
+.na5-index :is(.quiet-hero,.quiet-plans,.quiet-news,#ims-faq){padding-block:clamp(34px,6vw,91px)}
+.na5-index .quiet-hero .section-frame{overflow-wrap:break-word}
+.na5-index .quiet-hero h1{font-size:clamp(34px,5vw,74px);text-wrap:balance;letter-spacing:-.045em}
+.na5-index .quiet-hero .quiet-lead{max-width:56ch}
+.na5-index .quiet-hero .quiet-actions{margin-block:clamp(20px,4vw,44px)}
+.na5-index .sculpture-pair figure,.na5-index .plan-top{display:grid;justify-items:center;text-align:center;min-width:0}
+.na5-index .sculpture-pair figure,.na5-index .sculpture-pair figcaption{width:100%;margin:0}
+.na5-index .sculpture-pair{column-gap:clamp(12px,5vw,76px);align-items:start}
+.na5-index .sculpture-pair .sculpture,.na5-index .quiet-comparison .comparison-sculpture{
+ display:block;width:min(100%,var(--art-width,350px));height:auto;aspect-ratio:1;object-fit:contain!important;margin-inline:auto;transform:translateX(var(--centering,0%))!important;filter:drop-shadow(0 10px 24px #04140cab)
+}
+.na5-index .sculpture-pair .sculpture svg,.na5-index .quiet-comparison .comparison-sculpture svg{width:100%;height:100%}
+.na5-index .quiet-comparison .comparison-sculpture{--art-width:190px}
+.na5-index .quiet-comparison :is(th,td),.na5-index .quiet-comparison .plan-top{background:transparent!important;box-shadow:none!important;border-radius:0!important;border:0!important}
+.na5-index .quiet-comparison :is(th,td){text-align:center;vertical-align:top;color:inherit}
+.na5-index .quiet-comparison tbody td{border-top:1px solid var(--na5-seam)!important}
+.na5-index .quiet-comparison .plan-top{padding-inline:0}
+.na5-index .quiet-comparison .plan-top a{width:auto;max-width:100%;padding-inline:14px}
+.na5-index .quiet-comparison :is(.hp-current,.hp-was,.hp-annotation){justify-content:center}
+.na5-index .quiet-comparison .hp-arrow{display:none}
+.na5-index .quiet-comparison .hp-number strong{font-size:clamp(1.12rem,4vw,2.6rem)}
+.na5-index .updates-strip{border-block:1px solid var(--na5-seam)!important}
+.na5-index .fde-device-stage{position:relative;width:min(100%,1060px);margin-inline:auto}
+.na5-index .na4-faq{max-width:58rem}
+.na5-index .na4-faq details,.na5-index .na3-ledger details{border-bottom:1px solid var(--na5-seam)}
+.na5-index :is(.na4-faq,.na3-ledger) summary{min-height:3rem;display:flex;align-items:center;gap:1rem;justify-content:space-between;cursor:pointer;padding:1rem 0;color:var(--na5-pale);font-size:clamp(1rem,2.4vw,1.25rem);font-weight:660;list-style:none}
+.na5-index :is(.na4-faq,.na3-ledger) summary::-webkit-details-marker{display:none}
+.na5-index :is(.na4-faq,.na3-ledger) summary::after{content:"+";flex:none;color:var(--na5-lime)}
+.na5-index :is(.na4-faq,.na3-ledger) details[open]>summary::after{content:"−"}
+.na5-index .na4-faq details p{max-width:61ch;margin:0 2rem 1.2rem 0;line-height:1.8}
+.na5-index .na3-ledger{width:min(100% - 2rem,1000px);margin-inline:auto}
+.na5-index .na3-story-title{margin-inline-end:auto;display:grid;gap:4px}
+.na5-index .na3-story-body{display:grid;grid-template-columns:minmax(0,.63fr) minmax(0,1fr);gap:clamp(16px,4vw,45px);padding-block:16px 32px}
+.na5-index .na3-story-body img{display:block;width:min(100%,420px);height:auto;max-height:300px;object-fit:contain}
+.na5-index .mission-proof :is(figure,video,pre,.mission-desk){min-width:0;max-width:100%}
+.na5-index .mission-proof video{width:100%;height:auto;display:block}
+.na5-index .mission-proof pre{overflow:auto}
+.na5-index .mission-step{opacity:.25}
+.na5-index .mission-chapter{border-top:1px solid var(--na5-seam)!important}
+.na5-index .license-matrix-region{overflow:auto}
+.na5-index .license-matrix :is(th,td){background:#102c20b3!important;color:var(--na5-pale)!important;border-color:var(--na5-seam)!important}
+.na5-index .site-header .brand img,.na5-index .site-footer img[alt*="Baked Kale"]{filter:brightness(0) invert(1)}
+.na5-index input:not([type=checkbox]):not([type=radio]),.na5-index select,.na5-index textarea{color:#122b21}
+.na5-index .fde-entry-dummy :is(b,small){color:#fff}
+@media(max-width:680px){
+ .na5-index .quiet-comparison{width:100%;margin-left:0;border-spacing:8px 0}
+ .na5-index .quiet-comparison .hp-current{flex-wrap:wrap}
+ .na5-index .quiet-comparison .plan-top a{min-height:44px}
+ .na5-index .na3-story-body{grid-template-columns:minmax(0,1fr)}
+ .na5-index .na3-ledger summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3rem .8rem}
+ .na5-index .na3-ledger summary :is(time,.na3-story-title){grid-column:1}
+ .na5-index .na3-ledger summary::after{grid-column:2;grid-row:1 / span 2}
+}
+/* The alpha silhouettes are centered above their own labels, not just the image boxes. */
+.na5-index .sculpture-pair figure:first-child .sculpture,
+.na5-index .quiet-comparison th:first-child .comparison-sculpture{--centering:.16%}
+.na5-index .sculpture-pair figure:nth-child(2) .sculpture,
+.na5-index .quiet-comparison th:nth-child(2) .comparison-sculpture{--centering:-2.6%}
+.na5-index .site-header .brand img{filter:none}
+.na5-index .site-header .locale-picker-button{color:var(--na5-pale)!important}
+.na5-index .site-header .menu-button svg{fill:currentColor}
+.na5-index .site-header .locale-picker-menu a{color:#173528!important}
+.na5-index .site-shell>.site-header{background-color:#0b251beF!important;backdrop-filter:blur(12px)}
+.na5-index .quiet-comparison .hp-current .hp-swash{display:none}
+.na5-index #plans,.na5-index #license-plus,.na5-index #ims-faq{scroll-margin-top:calc(var(--site-header-height,76px) + 10px)}

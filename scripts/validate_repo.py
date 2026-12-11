@@ -328,7 +328,7 @@ for locale, fields in indexed_seo_values.items():
 # Search and AI discovery must be grounded in visible, bilingual product facts.
 QUIET_HOMEPAGES = {
     rel for rel in ("ims.html", "ja/ims.html", "zh/ims.html")
-    if 'class="gallery-page quiet-home"' in public_source_text.get(rel, "")
+    if re.search(r'<body\b[^>]*class="gallery-page quiet-home(?:\s|")', public_source_text.get(rel, ""))
 }
 # The approved Quiet Form home has its own explicit contracts; inner-page
 # commercial policies below remain untouched by this design-only renewal.
@@ -343,7 +343,12 @@ for rel in sorted(QUIET_HOMEPAGES):
     for marker in quiet_home_markers[rel] + (("¥49,800", "¥99,800", "¥4,900") if rel.startswith("ja/") else ("$349", "$699", "$31", "$62")) + ("IMS", "License", "License Plus"):
         if marker not in visible:
             fail(f"{rel}: approved Quiet Form content missing: {marker}")
-    for marker in ('id="product"', 'id="plans"', 'id="license-plus"', 'id="motion-demo"', 'id="imsDemoRoot"', 'class="quiet-comparison"', 'scope="col"', 'quiet-form.css', 'quiet-form.js', 'demo-v1.js', 'license.html#comparison', 'goals.html', 'contact.html'):
+    common = ('id="product"', 'id="plans"', 'id="license-plus"', 'class="quiet-comparison"', 'scope="col"', 'quiet-form.css', 'license.html#comparison', 'goals.html', 'contact.html')
+    if rel == "ja/ims.html":
+        experience = ('<ims-pc-demo', 'ims-cm-embed-v9.js', 'ims-cm-v9.js', 'id="ims-faq"', "water/entrance.js", 'class="water-enter"')
+    else:
+        experience = ('id="motion-demo"', 'id="imsDemoRoot"', 'quiet-form.js', 'demo-v1.js')
+    for marker in common + experience:
         if marker not in source:
             fail(f"{rel}: approved Quiet Form structure/runtime missing: {marker}")
     if "quiet-form.html" in source or "FAQPage" in source:
@@ -481,7 +486,7 @@ for rel in ("ims.html", "ja/ims.html", "zh/ims.html"):
 # Japanese editorial headings are short labels, except the approved homepage statement.
 JA_SENTENCE_HEADINGS = {
     ("ja/ims.html", "h1", "自社で使うシステムを、 自社で育てていく。"),
-    ("ja/ims.html", "h1", "自社開発は、ゼロからじゃなくていい。"),
+    ("ja/ims.html", "h2", "自社開発は、ゼロからじゃなくていい。"),
     ("ja/ims.html", "h2", "触ってわかる、IMS。"),
     ("ja/ims.html", "h2", "Baked Kaleの現在地。"),
 }
@@ -710,7 +715,8 @@ for prefix in ("", "ja/", "zh/"):
             fail(f"{rel}: home identity graph must not advertise offers or hidden FAQs")
     except (KeyError, TypeError, ValueError, StopIteration):
         fail(f"{rel}: malformed home identity graph")
-    for marker in ('class="top-links"', 'href="./ims.html"', 'class="film-app"', 'src="./ims-operations.html"', 'asset'):
+    experience = ('<body data-water-entry>', "location.replace('./ims.html?entrance=water')") if prefix == "ja/" else ('class="top-links"', 'class="film-app"', 'src="./ims-operations.html"')
+    for marker in ('href="./ims.html"', 'asset') + experience:
         if marker not in source:
             fail(f"{rel}: missing landing navigation or demo surface: {marker}")
     for forbidden in ('id="plans"', 'class="ims-hand-motion"', '<form', 'stripe.com'):

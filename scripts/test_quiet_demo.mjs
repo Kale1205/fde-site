@@ -9,10 +9,11 @@ test('the three dedicated demo routes and all navigation or sitemap references a
   assert.doesNotThrow(assertStandaloneDemoRetired);
 });
 
-test('the inline home simulation and its controls are retained for each locale',()=>{
+test('each product page includes its approved simulation or recorded-style product demonstration',()=>{
   for(const prefix of ['','ja/','zh/']){
     const html=readFileSync(new URL('../'+prefix+'ims.html',import.meta.url),'utf8');
-    for(const token of ['id="imsDemoRoot"','id="demoOperationForm"','demo-v1.js','quiet-form.js']) assert.ok(html.includes(token),prefix+token);
+    const surface = prefix === 'ja/' ? ['<ims-pc-demo', 'ims-cm-embed-v9.js', 'ims-cm-v9.js', '架空データ'] : ['id="imsDemoRoot"','id="demoOperationForm"','demo-v1.js','quiet-form.js'];
+    for(const token of surface) assert.ok(html.includes(token),prefix+token);
   }
 });
 

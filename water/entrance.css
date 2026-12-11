@@ -1,0 +1,67 @@
+html:has(#water-gate[open]) { overflow: hidden; overscroll-behavior: none; scrollbar-width:none; }
+#water-gate {
+  --word-x:74.2%; --word-y:39.7%; --word-width:46vw; --word-height:max(48px,6.2vw);
+  --word-bottom:calc(var(--word-y) + max(24px,3.1vw));
+  position:fixed; inset:0; z-index:2147483647; box-sizing:border-box;
+  margin:0; padding:0; border:0; width:100%; height:100%; max-width:none; max-height:none;
+  overflow:hidden; color:#e2e8ed; background:transparent;
+  font:400 14px/1.4 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif;
+  isolation:isolate; color-scheme:dark;
+}
+#water-gate::backdrop { background:transparent; }
+#water-gate .water-stage { position:absolute; inset:0; background:#070b10; }
+#water-gate canvas { display:block; width:100%; height:100%; }
+#water-gate button { cursor:pointer; appearance:none; -webkit-appearance:none; text-transform:none; box-shadow:none; touch-action:manipulation; }
+#water-gate .water-word {
+  position:absolute; left:var(--word-x); top:var(--word-y); width:var(--word-width); height:var(--word-height);
+  display:block; transform:translate(-50%,-50%); min-height:48px; min-width:48px;
+  padding:0; border:0; border-radius:4px; background:transparent; color:inherit;
+}
+#water-gate .water-enter {
+  position:absolute; left:var(--word-x); top:calc(var(--word-bottom) + 3px); transform:translateX(-50%);
+  min-width:48px; min-height:48px; padding:10px 12px;
+  border:0; border-radius:0; background:transparent;
+  font-family:inherit; font-size:14px; font-weight:500; line-height:1.4;
+  color:#d3dce2; letter-spacing:.06em;
+  text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.3em;
+}
+#water-gate .water-enter:hover { color:white; }
+#water-gate button:focus-visible,#water-gate .water-skip:focus-visible { outline:2px solid #c2d9ed; outline-offset:3px; }
+#water-gate .water-enter:focus-visible {
+  outline:0; color:white; text-decoration-thickness:3px;
+}
+#water-gate .water-skip { position:absolute; left:12px; top:12px; padding:12px; background:#111b25; color:#edf4f8; transform:translateY(-180%); }
+#water-gate .water-skip:focus-visible { transform:none; }
+#water-gate [hidden] { display:none!important; }
+#water-gate.water-fallback {
+  --pane-width:min(46.2vw,136vh); --pane-right:5.5vw;
+  --pane-y:min(39.5vh,calc(55vh - var(--pane-width)*.28125));
+  --word-x:calc(100% - var(--pane-right) - var(--pane-width)/2);
+  --word-y:calc(var(--pane-y) - 10px - var(--pane-width)*.0197);
+  --word-width:calc(var(--pane-width)*.83); --word-height:max(48px,calc(var(--pane-width)*.13));
+  --word-bottom:calc(var(--word-y) + var(--word-height)/2);
+}
+@media (max-aspect-ratio: 1/1) {
+  #water-gate.water-fallback { --pane-width:min(75.5vw,136vh); --pane-right:4.5vw; }
+}
+#water-gate.water-fallback .water-stage {
+  background:linear-gradient(180deg,#070b10,#15191d 53%,#101419 54%,#05080b);
+}
+#water-gate.water-fallback .water-stage::before {
+  content:""; position:absolute; right:var(--pane-right); top:var(--pane-y);
+  width:var(--pane-width); aspect-ratio:16/9; box-sizing:border-box;
+  transform:translateY(-50%); pointer-events:none;
+  border:3px double rgba(201,220,234,.72);
+}
+#water-gate.water-fallback .water-stage > * {
+  position:absolute; left:var(--word-x); top:var(--word-y); transform:translate(-50%,-50%);
+  width:var(--word-width); height:auto; text-align:center; white-space:nowrap;
+  color:#e1e6ec; font:italic bold min(7vw,11vh)/1 Georgia,serif;
+}
+
+/* The destination itself is projected. The modal holds input until arrival. */
+html.water-projecting body {
+  width:var(--water-page-width,100%); height:100%; height:100dvh; overflow:clip;
+  transform-origin:0 0;
+  transform:var(--water-page-transform);
+}

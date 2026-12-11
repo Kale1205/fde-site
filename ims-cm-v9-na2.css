@@ -1,0 +1,52 @@
+/* v9-NA-2: transparent device cutouts over the page's own paint field. */
+.film{background:none}
+.device {overflow:visible;mask-image:none;transform:perspective(1300px) rotateY(-5deg) translate3d(0,5%,0) scale(.91)}
+.film .mac{transform:perspective(1300px) rotateY(0) translate3d(0,0,0) scale(1)}
+.device>img{object-fit:fill}
+.mac {width:123%;left:-11.5%;aspect-ratio:16/9;margin-top:-34.594cqw;top:49%;filter:none}
+.mac .screen{inset:0 auto auto 0;width:840px;height:480px;border-radius:7px;
+ transform-origin:0 0;
+ transform:scale(var(--mac-scale,0)) matrix3d(0.587112661964,-0.0552836419177,0,-0.000132463554609,-0.0611582077124,0.590867992162,0,-7.71589457563e-05,0,0,1,0,269.948717949,107.692307692,0,1)}
+.ims2-home{grid-template-columns:5.6% minmax(0,1fr);background:#e2e7dc;color:#0f1f17}
+.ims2-rail{display:flex;align-items:center;flex-direction:column;gap:1.05cqw;padding-top:1.5cqw}
+.ims2-rail img,.ims2-main img{display:inline-block;vertical-align:middle;width:1.6cqw;height:1.6cqw}
+.ims2-rail>b,.ims2-card-cap>b{display:grid;place-items:center;width:2.8cqw;height:2.8cqw;border-radius:.8cqw;background:#0f1f17}
+.ims2-rail>b img,.ims2-card-cap>b img,.ims2-summary img{filter:invert(1)}
+.ims2-rail div{width:95%;display:grid;gap:.2cqw;justify-items:center;padding:.45cqw 0;text-align:center}
+.ims2-rail div:first-of-type{background:#f2f5ec;border-radius:.6cqw}
+.ims2-rail div small{font-size:.88cqw;font-weight:650;line-height:1.1}
+.ims2-main{height:100%;min-width:0;overflow:hidden;border-radius:1.5cqw 0 0 1.5cqw;background:#f3f5ee;padding:2.1cqw;display:grid;grid-template-rows:auto auto 1fr;gap:1.4cqw}
+.ims2-home .ims2-main header{margin:0}
+.ims2-main header h1{font-size:3.6cqw;letter-spacing:-.06em;line-height:1.15}
+.ims2-main header small{font-size:1.25cqw}
+.ims2-tools{display:flex;gap:.55cqw;align-items:center;white-space:nowrap;font-size:1.24cqw}
+.ims2-tools :is(span,b){background:#e8ede2;border-radius:4cqw;padding:.47cqw .7cqw}
+.ims2-tools span:first-child{width:15cqw}
+.ims2-tools b{background:#11241a;color:#fff}
+.ims2-tools img{width:1.23cqw;height:1.23cqw}
+.ims2-summary{border-radius:1.36cqw;background:#0f1f17;color:#e8ede4;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1fr);gap:1.1cqw;padding:1.3cqw}
+.ims2-summary small{color:#d1dbcd;font-size:1.18cqw}
+.ims2-summary h2{font-size:2.3cqw;margin:.5cqw 0 .75cqw;letter-spacing:-.025em;line-height:1.1}
+.ims2-summary h2 b{font-size:2.9cqw}.ims2-summary h2 sup{font-size:1.1cqw}
+.ims2-kpis{display:flex;gap:1.6cqw}.ims2-kpis>div{display:grid;gap:.2cqw}.ims2-kpis b{font-size:1.6cqw}
+.ims2-module{background:#1e3a2e;border-radius:.9cqw;padding:.75cqw;display:grid;gap:.3cqw}
+.ims2-module p,.ims2-module span{font-size:1.17cqw}
+.ims2-module p{font-weight:750}
+.ims2-cards{min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85cqw;align-content:stretch}
+.ims2-cards article{background:#e8ede3;border-radius:1.1cqw;padding:.78cqw;line-height:1.18;min-width:0}
+.ims2-card-cap{display:flex;justify-content:space-between;align-items:center;margin-bottom:.25cqw}
+.ims2-card-cap>b{width:2.2cqw;height:2.2cqw}.ims2-card-cap>b img{width:1.36cqw;height:1.36cqw}
+.ims2-card-cap>small{font-size:.85cqw;background:#dbe6d8;border-radius:.4cqw;padding:.22cqw .44cqw;white-space:nowrap}
+.ims2-cards article>strong{font-size:1.5cqw;display:block}
+.ims2-card-sub,.ims2-card-metrics small,.ims2-card-latest{font-size:.96cqw}
+.ims2-card-metrics{display:grid;grid-template-columns:1fr 1fr;margin:.36cqw 0}
+.ims2-card-metrics>span{display:grid}.ims2-card-metrics b{font-size:1.75cqw}
+.ims2-card-latest{background:#f5f7f0;border-radius:.45cqw;padding:.28cqw .39cqw;margin-bottom:.35cqw}
+.ims2-card-meter{height:.24cqw;background:linear-gradient(90deg,#3e5a3f var(--fill),#c7cbb8 var(--fill)),repeating-linear-gradient(90deg,transparent 0 24%,#f5f7f0 24% 25%);background-blend-mode:multiply}
+@media(max-width:600px){
+ .mac{width:143%;left:-21.5%;margin-top:-40.21875cqw;top:46.5%}
+}
+@media(prefers-reduced-motion:reduce){.device{transition:none!important}}
+
+.film{background:none;color:#f1f3ea;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;}
+.film[hidden]{display:none!important}

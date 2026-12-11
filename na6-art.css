@@ -1,0 +1,26 @@
+/* Keep vD copy/order below the first heading. Only move or resize existing artwork. */
+.na5-index .na6-hero-heading{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);gap:clamp(20px,4vw,68px);align-items:center}
+.na5-index .na6-hero-heading h1{font-size:clamp(34px,4.2vw,64px);line-height:1.22;letter-spacing:-.052em;text-wrap:balance}
+.na5-index .na6-hero-heading .sculpture-pair{margin-top:0;gap:clamp(10px,2vw,26px);align-items:start}
+.na5-index .na6-hero-heading .sculpture{--art-width:219px}
+.na5-index .na6-hero-heading figcaption h2{font-size:clamp(.95rem,1.55vw,1.35rem);line-height:1.2;letter-spacing:-.015em}
+.na5-index .na6-hero-heading figcaption p{font-size:clamp(.84rem,1.26vw,1rem);line-height:1.45}
+.na5-index .quiet-comparison .comparison-sculpture{--art-width:256px;transform:translateX(var(--centering,0%)) scale(1.06)!important}
+.na5-goals.quiet-page.goals-journey .mission-art{max-width:590px;scale:1.05;transform-origin:center}
+.na5-news.book-news .news-book .book-art{scale:1.105;transform-origin:center}
+@media(max-width:850px){
+ .na5-index .na6-hero-heading{grid-template-columns:minmax(0,1fr);gap:clamp(12px,3vw,26px)}
+ .na5-index .na6-hero-heading .sculpture-pair{width:min(100%,430px);margin-inline:auto}
+ .na5-index .na6-hero-heading .sculpture{--art-width:162px}
+}
+@media(max-width:520px){
+ .na5-index .na6-hero-heading h1{font-size:clamp(29px,8.4vw,42px);text-wrap:pretty}
+ .na5-index .na6-hero-heading figcaption p{font-size:.82rem}
+ .na5-index .quiet-comparison .comparison-sculpture{scale:1.08}
+ .na5-goals.quiet-page.goals-journey .mission-art{width:min(100%,284px);scale:1}
+}
+@media(prefers-reduced-motion:reduce){
+ .na5-index .na6-hero-heading .sculpture-pair figure{transition:none}
+}
+
+.na5-index .na6-hero-heading .na6-keep{display:inline;white-space:nowrap}

@@ -1,0 +1,148 @@
+/* One responsive chassis is used for the entrance and the product study. */
+.ims-hardware {
+  position:relative;
+  box-sizing:border-box;
+  width:min(85%, 900px);
+  padding:clamp(5px,.65vw,10px);
+  margin-inline:auto;
+  border:1px solid #a2a8a7;
+  border-radius:1.7% / 2.7%;
+  background:linear-gradient(120deg,#858d8e,#141717 12%,#090b0a 87%,#666d70);
+  box-shadow:0 18px 30px -20px #000c;
+}
+.ims-hardware::after {
+  content:"";
+  position:absolute;
+  top:100%; left:-8%;
+  width:116%; height:3%;
+  border-radius:2px 2px 45% 45% / 2px 2px 85% 85%;
+  background:linear-gradient(#d9dddd,#929999 35%,#424848 78%,#777d7d);
+  box-shadow:0 9px 14px -5px #0009;
+}
+.ims-hardware::before {
+  content:""; position:absolute; z-index:2; top:100%; left:41%; width:18%; height:1%;
+  border-radius:0 0 6px 6px; background:linear-gradient(#656c6d,#a7adad);
+}
+.ims-glass {position:relative; overflow:hidden; aspect-ratio:16/10; border-radius:1% / 1.6%; background:#101a13; container-type:inline-size}
+.ims-arrival:not([open]) {display:none}
+#intro.ims-arrival {
+  inset:0; width:100%; max-width:none; height:100%; max-height:none; margin:0;
+  padding:0; border:0; border-radius:0; background:transparent; box-shadow:none;
+}
+#intro.ims-arrival[open] {display:grid; place-items:center}
+#intro.ims-arrival::backdrop {background:radial-gradient(ellipse at 50% 38%,#fbfbfa,#d5d8d6 82%)}
+.ims-arrival .ims-hardware {width:min(68vw,86vh,850px); animation:ims-arrive .85s cubic-bezier(.16,.8,.28,1) both}
+@keyframes ims-arrive {from{opacity:0;transform:perspective(1100px) translateY(9%) rotateX(-9deg) scale(.73)}to{opacity:1;transform:none}}
+.ims-login {
+  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:radial-gradient(ellipse at 60% 0%,#535959,transparent 74%),linear-gradient(145deg,#272e30,#141a1b 77%);
+  color:#fff; font:600 4.5cqw/1.25 system-ui,sans-serif; letter-spacing:-.04em;
+}
+.ims-login img {display:block; width:14%; height:auto; margin-bottom:1.6cqw}
+.ims-password {margin-top:2.5cqw; width:27%; min-height:4.6cqw; display:grid; place-items:center; border-radius:99px; background:#ffffff16; border:1px solid #ffffff45; font:600 2.65cqw/1 monospace; letter-spacing:.22em}
+.ims-showcase {max-width:1120px; margin:clamp(40px,7vw,100px) auto 0}
+.ims-studio {padding:clamp(24px,4.7vw,70px) 0 clamp(22px,4vw,58px); isolation:isolate; position:relative}
+.ims-studio::before {content:"";position:absolute;z-index:-1;inset:10% 0 -2%;background:radial-gradient(ellipse at 50% 83%,#99a36b48,transparent 65%)}
+.ims-monitor {position:absolute;inset:0;font:500 clamp(10px,1.62cqw,17px)/1.25 system-ui,sans-serif;color:#f7f9ee;letter-spacing:0;text-align:left}
+.ims-ui {position:absolute;inset:0;isolation:isolate;overflow:hidden;background:#18231c}
+.ims-map {position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,#07120bc9 0%,#0d210c16 39%,#061008a8 82%,#071407 100%),url(assets/ims-osaka-warehouse.webp) center 43%/cover}
+.ims-toolbar {position:absolute;inset:3% 3% auto;display:flex;align-items:center;gap:1em;color:#f8fcec}
+.ims-app-name {display:flex;align-items:center;gap:.38em;font-size:1.52em;letter-spacing:-.05em;font-weight:740}
+.ims-app-name i,.ims-account {display:grid;place-items:center;background:#c8ee80;color:#19280e;font-style:normal;line-height:1}
+.ims-app-name i {width:1.24em;height:1.24em;border-radius:28%;font-size:.88em}
+.ims-location {display:flex;align-items:center;gap:1.5em;border-left:1px solid #adb9a373;padding-left:1em}
+.ims-location i {font-style:normal;color:#d3dbba}
+.ims-account {margin-left:auto;border-radius:100%;width:2.4em;height:2.4em;font-size:.78em;font-weight:700}
+.ims-map-label {position:absolute;top:17%;left:3.5%;display:grid;gap:.28em;text-shadow:0 2px 6px #101a0b}
+.ims-map-label>span {font:600 .7em/1.4 ui-monospace,monospace;letter-spacing:.16em;color:#e1ebd7}
+.ims-map-label strong {font-size:2.12em;letter-spacing:-.06em}
+.ims-pin {position:absolute;border-radius:2em;font-size:.79em;font-weight:680;line-height:1.4;padding:.4em 1em;box-shadow:0 2px 12px #07120dc0}
+.ims-pin::after {content:"";position:absolute;top:100%;left:28%;width:.58em;height:1.1em;background:linear-gradient(currentColor,currentColor) center top / 1px 80% no-repeat,radial-gradient(circle at 50% 80%,currentColor 25%,transparent 30%);color:#efffc7}
+.ims-pin-active {top:40%;left:36%;background:#d3f08a;color:#162208}
+.ims-pin-secondary {top:24%;left:57%;background:#122015e8;color:#ecf2e0}
+.ims-glass-panel {border:1px solid #ccddae38;border-radius:.92em;background:linear-gradient(125deg,#26351feb,#111e14ed);backdrop-filter:blur(10px);box-shadow:0 5px 12px #03120540}
+.ims-stock {position:absolute;top:22%;right:3%;width:20%;padding:1em}
+.ims-card-heading {font-size:.91em;font-weight:650;line-height:1.2;color:#f0f4e8}
+.ims-stock .ims-card-heading {font-size:.76em;color:#c6d4b9;margin-bottom:.6em}
+.ims-stock>strong {font-size:1.08em}
+.ims-quantity {display:flex;align-items:baseline;gap:.28em;margin:.25em 0 .42em}
+.ims-quantity b {font-size:2.75em;line-height:1;letter-spacing:-.055em;font-weight:520;font-variant-numeric:tabular-nums}
+.ims-quantity span {font-size:.78em}
+.ims-receipt {display:inline-block;background:#d4efa3;color:#203014;padding:.35em .7em;border-radius:2em;font-size:.77em;font-weight:690}
+.ims-panels {position:absolute;inset:auto 3% 4%;height:28%;display:grid;grid-template-columns:1fr 1.22fr;gap:1.8%}
+.ims-panels>.ims-glass-panel {display:flex;min-width:0;flex-direction:column;padding:1em 1.15em}
+.ims-card-heading>span {float:right;color:#b9c6b0;font-weight:400;font-size:.82em}
+.ims-composition {display:flex;gap:10%;align-items:center;flex:1;min-height:0}
+.ims-donut {height:85%;max-height:6.5em;aspect-ratio:1;display:grid;place-items:center;position:relative;border-radius:100%;background:conic-gradient(#daef8c 0 22.94%,#93b982 22.94% 66.97%,#5f8370 66.97% 100%)}
+.ims-donut::before {content:"";position:absolute;inset:13%;border-radius:inherit;background:#1d2b1c}
+.ims-donut b {position:relative;font-size:1.35em;font-weight:580}
+.ims-legend {display:grid;flex:1;gap:.36em;font-size:.82em;color:#e1e7d8}
+.ims-legend span {display:flex;align-items:center;gap:.55em}
+.ims-legend span::before {content:"";width:.5em;height:.5em;border-radius:50%;background:#daef8c}
+.ims-legend span:nth-child(2)::before {background:#93b982}
+.ims-legend span:nth-child(3)::before {background:#5f8370}
+.ims-legend b {margin-left:auto;font-variant-numeric:tabular-nums}
+.ims-bars {margin-top:.9em;flex:1;min-height:0;display:flex;gap:7%;align-items:flex-end;padding:0 3%;border-bottom:1px solid #acba985a;background:repeating-linear-gradient(to top,transparent 0 31%,#a5bd8f22 32%,transparent 33%)}
+.ims-bars i {width:7%;height:var(--n);border-radius:.4em .4em 0 0;background:linear-gradient(#bfcdab,#6a805f)}
+.ims-bars .ims-last-bar {position:relative;height:66%;background:#d4ed8e;transition:height .5s ease}
+.ims-last-bar b {position:absolute;bottom:100%;left:50%;transform:translateX(-50%);color:#e3f7b4;font:650 .8em/1.4 ui-monospace,monospace}
+.ims-monitor[data-received=false] .ims-last-bar {height:0}
+.ims-monitor[data-received=false] .ims-last-bar b {visibility:hidden}
+.ims-monitor[data-received=false] .ims-receipt {background:#354832;color:#ecf8cf}
+.ims-monitor[data-received=false] .ims-donut {background:conic-gradient(#daef8c 0 19.23%,#93b982 19.23% 65.38%,#5f8370 65.38% 100%)}
+@media (prefers-reduced-motion:no-preference) {
+  .ims-playing .ims-map {animation:ims-inspect 3.5s cubic-bezier(.21,.63,.24,1) both}
+  .ims-playing .ims-ui {animation:ims-tour 4.8s ease-in-out both;transform-origin:65% 58%}
+  .ims-playing .ims-pin-active {animation:ims-locate 1.8s ease-out .3s}
+  @keyframes ims-tour {0%,100% {transform:none} 35%,53% {transform:scale(1.16)} 74% {transform:scale(1.09) translateY(-1%)}}
+  @keyframes ims-locate {35% {box-shadow:0 0 0 .65em #d3f08a50} 100% {box-shadow:0 0 0 1.2em transparent}}
+  @keyframes ims-inspect {from {transform:scale(1.08) translateY(1%)} to {transform:none}}
+}
+@media (min-width:601px) and (max-width:1100px), (min-width:1101px) and (max-width:1440px) and (pointer:coarse) {
+  .ims-hardware {width:min(94%,800px);padding:1.2%;border-radius:4% / 5.4%}
+  .ims-arrival .ims-hardware {width:min(80vw,95vh)}
+  .ims-glass {aspect-ratio:4/3;border-radius:2.5% / 3.4%}
+  .ims-hardware::before,.ims-hardware::after {display:none}
+}
+@media (max-width:600px) {
+  .ims-hardware {width:min(91%,385px);padding:5px;border-radius:12% / 6%;box-shadow:inset 0 0 0 1px #d2d5d2,0 15px 25px -12px #000a}
+  .ims-arrival .ims-hardware {width:min(62vw,32vh)}
+  .ims-hardware::before {display:block;left:36%;top:2.3%;width:28%;height:3.5%;border-radius:99px;background:#090b09}
+  .ims-hardware::after {display:none}
+  .ims-glass {aspect-ratio:9/18.5;border-radius:11% / 5.4%}
+  .ims-login {font-size:8cqw}
+  .ims-login img {width:23%;margin-bottom:3cqw}
+  .ims-password {width:49%;min-height:8.5cqw;margin-top:4cqw;font-size:4.5cqw}
+  .ims-monitor {font-size:clamp(10px,3.65cqw,15px)}
+  .ims-toolbar {top:8%;left:5%;right:5%}
+  .ims-map {background-position:48% center}
+  .ims-map-label {top:17%;left:5%}
+  .ims-pin-secondary {top:32%;left:54%}
+  .ims-pin-active {top:42%;left:14%}
+  .ims-stock {top:47%;right:5%;width:auto;min-width:42%;padding:.7em .9em}
+  .ims-quantity {float:right;margin:0 0 0 .65em}
+  .ims-quantity b {font-size:1.6em}
+  .ims-receipt {display:table;margin-top:.5em}
+  .ims-panels {inset:auto 4% 3%;height:35%;grid-template-columns:1fr;grid-template-rows:1.1fr 1fr;gap:.45em}
+  .ims-panels>.ims-glass-panel {padding:.62em 1em}
+  .ims-composition {gap:1.2em}
+  .ims-bars {margin-top:.65em}
+}
+/* A phone turned sideways keeps its chassis and uses the wide dashboard layout. */
+@media (min-width:601px) and (max-width:960px) and (max-height:550px) and (pointer:coarse) {
+  .ims-hardware,.ims-arrival .ims-hardware {width:min(91%,135svh,690px);padding:5px;border-radius:6% / 12%}
+  .ims-glass {aspect-ratio:18.5/9;border-radius:5.4% / 11%}
+  .ims-hardware::before {display:block;left:1.3%;top:38%;width:2.2%;height:24%;border-radius:99px;background:#090b09}
+  .ims-hardware::after {display:none}
+  .ims-panels {left:5%;height:29%}
+  .ims-toolbar,.ims-map-label {left:5%}
+  .ims-panels>.ims-glass-panel {padding:.6em .85em}
+  .ims-stock {padding:.65em .9em}
+  .ims-quantity {margin:.12em 0 .2em}
+  .ims-quantity b {font-size:2em}
+  .ims-login img {width:10%}
+  .ims-studio {padding-block:16px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .ims-arrival .ims-hardware,.ims-bars .ims-last-bar {animation:none;transition:none}
+}

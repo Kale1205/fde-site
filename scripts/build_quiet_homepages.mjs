@@ -18,9 +18,13 @@ const html = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').repla
 function settings(locale) { if (!Object.hasOwn(locales, locale)) throw new Error('Unsupported locale'); return locales[locale]; }
 function graphOf(head) { return JSON.parse(head.match(/<script type="application\/ld\+json">\s*([\s\S]*?)<\/script>/)[1]); }
 const scriptJSON = object => JSON.stringify(object,null,2).replaceAll('<','\\u003c');
+async function renderJapaneseProduct() {
+  const source = await readFile(new URL('./templates/v11/product-ja.html.inc', import.meta.url), 'utf8');
+  return withSharedImage(source.replaceAll('{{build}}', await build()));
+}
 export async function renderBrandEntrance(locale) {
   const {dir,lang}=settings(locale), prefix=dir?'../':'';
-  const [markup, languageCopy, metadata, version] = await Promise.all([template('entry.html.inc'), template('entry-locales.json'), template(`ims-${locale}.head.inc`),build()]);
+  const [markup, languageCopy, metadata, version] = await Promise.all([locale === 'ja' ? readFile(new URL('./templates/v11/entry-ja.html.inc', import.meta.url), 'utf8') : template('entry.html.inc'), template('entry-locales.json'), template(`ims-${locale}.head.inc`),build()]);
   const copy=JSON.parse(languageCopy)[locale], canonical=site+dir;
   const graph=graphOf(metadata);
   graph['@graph']=graph['@graph'].filter(node=>['Organization','WebSite','WebPage'].includes(node['@type']));
@@ -33,6 +37,11 @@ export async function renderBrandEntrance(locale) {
   return withSharedImage(markup.replace(/\{\{(\w+)\}\}/g,(_,key)=>{if(!Object.hasOwn(tokens,key))throw Error('Unknown entrance token '+key);return tokens[key]}));
 }
 export async function renderImsProduct(locale) {
+  return locale === 'ja' ? renderJapaneseProduct() : renderClassicImsProduct(locale);
+}
+
+// The order and customer generators share the original catalog's header and pricing table.
+export async function renderClassicImsProduct(locale) {
   const {dir}=settings(locale),prefix=dir?'../':'';
   const authoredHead=await template(`ims-${locale}.head.inc`);
   const checked=approvedHeadPrefix(authoredHead+'<link rel="stylesheet"></head>',{jsonLd:true});

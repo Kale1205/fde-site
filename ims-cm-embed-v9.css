@@ -1,0 +1,50 @@
+.ims-cm-v9{max-width:100%;margin-inline:auto}.ims-cm-v9-embed{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:clamp(8px,2vw,22px);background:#0f1f17}.ims-cm-v9-product{width:min(100%,950px);margin:clamp(24px,4vw,60px) auto;text-align:center}.ims-cm-v9-product h2{margin-bottom:16px}.ims-cm-v9-product figcaption{margin:10px auto;font-size:.84rem;line-height:1.45}.ims-cm-v9-product figure{margin:0}.top-demo .ims-cm-v9-embed{box-shadow:0 18px 42px #07191145}
+@media(max-width:600px){.ims-cm-v9-embed{aspect-ratio:4/3}}
+.ims-cm-v9-embed{height:auto}
+@media(max-width:760px){
+ .quiet-demo #imsDemoRoot,.quiet-demo .demo-app-grid,.quiet-demo .demo-inventory-panel,.quiet-demo .demo-history,.quiet-demo .demo-operation-panel{min-width:0;max-width:100%}
+ .quiet-demo .demo-app-grid{grid-template-columns:minmax(0,1fr)}
+ .quiet-demo .demo-table-wrap{display:block;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+ .quiet-demo .demo-search-label+.faq-search{min-width:0;max-width:100%}
+ .quiet-demo .demo-panel-head{flex-wrap:wrap}
+}
+.ims-comparison-scroll{max-width:100%;min-width:0}
+@media(max-width:760px){
+ .ims-comparison-scroll{overflow-x:auto;overscroll-behavior-inline:contain}
+ .ims-comparison-scroll table{min-width:28rem}
+}
+@media(max-width:760px){
+ .ims-comparison-scroll{overflow:visible}
+ .ims-comparison-scroll .quiet-comparison{width:100%;margin-inline:0;min-width:0;table-layout:fixed;border-spacing:5px 0}
+ .ims-comparison-scroll .quiet-comparison :is(th,td){min-width:0;padding-inline:clamp(2px,1vw,8px);overflow-wrap:anywhere;white-space:normal}
+ .ims-comparison-scroll .comparison-sculpture{max-width:100%;height:auto}
+ .ims-comparison-scroll .plan-top{min-width:0;padding-inline:0}
+ .ims-comparison-scroll .plan-top a{white-space:normal;text-align:center;max-width:100%;padding-inline:5px}
+ .ims-comparison-scroll .handdrawn-price{min-width:0;max-width:100%}
+ .ims-comparison-scroll .hp-annotation{flex-wrap:wrap;white-space:normal;gap:.3em}
+ .ims-comparison-scroll .hp-arrow{display:none}
+ .ims-comparison-scroll .hp-number strong{font-size:clamp(18px,6vw,28px)}
+ .quiet-demo .demo-table-wrap{overflow:visible}
+ .quiet-demo .demo-table{display:block;width:100%;min-width:0;white-space:normal}
+ .quiet-demo .demo-table thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ .quiet-demo .demo-table tbody{display:grid;gap:.65rem;width:100%}
+ .quiet-demo .demo-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;border:1px solid #8b9b9077;border-radius:8px;padding:.6rem}
+ .quiet-demo .demo-table tbody td{display:block;min-width:0;padding:.3rem .25rem;white-space:normal;overflow-wrap:anywhere}
+ .quiet-demo .demo-table tbody td::before{content:attr(data-short-label);display:block;font-size:.72rem;font-weight:650;opacity:.77}
+ .quiet-demo .demo-table tbody td:empty{display:none}
+ .quiet-demo .demo-table tbody td :is(button,a){max-width:100%;white-space:normal}
+}
+
+.top-demo .ims-cm-v9-embed{background:transparent;box-shadow:none;border-radius:0}
+.ims-cm-v9-embed{aspect-ratio:16/10}
+@media(max-width:600px){.ims-cm-v9-embed{aspect-ratio:4/3}}
+.ims-cm-v9-embed{color-scheme:dark;position:relative;z-index:1}
+
+.ims-cm-v9-embed{background:transparent;box-shadow:none;border-radius:0}
+
+ims-pc-demo.ims-cm-v9-embed {display:block;background:none!important;border:0!important;box-shadow:none!important;position:relative}
+.ims-cm-v9,.ims-cm-v9>figure,.top-demo{background:none!important;box-shadow:none!important;border:0!important}
+.ims-cm-v9-product figcaption,.top-demo-meta{position:absolute!important;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body.gallery-page.ims-v9-paint:not(.demo-page) .site-shell,body.ims-v9-paint #main-content,body.ims-v9-paint .quiet-hero{background:none!important}
+body.ims-v9-paint .ims-cm-v9-product #own-title{color:#f0f4e9}
+body.ims-v9-light-content #main-content > :not(.ims-cm-v9-product):not(.quiet-hero){background-color:var(--paper,#fcfcfc)}

@@ -1,3 +1,4 @@
+import {renderClassicImsProduct} from './build_quiet_homepages.mjs';
 import {priceBook,money} from '../price-policy.js';
 import {withPublicPresentation,pathFor} from './public_presentation.mjs';
 export function renderQuietOrder(source,home){return withPublicPresentation(pathFor(source,'order.html'),renderApprovedQuietOrder(source,home));}
@@ -49,7 +50,7 @@ function renderQuietOrderContent(source,home){
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   for(const prefix of ['', 'ja/', 'zh/']){
-    const file=path.join(root,prefix,'order.html'),source=readFileSync(file,'utf8'),home=readFileSync(path.join(root,prefix,'ims.html'),'utf8');
+    const file=path.join(root,prefix,'order.html'),source=readFileSync(file,'utf8'),home=await renderClassicImsProduct(prefix ? prefix.slice(0,-1) : 'en');
     const output=renderQuietOrder(source,home);
     if(process.argv.includes('--check')){if(source!==output)throw Error(`${prefix}order.html is not composed`);}
     else if(source!==output)process.stdout.write(`*** Begin Patch\n*** Update File: ${file}\n@@\n${source.trimEnd().split('\n').map(x=>'-'+x).join('\n')}\n${output.trimEnd().split('\n').map(x=>'+'+x).join('\n')}\n*** End Patch\n`);

@@ -14,8 +14,15 @@ for(const [prefix,locale] of groups){
   assert.ok(source.includes(`rel="canonical" href="${site+prefix}"`));
   assert.ok(source.includes('href="./ims.html"'));
   assert.match(source,/href="(?:\.\/|\.\.\/)?(?:ja\/)?lp\/"/);
-  assert.ok(source.includes('src="./ims-operations.html"'));
-  assert.ok(source.includes('data-proof="'));
+  if (locale === 'ja') {
+    assert.ok(source.includes("location.replace('./ims.html?entrance=water')"));
+    const product = get('ja/ims.html');
+    assert.ok(product.includes("import('../water/entrance.js')"));
+    assert.match(product, /class="water-enter"[^>]*>skip<\/button>/);
+  } else {
+    assert.ok(source.includes('src="./ims-operations.html"'));
+    assert.ok(source.includes('data-proof="'));
+  }
   assert.doesNotMatch(source,/http-equiv="refresh"|id="plans"|<form\b|stripe\.com|ims-hand-motion/);
   const product=get(prefix+'ims.html');
   assert.ok(product.includes(`rel="canonical" href="${site+prefix}ims.html"`));

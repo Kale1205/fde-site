@@ -81,16 +81,17 @@ test('only entry documents contain the FDE loader; other page shells are unchang
  const strip=html=>stripLoadingHead(normalizeSiteTabIcon(html),{strict:false}).replace(/<!-- FDE loading panel -->\n[\s\S]*?<!-- End FDE loading panel -->\n/g,'').replace(/(\.(?:js|css)\?v=)\d{8}-\d{6}/g,'$1BUILD');
  const root=new URL('../',import.meta.url),baseline='2c222b5ec20f2623286f93ab5afe23eabdbbf222';
  for(const file of loadingPages){
-  const html=readFileSync(new URL(file,root),'utf8'),eligible=/(?:^|\/)ims\.html$/.test(file);
+  const html=readFileSync(new URL(file,root),'utf8'),eligible=/(?:^|\/)ims\.html$/.test(file) && file !== 'ja/ims.html';
   assert.equal((html.match(/id="page-loading"/g)||[]).length,Number(eligible),file);
   assert.equal((html.match(/data-page-loading-bootstrap/g)||[]).length,Number(eligible),file);
   assert.equal(html.includes('<span data-page-loading-count></span>'),eligible,file);
   assert.equal(html.includes('const remaining=2000-'),eligible,file);
   assert(!html.includes('<button type="button" data-page-loading-skip'),file);
+  if(file === 'ja/ims.html'){assert.match(html,/water-preparing/);continue;}
   if(!eligible && !/(?:^|\/)index\.html$/.test(file)){
    assert.equal(strip(beforeV8Text(file)),strip(retired(file,withJapaneseImsSearchPresentation(file,applyReviewedJapaneseUpdatesHtml(file,execFileSync('git',['show',baseline+':'+file],{cwd:root,encoding:'utf8'}))))),file);
   }
-  if(!eligible&&/(?:^|\/)index\.html$/.test(file))assert.match(html,/bk-top/);
+  if(!eligible&&/(?:^|\/)index\.html$/.test(file))assert.match(html,file === 'ja/index.html' ? /<body data-water-entry>/ : /bk-top/);
  }
 });
 test('reload and history traversals never start the entry animation',()=>{
