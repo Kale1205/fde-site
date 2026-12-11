@@ -81,7 +81,13 @@ async function verifyPhotoInspectMotion(target,touch=false){
  point=await pick();await queue('open',point);await activate(point);await measure('open');
  await target.evaluate(()=>{
   const dialog=document.querySelector('#inspect'),flight=dialog.querySelector('.inspect-return-flight'),animations=flight.getAnimations({subtree:true}),duration=Number(animations[0].effect.getTiming().duration);
-  animations.forEach(item=>{item.pause();item.currentTime=duration*.35;});const before={...window.__lpInspectPose(flight),paint:window.__lpInspectPaint()};
+  animations.forEach(item=>{item.pause();item.currentTime=duration*.35;});
+  // Exercise Escape with a visibly painted backdrop independently of CI frame timing.
+  const backdrop=document.getAnimations().find(item=>item.animationName==='inspect-open-backdrop');
+  if(!backdrop)throw Error('The opening photo has no animated backdrop');
+  backdrop.pause();
+  backdrop.currentTime=Number(backdrop.effect.getTiming().duration)*.85;
+  const before={...window.__lpInspectPose(flight),paint:window.__lpInspectPaint()};
   dialog.addEventListener('cancel',()=>{before.paint=window.__lpInspectPaint();},{capture:true,once:true});
   window.__lpInspectEarly=new Promise(resolve=>dialog.addEventListener('cancel',()=>resolve({before,after:window.__lpInspectPose(flight),same:dialog.querySelector('.inspect-return-flight')===flight&&animations.every(item=>flight.getAnimations({subtree:true}).includes(item)),count:dialog.querySelectorAll('.inspect-return-flight').length,paint:window.__lpInspectPaint()}),{once:true}));
  });
