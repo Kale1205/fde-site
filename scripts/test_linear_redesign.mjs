@@ -8,15 +8,22 @@ const read = p => readFileSync(path.join(root, p), 'utf8');
 for (const prefix of ['', 'ja/']) {
   const home = read(prefix + 'ims.html');
   assert.match(home, /class="button" href="#license-plus"/);
-  assert.match(home, /class="quiet-text-link" href="#motion-demo"/);
+
   assert.doesNotMatch(home, /href="#preview-panel"/);
   assert.doesNotMatch(home, /gallery-pages\.css\?v=/);
-  assert.equal(home.match(/alt="Baked Kale FDE" width="980" height="240"/g)?.length, 1);
   assert.equal((home.match(/data-brand-character/g)||[]).length,1);
-  assert.match(home, /id="imsDemoRoot"/);
-  assert.match(home, /id="demoOperationForm"/);
   assert.match(home, /quiet-form\.css\?v=/);
-  assert.match(home, /quiet-form\.js\?v=/);
+  if (prefix === 'ja/') {
+    assert.match(home, /<ims-pc-demo\b/);
+    assert.match(home, /ims-cm-embed-v9\.js/);
+    assert.match(home, /class="v6-footer-brand"/);
+  } else {
+    assert.match(home, /class="quiet-text-link" href="#motion-demo"/);
+    assert.equal(home.match(/alt="Baked Kale FDE" width="980" height="240"/g)?.length, 1);
+    assert.match(home, /id="imsDemoRoot"/);
+    assert.match(home, /id="demoOperationForm"/);
+    assert.match(home, /quiet-form\.js\?v=/);
+  }
   assert.doesNotMatch(home, /Explore freely|触って確認|Real interface/);
   for (const name of ['ims.html', 'goals.html', 'license.html', 'contact.html']) {
     const html = read(prefix + name);
@@ -82,7 +89,7 @@ const comparisonExpectations = [
 for (const [name, heading, cloudLabel] of comparisonExpectations) {
   const html = read(name);
   assert.match(html, /<meta name="viewport" content="width=device-width,\s*initial-scale=1">/);
-  if (html.includes('class="gallery-page quiet-home"')) {
+  if (/<body\b[^>]*class="gallery-page quiet-home(?:\s|")/.test(html)) {
     const comparison = html.slice(html.indexOf('<table class="quiet-comparison"'),html.indexOf('</table>')+8);
     assert.match(comparison, /<caption[^>]*>[^<]+<\/caption>[\s\S]*?<thead>[\s\S]*?<tbody>/);
     assert.equal(comparison.match(/<th scope="col"/g)?.length,2);

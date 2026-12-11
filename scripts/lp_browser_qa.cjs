@@ -81,7 +81,13 @@ async function verifyPhotoInspectMotion(target,touch=false){
  point=await pick();await queue('open',point);await activate(point);await measure('open');
  await target.evaluate(()=>{
   const dialog=document.querySelector('#inspect'),flight=dialog.querySelector('.inspect-return-flight'),animations=flight.getAnimations({subtree:true}),duration=Number(animations[0].effect.getTiming().duration);
-  animations.forEach(item=>{item.pause();item.currentTime=duration*.35;});const before={...window.__lpInspectPose(flight),paint:window.__lpInspectPaint()};
+  animations.forEach(item=>{item.pause();item.currentTime=duration*.35;});
+  // Exercise Escape with a visibly painted backdrop independently of CI frame timing.
+  const backdrop=document.getAnimations().find(item=>item.animationName==='inspect-open-backdrop');
+  if(!backdrop)throw Error('The opening photo has no animated backdrop');
+  backdrop.pause();
+  backdrop.currentTime=Number(backdrop.effect.getTiming().duration)*.85;
+  const before={...window.__lpInspectPose(flight),paint:window.__lpInspectPaint()};
   dialog.addEventListener('cancel',()=>{before.paint=window.__lpInspectPaint();},{capture:true,once:true});
   window.__lpInspectEarly=new Promise(resolve=>dialog.addEventListener('cancel',()=>resolve({before,after:window.__lpInspectPose(flight),same:dialog.querySelector('.inspect-return-flight')===flight&&animations.every(item=>flight.getAnimations({subtree:true}).includes(item)),count:dialog.querySelectorAll('.inspect-return-flight').length,paint:window.__lpInspectPaint()}),{once:true}));
  });
@@ -178,16 +184,16 @@ if(await page.locator('#page-loading').count())throw Error('Loader after return 
 await page.goForward();await page.waitForURL(base+'ja/lp/');
 if(await page.evaluate(()=>document.documentElement.classList.contains('fde-loading')))throw Error('LP history replayed the entry loader');
 if(new URL(await page.locator('.fde-link').getAttribute('href'),page.url()).pathname!==new URL(base+'ja/index.html').pathname)throw Error('FDE destination missing');
-await page.locator('.fde-link').click();await page.waitForURL(base+'ja/index.html');
-const productLink=page.locator('.top-links a[href="./ims.html"]');
-await productLink.waitFor({state:'visible'});
-if(await page.locator('#page-loading').count()||await page.evaluate(()=>!!window.__fdePageLoading))throw Error('The v8 entrance unexpectedly runs the product loader');
-await productLink.click();await page.waitForURL(base+'ja/ims.html');
-await page.waitForFunction(()=>document.documentElement.dataset.pageLoadingResult==='complete');
-const fdeElapsed=await page.evaluate(()=>window.__fdePageLoading.finished-window.__fdePageLoading.shownAt);
-if(fdeElapsed<1950||fdeElapsed>=2950)throw Error('IMS product two-second entry duration '+fdeElapsed);
-await page.reload();if(await page.evaluate(()=>!!window.__fdePageLoading))throw Error('IMS product reload replayed the entry loader');
-console.log(engine,'retired News, LP history and v8/IMS navigation passed');
+await page.locator('.fde-link').click();
+await page.waitForURL(base+'ja/ims.html?entrance=water');
+const entrance=page.locator('#water-gate[open]');
+await entrance.getByRole('button',{name:/^skip/}).click();
+await page.waitForURL(base+'ja/ims.html');
+await page.locator('#hero-title').waitFor({state:'visible'});
+if(await entrance.count() || await page.locator('#page-loading').count())throw Error('Product is still covered after skip');
+await page.reload();
+if(await page.locator('#water-gate, #page-loading').count())throw Error('Direct IMS product reload replayed the entrance');
+console.log(engine,'retired News, LP history and v11/IMS navigation passed');
 await page.goto(base+'ja/lp/');
 await page.waitForFunction(()=>document.documentElement.dataset.pageLoadingResult==='complete');
 const wordmark=async target=>target.locator('.archive-wordmark').evaluateAll(xs=>{const f=document.querySelector('#field').getBoundingClientRect();const a=xs.map(x=>({t:x.textContent,hit:getComputedStyle(x).pointerEvents,r:x.getBoundingClientRect()})).filter(({r})=>r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight);const x=a.find(({r})=>Math.abs(r.left+r.width/2-f.width/2)<2&&Math.abs(r.top+r.height/2-f.height/2)<2);return x?{count:a.length,text:x.t,hit:x.hit}:null;});

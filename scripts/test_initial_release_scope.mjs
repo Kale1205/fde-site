@@ -72,9 +72,16 @@ for (const [locale,prefix] of [['en',''],['ja','ja/'],['zh','zh/']]) {
   test(locale + ': embedded simulations distinguish simulation evidence from native availability', () => {
     for (const page of ['ims','quiet-form']) {
       const html = read(prefix + page + '.html');
-      assert.ok(html.includes(`<strong>${copy.nativeTitle}</strong>`));
-      assert.ok(html.includes(`<p>${copy.nativeScope}</p>`));
-      assert.ok(html.includes(`<p class="demo-note">${copy.preview}</p>`));
+      if (prefix === 'ja/' && page === 'ims') {
+        assert.match(html, /<ims-pc-demo\b/);
+        assert.match(html, /紹介CM（画面イメージ）/);
+        assert.match(html, /架空データです/);
+        assert.match(html, /初回はWindows向け/);
+      } else {
+        assert.ok(html.includes(`<strong>${copy.nativeTitle}</strong>`));
+        assert.ok(html.includes(`<p>${copy.nativeScope}</p>`));
+        assert.ok(html.includes(`<p class="demo-note">${copy.preview}</p>`));
+      }
       assert.doesNotMatch(html, /Only available in the real product|実製品だけに含まれること|仅供实际产品使用|signed Local\/LAN|署名付きLocal\/LAN/);
     }
   });

@@ -1,0 +1,116 @@
+/* Baked Kale v5-NB revision layer (ja pages only in this round).
+   Base: v5-NA (v5.css + v5-intro.css). Loaded after them on ja pages.
+   Contents: intro color fix / own-system device approach / sequential icons /
+   news redesign for the black-green field / Our Goals typesetting per VD. */
+
+/* ---------- 1. Login intro: user name + password dots in white ---------- */
+body.fde-game .fde-entry-dummy [data-entry-id],
+body.fde-game .fde-entry-dummy [data-entry-pass]{color:#fff}
+
+/* ---------- 2. Own-system device approach ---------- */
+.nb-own{padding-top:clamp(30px,5vw,54px)}
+.nb-own-title{font-size:clamp(24px,3.6vw,40px);font-weight:750;line-height:1.3;letter-spacing:-.02em;text-align:center;margin:0 auto 8px;color:#eef5e6}
+.nb-stage{position:relative;max-width:1060px;margin:0 auto;padding:clamp(14px,3vw,30px) clamp(6px,2vw,20px) 4px;perspective:1200px}
+.nb-device{margin:0;display:grid;justify-items:center;gap:14px}
+.nb-photo{position:relative;width:100%}
+.nb-photo>img{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 34px 70px rgba(0,0,0,.5)}
+.nb-screen{position:absolute;overflow:hidden;background:#f9fbf7;color:#19281f}
+.nb-screen--mac{left:22.1%;top:16.1%;width:55.8%;height:51%;border-radius:2px}
+.nb-screen--phone{left:24.7%;top:18.2%;width:50.6%;height:58.5%;border-radius:6%/4%}
+.nb-screen .fde-device-dashboard{height:100%}
+.nb-device figcaption{width:100%;display:flex;justify-content:space-between;color:#ecf3ed;font:600 .68rem/1.3 ui-monospace,monospace;letter-spacing:.12em}
+.nb-note{text-align:center;color:#9db8a2;font-size:.85rem;margin:10px auto 0;max-width:640px}
+.nb-device--phone{display:none}
+@media (max-width:720px){
+  .nb-device--mac{display:none}
+  .nb-device--phone{display:grid}
+  .nb-device--phone .nb-photo{width:min(76vw,320px)}
+}
+/* approach from the depth: deep, soft and far -> present and sharp */
+.nb-device{opacity:0;transform:translate3d(0,54px,-260px) scale(.85);filter:blur(7px) saturate(.88)}
+.nb-stage.in-view .nb-device{opacity:1;transform:none;filter:none;transition:opacity 1.05s ease,transform 1.5s cubic-bezier(.16,.84,.24,1),filter 1.05s ease}
+@media (prefers-reduced-motion: reduce){
+  .nb-device{opacity:1;transform:none;filter:none;transition:none}
+}
+/* IMS operation inside the screen: count swap, receive toast, row flash (9s loop) */
+.fde-device-stage.is-device-live .fde-device-count{animation:nb-count-a 9s ease-in-out infinite}
+.fde-device-stage.is-device-live .fde-device-count-new{animation:nb-count-b 9s ease-in-out infinite}
+.fde-device-stage.is-device-live .fde-device-receive{animation:nb-toast 9s ease-in-out infinite}
+.fde-device-stage.is-device-live .fde-device-row--item{animation:nb-flash 9s ease-in-out infinite}
+@keyframes nb-count-a{0%,36%,88%,100%{opacity:1}37%,87%{opacity:0}}
+@keyframes nb-count-b{0%,36%,88%,100%{opacity:0}37%,87%{opacity:1}}
+@keyframes nb-toast{0%,28%,79%,100%{opacity:0;transform:translateY(.55em)}34%,72%{opacity:1;transform:none}}
+@keyframes nb-flash{0%,25%,68%,100%{background:transparent}34%,55%{background:#d5e8d1}}
+@media (prefers-reduced-motion: reduce){
+  .fde-device-stage .fde-device-count,.fde-device-stage .fde-device-count-new,
+  .fde-device-stage .fde-device-receive,.fde-device-stage .fde-device-row--item{animation:none}
+  .fde-device-stage .fde-device-count-new{opacity:1}
+  .fde-device-stage .fde-device-count{opacity:0}
+}
+/* phone form of the dashboard (mirrors the v4 small-screen layout, class-driven) */
+.nb-dash-phone{grid-template-columns:minmax(0,1fr);grid-template-rows:15% 1fr;padding-top:4%;box-sizing:border-box}
+.nb-dash-phone .fde-device-topbar{padding-inline:7%;gap:.5em}
+.nb-dash-phone .fde-device-workspace,.nb-dash-phone .fde-device-nav{display:none}
+.nb-dash-phone .fde-device-panel{padding:9% 8%}
+.nb-dash-phone .fde-device-row{grid-template-columns:1fr auto}
+.nb-dash-phone .fde-device-row span:nth-child(2){display:none}
+.nb-dash-phone .fde-device-row--item b{grid-column:2}
+.nb-dash-phone .fde-device-search{width:auto}
+.nb-dash-phone .fde-device-searchbar{flex-direction:column;align-items:stretch}
+.nb-dash-phone .fde-device-filter{align-self:flex-start}
+.nb-dash-phone .fde-device-receive{font-size:.8em;bottom:7%}
+
+/* ---------- 3. Two icons, in sequence ---------- */
+.nb-icons{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,4vw,44px);align-items:start;padding-top:clamp(26px,4vw,44px)}
+.nb-icons figure{margin:0;text-align:center}
+.nb-icons .sculpture{width:min(100%,340px);height:auto}
+.nb-icons figcaption h2{font-size:clamp(20px,2.6vw,28px);margin:.4em 0 .15em}
+.nb-icons figcaption p{color:#c4d6bd;margin:0}
+.nb-icons figure{opacity:0;transform:translateY(26px)}
+.nb-icons.in-view figure{opacity:1;transform:none;transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.nb-icons.in-view figure:nth-child(2){transition-delay:.5s}
+@media (max-width:720px){.nb-icons{grid-template-columns:1fr}}
+@media (prefers-reduced-motion: reduce){.nb-icons figure{opacity:1;transform:none;transition:none}}
+
+/* ---------- 4. News redesign: deep-green glass on the paint field ---------- */
+body.book-news .news-book .book-stage{
+  background:linear-gradient(165deg,rgba(23,38,27,.94),rgba(9,16,11,.97));
+  border:1px solid rgba(198,245,66,.18);border-radius:20px;
+  box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(233,242,227,.06)}
+body.book-news .book-page{
+  background:linear-gradient(180deg,#132619,#0c1a10);color:#e8f1e2;
+  border:1px solid rgba(233,242,227,.08);border-radius:12px}
+body.book-news .book-page :is(h2,h3){color:#f2f7ec}
+body.book-news .book-page :is(p,li,span){color:#cfe0c8}
+body.book-news .book-cover-title{color:#c6f542}
+body.book-news .book-controls :is(button,a){
+  background:rgba(16,26,19,.8);color:#e8f1e2;border:1px solid rgba(233,242,227,.16);
+  border-radius:999px;backdrop-filter:blur(6px)}
+body.book-news .book-controls :is(button,a):hover{border-color:rgba(198,245,66,.55);color:#fff}
+body.book-news .news-library .news-wire-list>*{
+  background:rgba(16,26,19,.78);border:1px solid rgba(233,242,227,.09);
+  border-radius:16px;padding:18px 20px;margin-bottom:12px;
+  transition:transform .35s ease,border-color .35s ease,background .35s ease}
+body.book-news .news-library .news-wire-list>*:hover{
+  transform:translateY(-3px);border-color:rgba(198,245,66,.45);background:rgba(20,33,23,.88)}
+body.book-news .chronicle-dates :is(button,a){border-radius:999px;border:1px solid rgba(233,242,227,.14);background:rgba(16,26,19,.7);color:#dbe9d2}
+body.book-news .chronicle-dates :is(button,a):hover{border-color:rgba(198,245,66,.5)}
+body.book-news .chronicle-selected-date{color:#c6f542}
+body.book-news .chronicle-current-marker{background:#c6f542;color:#0b120d;border-radius:999px}
+body.book-news .news-current-prices{background:rgba(16,26,19,.78);border:1px solid rgba(233,242,227,.09);border-radius:16px}
+
+/* ---------- 5. Our Goals typesetting aligned to VD metrics ---------- */
+body.goals-page .mission-hero h1{font-size:clamp(40px,4.7vw,64px);font-weight:750;line-height:1.22;letter-spacing:-.045em}
+body.goals-page .mission-lead{font-size:17px;line-height:1.85;max-width:800px;margin-top:24px}
+body.goals-page .mission-art{width:100%;max-width:540px;height:auto}
+body.goals-page .mission-step{font-size:15px;line-height:24px;font-weight:700}
+body.goals-page .mission-index{margin-top:36px}
+body.goals-page .mission-index a{font-size:14px;min-height:44px}
+body.goals-page :is(.content-section,.mission-chapter){padding-block:64px}
+@media (max-width:720px){
+  body.goals-page .mission-hero h1{font-size:clamp(30px,8.2vw,46px);line-height:1.35;letter-spacing:-.04em}
+  body.goals-page .mission-lead{font-size:16px;margin-top:18px}
+  body.goals-page .mission-art{width:min(100%,260px)}
+  body.goals-page .mission-step{font-size:14px}
+  body.goals-page :is(.content-section,.mission-chapter){padding-block:40px}
+}
