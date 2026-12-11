@@ -20,7 +20,7 @@ export function removePurchaseStatusCopy(text) {
 }
 
 export function applyReleaseNoticePolicy(source, page) {
-  const key=source.includes('<html lang="ja">')?'ja':source.includes('<html lang="zh-CN">')?'zh':'en';
+  const key=source.includes('<html lang="ja"')?'ja':source.includes('<html lang="zh-CN">')?'zh':'en';
   const t=releaseCopy[key];
   source=applyApprovedInitialReleaseScope(`${key==='en'?'':key+'/'}${page}.html`,source);
   if(page==='license') {
@@ -30,7 +30,7 @@ export function applyReleaseNoticePolicy(source, page) {
   }
   if(page==='contact'||page==='news') {
     let html=source.replace(/\s*<article class="faq-item" data-faq-id="ims-sale-status">[\s\S]*?<\/article>/g, '');
-    html=html.replace(/(<footer\b[\s\S]*?<\/footer>)/, footer=>footer.replace(/(?:^[ \t]*)?<small>[\s\S]*?<\/small>/m, ''));
+    html=html.replace(/(<footer\b[\s\S]*?<\/footer>)/, footer=>footer.replace(/(?:^[ \t]*)?<small>(?!©)[\s\S]*?<\/small>/m, ''));
     // These replacements are restricted to visible body copy; SEO stays intact.
     const start=html.indexOf('<body');
     return html.slice(0,start)+removePurchaseStatusCopy(html.slice(start));

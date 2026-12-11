@@ -15,7 +15,7 @@ export function withSiteChrome(file,source){
  // page composer runs; do not rewrite an unrelated legacy asset suffix.
  if(!source.includes('class="site-header"')||!source.includes('gallery-ui.css'))return source;
  const prefix=file.includes('/')?'../':'',version=source.includes('site-chrome.css?v=BUILD')?'BUILD':readFileSync(new URL('../build-version.txt',import.meta.url),'utf8').trim();
- const painted = file === 'ja/ims.html' && source.includes('data-ims-chrome="v6"');
+ const painted = ['ja/ims.html','ja/goals.html','ja/contact.html'].includes(file) && source.includes('data-ims-chrome="v6"');
  const character = painted ? 'bakedkale-character-intact.png' : 'bakedkale-character.svg';
  const brand=`<img data-brand-character src="${prefix}assets/${character}" width="48" height="45" alt=""><span class="brand-wordmark" aria-hidden="true">Baked Kale<small>FDE / IT Engineering</small></span>`;
  const originals=new Set(['<span>Baked Kale FDE</span><small>FDE IMS</small>','<span>Baked Kale FDE</span><small>IMS</small>',`<img alt="Baked Kale FDE" src="${prefix}assets/baked-kale-logo.svg" width="980" height="240">`,`<img src="${prefix}assets/baked-kale-logo.svg" alt="Baked Kale FDE">`,`<img alt="Baked Kale FDE" src="${prefix}assets/baked-kale-logo.svg">`,`<img src="${prefix}assets/baked-kale-logo.svg" alt="Baked Kale FDE" width="980" height="240">`,brand]);

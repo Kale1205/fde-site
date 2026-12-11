@@ -1,3 +1,4 @@
+import {withV12Subpage} from './v12_subpage_fixture.mjs';
 import {beforeV8Text} from './v8_historical_fixture.mjs';
 import {approveFaqDocument,approveUsdCopy} from '../price-policy.js';
 import test from 'node:test';
@@ -15,7 +16,7 @@ import {applyReviewedJapaneseUpdatesFaq} from './jpy_updates_test_helpers.mjs';
 
 const root=new URL('../',import.meta.url);
 const read=file=>normalizeAssetBuildKeys(readFileSync(new URL(file,root),'utf8'));
-const before=file=>normalizeAssetBuildKeys(beforeV8Text(file));
+const before=file=>withV12Subpage(file,normalizeAssetBuildKeys(beforeV8Text(file)));
 for(const [locale,prefix] of [['en',''],['ja','ja/'],['zh','zh/']]) {
   test(`${locale}: release/purchase notice only appears on homepage, terms and W07`,()=>{
     for(const page of ['ims','license','order']) {

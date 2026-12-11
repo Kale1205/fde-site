@@ -1,4 +1,4 @@
-import { createSilverTitle } from './silver.js';
+import { createSilverTitle } from './silver.js?v=12';
 
 const WAVE_TIME=1.70, PULL_TIME=2.55, PAGE_HOLD=.68, QUICK_BUILD=.58;
 const motionQuery='(prefers-reduced-motion: reduce)';
@@ -24,7 +24,7 @@ export async function start(gate) {
   let started=false, projectionTime=0, cameraPath, accelerated=null;
   let firstGlyphSeen=false, pullStarted=false, paneIsPage=false, crossed=false;
   let stillTimer=0, stillSince=null, stillLeft=5000;
-  const state={drop:.57,roll:.61,pitch:-.56,yaw:.42,lamp:0,shaft:0,age:-5,wave:-1,frameLight:0};
+  const state={drop:.57,roll:.61,pitch:-.56,yaw:.42,lamp:0,shaft:0,age:-5,wave:-1};
   function controls(visible) { word.hidden=enter.hidden=!visible; }
   function finish() {
     if(phase==='product')return;
@@ -32,6 +32,8 @@ export async function start(gate) {
     cancelAnimationFrame(frame);clearTimeout(stillTimer);controller.abort();sequence?.kill();
     gate.close();gate.remove();world?.dispose();
     document.documentElement.classList.remove('water-preparing','water-projecting');
+    const theme=document.querySelector('meta[name=theme-color]');
+    if(theme?.dataset.productColor)theme.content=theme.dataset.productColor;
     document.body.style.removeProperty('--water-page-transform');
     document.body.style.removeProperty('--water-page-width');
     const url=new URL(location.href);url.searchParams.delete('entrance');
@@ -78,10 +80,11 @@ export async function start(gate) {
     staticMode=true;phase='still';cancelAnimationFrame(frame);sequence?.pause();
     projectionTime=title.completion;
     title.draw(projectionTime);world?.updateTitle();
-    Object.assign(state,{drop:0,roll:0,pitch:0,yaw:0,lamp:.7,shaft:.79,age:14,frameLight:.76});
+    Object.assign(state,{drop:0,roll:0,pitch:0,yaw:0,lamp:.7,shaft:.79,age:14});
     if(world){
       world.render(13,state,0,cross);world.layoutControls();
     }else{
+      stage.style.removeProperty('background');
       gate.classList.add('water-fallback');stage.replaceChildren(title.canvas);
       gate.removeAttribute('style');
     }
@@ -108,7 +111,6 @@ export async function start(gate) {
     }
     const firstGlyph=!firstGlyphSeen && projectionTime>=title.firstOnset;
     const completed=completeAt===null && projectionTime>=title.completion;
-    state.frameLight=clock<sequence.labels.ignite ? 0 : .13+.86*state.lamp;
     if(projectionTime>=title.firstOnset && (firstGlyph || completed || clock-lastPaint>=1/30)){
       title.draw(projectionTime);world.updateTitle();lastPaint=clock;
     }
@@ -138,7 +140,7 @@ export async function start(gate) {
     frame=requestAnimationFrame(tick);
   }
   try {
-    const [gsap,module]=await Promise.all([loadGSAP(),import('./world.js')]);
+    const [gsap,module]=await Promise.all([loadGSAP(),import('./world.js?v=12')]);
     script=gsap;
     world=await module.createWorld(stage,title);
   } catch {
@@ -169,9 +171,7 @@ export async function start(gate) {
     .to(state,{drop:-.024,roll:.12,pitch:-.12,yaw:.04,duration:.145,ease:'power1.out'},'contact')
     .to(state,{drop:0,roll:0,pitch:0,yaw:0,duration:1.06,ease:'elastic.out(1,.56)'},'>')
     .addLabel('ignite','contact+=1.08')
-    .call(()=>{
-      mark('ignite'); mark('screen-frame');
-    },null,'ignite')
+    .call(()=>mark('ignite'),null,'ignite')
     .to(state,{lamp:.54,duration:.065,ease:'power2.out'},'ignite')
     .to(state,{lamp:.015,duration:.095},'>')
     .to(state,{lamp:.92,duration:.055,ease:'power2.out'},'>+=.19')

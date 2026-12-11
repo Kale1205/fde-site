@@ -72,6 +72,7 @@ const copy = {
 const locales = { en: '', ja: 'ja/', zh: 'zh/' };
 async function renderQuietPreviewContent(locale, productPage) {
   const c = copy[locale];
+  const productHref = locale === 'ja' && !productPage ? 'ims.html' : '#plans';
   const lpItem = locale === 'ja' ? '<span class="nav-destination-pending" data-lp-destination aria-disabled="true" aria-label="LP制作（準備中）">LP制作 <span class="nav-destination-status">準備中</span></span>' : '';
   const prefix = locale === 'en' ? '' : '../';
   // The homepage simulation is independent of the retired standalone route.
@@ -95,9 +96,9 @@ ${alternates}
 <div class="site-shell language-${locale}">
 <header class="site-header">
 <a class="brand" href="quiet-form.html" aria-label="Baked Kale FDE"><img src="${prefix}assets/baked-kale-logo.svg" alt="Baked Kale FDE" width="980" height="240"></a>
-<nav class="desktop-nav" aria-label="${c.menu}"><a href="#plans">${c.product}</a>${lpItem}<a href="goals.html">${c.goals}</a><a href="contact.html">${c.contact}</a></nav>
+<nav class="desktop-nav" aria-label="${c.menu}"><a href="${productHref}">${c.product}</a>${lpItem}<a href="goals.html">${c.goals}</a><a href="contact.html">${c.contact}</a></nav>
 <div class="header-actions">${languageLinks}<button class="menu-button" type="button" aria-label="${c.menu}" aria-expanded="false" aria-controls="mobile-nav"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224 128a8 8 0 0 1-8 8H40a8 8 0 0 1 0-16h176a8 8 0 0 1 8 8ZM40 72h176a8 8 0 0 0 0-16H40a8 8 0 0 0 0 16Zm176 112H40a8 8 0 0 0 0 16h176a8 8 0 0 0 0-16Z"/></svg></button></div>
-<nav class="mobile-nav" id="mobile-nav" aria-label="${c.menu}" hidden><a href="#plans">${c.product}</a>${lpItem}<a href="goals.html">${c.goals}</a><a href="contact.html">${c.contact}</a></nav>
+<nav class="mobile-nav" id="mobile-nav" aria-label="${c.menu}" hidden><a href="${productHref}">${c.product}</a>${lpItem}<a href="goals.html">${c.goals}</a><a href="contact.html">${c.contact}</a></nav>
 </header>
 <main id="main-content">
 <section class="quiet-hero" id="product" aria-labelledby="hero-title">
@@ -128,7 +129,7 @@ ${workspace}
 </section>
 ${productPage?'':`<section class="quiet-news section-frame"><div><h2 class="quiet-heading">${c.newsTitle}</h2><p>${c.newsBody}</p></div></section>`}
 </main>
-<footer class="site-footer section-frame"><a href="quiet-form.html"><img src="${prefix}assets/baked-kale-logo.svg" alt="Baked Kale FDE" width="980" height="240"></a><nav class="footer-nav" aria-label="Footer"><a href="#plans">${c.product}</a>${lpItem}<a href="goals.html">${c.goals}</a><a href="contact.html">${c.contact}</a></nav><small>© 2026 Baked Kale FDE</small></footer>
+<footer class="site-footer section-frame"><a href="quiet-form.html"><img src="${prefix}assets/baked-kale-logo.svg" alt="Baked Kale FDE" width="980" height="240"></a><nav class="footer-nav" aria-label="Footer"><a href="${productHref}">${c.product}</a>${lpItem}<a href="goals.html">${c.goals}</a><a href="contact.html">${c.contact}</a></nav><small>© 2026 Baked Kale FDE</small></footer>
 </div>
 </body></html>`;
   return withSharedImage(html);

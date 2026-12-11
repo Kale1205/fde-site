@@ -2,25 +2,29 @@ import * as T from './vendor/three.module.min.js';
 
 import { waveFront } from './passage.js';
 
-const skySampling = `
-  uniform sampler2D uSky;
-  uniform vec2 uMoonSlope;
-  vec3 skyColor(vec3 d) {
-    // Register the photograph's moon (360,357) and horizon (row 611) to
-    // directions in the scene. Water samples the very same sky with a reflected ray.
-    vec2 slope=d.xy/max(-d.z,.08);
-    float dx=(slope.x-uMoonSlope.x)*1500.;
-    float edge=abs(dx);
-    // Extend the peripheral clouds into the wide view without repeating the moon.
-    float wrapped=edge<=358. ? edge : 358.-abs(mod(edge-358.+155.,310.)-155.);
-    vec2 pixel=vec2(360.+sign(dx)*wrapped,clamp(611.-1500.*slope.y,1.,611.));
-    vec3 photo=texture2D(uSky,vec2(pixel.x/720.,1.-pixel.y/1280.)).rgb;
-    float light=max(max(photo.r,photo.g),photo.b);
-    float luminance=dot(photo,vec3(.299,.587,.114));
-    vec3 moonlight=mix(vec3(.59,.73,.90),vec3(.83,.90,.97),smoothstep(.08,.82,luminance));
-    vec3 graded=luminance*moonlight*mix(.63,.93,smoothstep(.16,.83,light));
-    float outskirts=smoothstep(282.,940.,edge);
-    return mix(graded,vec3(.013,.020,.029)+graded*.21,outskirts);
+// Register the supplied 1280 × 720 river photograph to the parallel view.
+// Below the distant waterline, foreshorten the banks for an eye at 4.8 cm.
+const scenery = `
+  uniform sampler2D uScenery;
+  uniform float uPhotoCentre, uPhotoFocal;
+  vec2 photoPixel(vec3 direction) {
+    vec2 slope=direction.xy/max(.10,-direction.z);
+    float vertical=slope.y*uPhotoFocal;
+    return vec2(uPhotoCentre+slope.x*uPhotoFocal,405.-vertical*(vertical<0.?2.65:1.));
+  }
+  vec3 landscape(vec2 pixel) {
+    vec2 uv=clamp(pixel/vec2(1280.,720.),vec2(.0008),vec2(.9992));
+    vec3 photo=texture2D(uScenery,vec2(uv.x,1.-uv.y)).rgb;
+    return pow(photo,vec3(1.08))*vec3(.72,.76,.82);
+  }
+  // Lower edge of the two near banks in source pixels. The remaining thin
+  // reed silhouettes stay in the photograph; only open water refracts.
+  float bankEdge(float x) {
+    float left=548.-61.*smoothstep(0.,380.,x)-25.*smoothstep(365.,530.,x)
+                   -53.*smoothstep(520.,554.,x);
+    float right=410.+29.*smoothstep(432.,875.,x)+64.*smoothstep(1028.,1140.,x)
+                    +12.*smoothstep(1145.,1265.,x);
+    return max(left,right);
   }
 `;
 const waves = `
@@ -50,15 +54,13 @@ export function makeLake(uniforms) {
       varying vec2 vClip;
       uniform mat4 uInverse;
       uniform float uWorldOpacity;
-      ${skySampling}
+      ${scenery}
       void main(){
         vec3 ray=normalize((uInverse*vec4(vClip,1.,1.)).xyz);
-        vec3 col=skyColor(ray);
-        float vig=1.-.16*dot(vClip*.76,vClip*.76);
-        // During the fly-through the product should show through the water;
-        // the horizon row of the sky texture must never extend below the shore.
-        float aboveWater=smoothstep(-.010,-.003,ray.y);
-        gl_FragColor=vec4(col*vig,uWorldOpacity*aboveWater);
+        vec3 col=landscape(photoPixel(ray));
+        float vignette=1.-.07*dot(vClip,vClip);
+        vec3 topTint=vec3(17.,28.,41.)/255.;
+        gl_FragColor=vec4(mix(col*vignette,topTint,smoothstep(.72,1.,vClip.y)),uWorldOpacity);
       }`
   }));
   sky.frustumCulled=false; skyScene.add(sky);
@@ -87,7 +89,7 @@ export function makeLake(uniforms) {
       uniform float uWave;
       ${waveFront}
       uniform float uLamp,uWorldOpacity;
-      ${skySampling}
+      ${scenery}
       ${waves}
       float capillary(vec2 p, float dist) {
         float t=uTime;
@@ -106,23 +108,30 @@ export function makeLake(uniforms) {
         slope*=exp(-dist*.065);
         vec3 n=normalize(vec3(-slope.x,1.,-slope.y));
         vec3 reflected=reflect(-eye,n);
-        vec3 env=skyColor(normalize(vec3(reflected.x,abs(reflected.y),reflected.z)));
+        vec2 pixel=photoPixel(-eye);
+        float bank=bankEdge(pixel.x);
+        float wet=smoothstep(bank,bank+10.,pixel.y);
+        float nearWater=smoothstep(max(bank+8.,466.),max(bank+84.,570.),pixel.y);
+        vec3 photo=landscape(pixel);
+        vec3 river=landscape(pixel+wet*vec2(slope.x*57.,slope.y*34.));
+        // A reflected ray sees the actual willow, mountains and last light.
+        // Let the photograph carry the fine detail where the banks are distant.
+        vec3 calmRay=mix(vec3(-eye.x,eye.y,-eye.z),reflected,.48);
+        vec3 reflectedSky=landscape(photoPixel(vec3(calmRay.x,abs(calmRay.y),calmRay.z)));
         float facing=clamp(dot(n,eye),0.,1.);
-        vec3 water=mix(vec3(.011,.020,.029),env*vec3(.55,.63,.72),.29+.66*pow(1.-facing,3.));
-        vec3 moon=normalize(vec3(uMoonSlope,-1.));
-        float m=max(dot(reflected,moon),0.);
-        float across=dot(normalize(vec2(moon.z,-moon.x)),normalize(-eye.xz));
-        float spread=across/(.041+.063*facing);
-        float lane=exp(-spread*spread);
-        float facet=smoothstep(-.02,.118,dot(n.xz,normalize(moon.xz)));
-        float chop=.64+.36*sin(dot(p,vec2(38.,113.))+2.*sin(p.x*19.+uTime*.36)-uTime*1.15);
-        vec3 moonlight=vec3(.57,.73,.88);
-        water+=moonlight*(.33*pow(m,1700.)+.085*pow(m,260.)+.29*lane*facet*chop);
-        float shore=1.-exp(-dist*.047);
-        water=mix(water,vec3(.039,.040,.045),shore*.54);
+        vec3 deep=vec3(.034,.066,.089);
+        vec3 surface=mix(deep,reflectedSky*vec3(.78,.87,.94),.58+.35*pow(1.-facing,2.));
+        float crest=clamp(dot(n.xz,vec2(-.42,-.90))*3.2,-.38,.52);
+        // Extend the photographed open channel towards the eye without
+        // pulling the land or reeds at the bottom of the image into the river.
+        float depth=1.-exp(-max(pixel.y-405.,0.)/560.);
+        vec2 channel=vec2(538.+pixel.x*.34,405.+238.*depth);
+        vec3 current=landscape(channel+vec2(slope.x*12.,slope.y*16.));
+        surface=mix(current*.93,surface,.42)+vec3(.024,.042,.063)*crest;
+        vec3 water=mix(photo,mix(river,surface,nearWater),wet);
         vec2 screen=gl_FragCoord.xy/uBufferSize;
         vec4 bodyReflection=texture2D(uBodyReflection,screen+slope*.094);
-        water=mix(water,bodyReflection.rgb*.65,bodyReflection.a*.54);
+        water=mix(water,bodyReflection.rgb*.65,bodyReflection.a*.54*wet);
         // The live title is mirrored in the water tangent plane and broken up by its local slope.
         vec3 ray=normalize(vec3(-eye.x,eye.y,-eye.z));
         float along=(uSign.z-vWorld.z)/min(-.0001,ray.z);
@@ -136,14 +145,14 @@ export function makeLake(uniforms) {
             vec3 front=locateFront(paneUV,uWaveOrigin,uPaneSize.x/uPaneSize.y,uWave);
             a*=remainingNight(front.z);
           }
-          water+=vec3(.63,.69,.78)*a*(.38+.24*sin(p.y*54.+slope.y*16.));
+          water+=vec3(.63,.69,.78)*a*wet*(.38+.24*sin(p.y*54.+slope.y*16.));
         }
         vec3 toLamp=uLens-vWorld;
         float local=dot(reflect(-normalize(toLamp),n),eye);
         float lampGlow=uLamp*exp(-length(toLamp)*4.)*(.10*pow(max(local,0.),9.)+.46*pow(max(local,0.),74.));
-        water+=vec3(.73,.85,1.)*lampGlow*1.24;
+        water+=vec3(.73,.85,1.)*lampGlow*1.24*wet;
         float shadow=exp(-length((p-uContact)*vec2(8.5,9.))*2.3);
-        water*=1.-.59*shadow*step(0.,uSinceImpact);
+        water*=1.-.59*shadow*wet*step(0.,uSinceImpact);
         gl_FragColor=vec4(water,uWorldOpacity);
       }`
   }));

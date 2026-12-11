@@ -80,6 +80,12 @@ export function createSilverTitle() {
     }
   }
 
+  // Match the three-second projection even when the device rasterizes Georgia differently.
+  const first = Math.min(...particles.map(p => p.onset));
+  const last = Math.max(...particles.map(p => p.onset));
+  const onsetScale = (3 - BUILD_TIME) / (last - first);
+  for (const p of particles) p.onset = (p.onset - first) * onsetScale;
+
   const atlas = surface(RAMP.length * 28, 32);
   const glyph = atlas.getContext("2d");
   glyph.scale(2, 2);

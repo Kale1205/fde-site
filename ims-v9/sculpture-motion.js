@@ -7,12 +7,14 @@ import {motionPreference} from './motion-preferences.js';
 
 export const MOTION_DURATION=4800,REST_DURATION=1000,CYCLE_DURATION=MOTION_DURATION+REST_DURATION;
 export function motionTargetsForPath(pathname){
- const page=pathname.split('/').at(-1)||'index.html';
- if(page==='index.html')return [
+ const page=pathname.replace(/\/$/,'').split('/').at(-1)||'index.html';
+ if(['ims','ims.html','index.html'].includes(page) || pathname.endsWith('/') && page!=='goals')return [
+  {kind:'license',slot:'hero-license',selector:'.na6-hero-heading img.sculpture[src$="ims-license-update.webp"]'},
+  {kind:'plus',slot:'hero-plus',selector:'.na6-hero-heading img.sculpture[src$="ims-license-plus-customize.webp"]'},
   {kind:'license',slot:'plans-license',selector:'body.quiet-home #plans.quiet-plans .quiet-comparison .plan-top > img.comparison-sculpture[src$="ims-license-update.webp"]'},
   {kind:'plus',slot:'plans-plus',selector:'body.quiet-home #plans.quiet-plans .quiet-comparison .plan-top > img.comparison-sculpture[src$="ims-license-plus-customize.webp"]'}
  ];
- if(page==='goals.html')return [
+ if(page==='goals' || page==='goals.html')return [
   {kind:'understand',slot:'goals01',selector:'body.goals-journey #fde.mission-chapter .mission-visual > img.mission-art[src$="goals-understand-work.png"]'},
   {kind:'assemble',slot:'goals02',selector:'body.goals-journey #approach.mission-chapter .mission-visual > img.mission-art[src$="goals-open-system.png"]'},
   {kind:'partner',slot:'goals03',selector:'body.goals-journey #partnership.mission-chapter .mission-visual > img.mission-art[src$="goals-partner-dialogue.png"]'}

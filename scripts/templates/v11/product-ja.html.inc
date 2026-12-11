@@ -2,18 +2,22 @@
 <html lang="ja" data-ims-chrome="v6" data-v7-shared-nav>
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#073e2c">
 <script>
   if (new URLSearchParams(location.search).get('entrance') === 'water') {
+    const theme = document.querySelector('meta[name="theme-color"]');
+    theme.dataset.productColor = theme.content;
+    theme.content = '#111c29';
     document.documentElement.classList.add('water-preparing');
     const sheet = document.createElement('link');
     sheet.rel = 'stylesheet';
-    sheet.href = '../water/entrance.css';
+    sheet.href = '../water/entrance.css?v=12';
     document.head.append(sheet);
   }
 </script>
-<style>html.water-preparing{background:#070b10}html.water-preparing body{visibility:hidden}html.water-preparing #water-gate{visibility:visible}</style>
+<style>html:is(.water-preparing,.water-projecting){background:#111c29;color-scheme:dark}html.water-preparing body{visibility:hidden}html.water-preparing #water-gate{visibility:visible}</style>
 
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>IMS｜小規模事業者向け・買い切りの在庫管理ソフト | Baked Kale</title>
 <meta name="description" content="IMSは小規模事業者向けに開発中の買い切り型在庫管理ソフトです。初回はWindows向けを予定。在庫一覧・検索、入出庫記録、在庫不足の確認、2つのライセンスを紹介します。">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -22,7 +26,6 @@
   <link rel="alternate" hreflang="ja" href="https://kale1205.github.io/fde-site/ja/ims.html">
   <link rel="alternate" hreflang="zh-CN" href="https://kale1205.github.io/fde-site/zh/ims.html">
   <link rel="alternate" hreflang="x-default" href="https://kale1205.github.io/fde-site/ims.html">
-<meta name="theme-color" content="#073e2c">
 
 
 
@@ -142,7 +145,7 @@
       event.preventDefault();
       location.replace('ims.html');
     });
-    import('../water/entrance.js').then(module => module.start(gate)).catch(() => {
+    import('../water/entrance.js?v=12').then(module => module.start(gate)).catch(() => {
       gate.classList.add('water-fallback');
       const title = document.createElement('span');
       title.textContent = 'Baked Kale';

@@ -1,3 +1,4 @@
+import {withV12Subpage} from './v12_subpage_fixture.mjs';
 import {beforeV8Text} from './v8_historical_fixture.mjs';
 import test from 'node:test';
 import {applyCmsMemoryKey} from './cms_config_test_helpers.mjs';
@@ -11,7 +12,7 @@ import {renderCurrentFaqFixture} from './faq_content_test_helpers.mjs';
 
 const root=new URL('../',import.meta.url);
 const read=name=>normalizeAssetBuildKeys(readFileSync(new URL(name,root),'utf8'));
-const original=name=>normalizeAssetBuildKeys(beforeV8Text(name));
+const original=name=>withV12Subpage(name,normalizeAssetBuildKeys(beforeV8Text(name)));
 for(const prefix of ['', 'ja/', 'zh/']){
   test(`${prefix}contact: approved FAQ-first composition preserves content and functionality`,()=>{
     const name=`${prefix}contact.html`,before=original(name),html=read(name);

@@ -11,7 +11,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Selected W06 option 2: FAQ first, then one soft form surface. Preserve
 // existing copy, CMS/search anchors, six fields and the confirm/send contract.
 function renderQuietContactContent(source) {
-  const file=(source.includes('<html lang="ja">')?'ja/':source.includes('<html lang="zh-CN">')?'zh/':'')+'contact.html';
+  const file=(source.includes('<html lang="ja"')?'ja/':source.includes('<html lang="zh-CN">')?'zh/':'')+'contact.html';
   if(source.includes('contact-renewal'))return applyApprovedMultilingualContent(file,applyReleaseNoticePolicy(source,'contact'));
   const prefix=/<html lang="en">/.test(source)?'':'../';
   const faq=source.match(/    <section class="content-section section-frame">\n      <details class="faq-shell contact-faq">[\s\S]*?      <\/details>\n    <\/section>/)?.[0];

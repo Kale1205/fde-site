@@ -88,7 +88,8 @@ const comparisonExpectations = [
 ];
 for (const [name, heading, cloudLabel] of comparisonExpectations) {
   const html = read(name);
-  assert.match(html, /<meta name="viewport" content="width=device-width,\s*initial-scale=1">/);
+  const fit = name === 'ja/ims.html' ? ',viewport-fit=cover' : '';
+  assert.match(html, new RegExp('<meta name="viewport" content="width=device-width,\\s*initial-scale=1' + fit + '">'));
   if (/<body\b[^>]*class="gallery-page quiet-home(?:\s|")/.test(html)) {
     const comparison = html.slice(html.indexOf('<table class="quiet-comparison"'),html.indexOf('</table>')+8);
     assert.match(comparison, /<caption[^>]*>[^<]+<\/caption>[\s\S]*?<thead>[\s\S]*?<tbody>/);

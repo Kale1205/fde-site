@@ -1,3 +1,4 @@
+import {withV12Subpage} from './v12_subpage_fixture.mjs';
 import {beforeV8Text} from './v8_historical_fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,7 +25,7 @@ test('copy extraction retains nested inline text without markup',()=>{
 for(const folder of ['', 'ja/', 'zh/']) {
   const name=folder+'goals.html';
   const current=normalizeAssetBuildKeys(readFileSync(name,'utf8'));
-  const previous=normalizeAssetBuildKeys(beforeV8Text(name));
+  const previous=withV12Subpage(name,normalizeAssetBuildKeys(beforeV8Text(name)));
   test(`${name}: approved structure is composed and idempotent`,()=>{
     assert.equal(normalizeAssetBuildKeys(renderQuietGoals(previous)),previous);
     assert.equal(renderQuietGoals(current),current);
@@ -48,7 +49,7 @@ for(const folder of ['', 'ja/', 'zh/']) {
     const closing=current.match(/<section id="partnership"[\s\S]*?<\/section>/)[0];
     assert.doesNotMatch(closing,/<a\b|mission-actions|mission-plan-link/);
     assert.ok(current.includes('href="contact.html"'));
-    assert.ok(current.includes('href="license.html"'));
+    assert.ok(current.includes(folder === 'ja/' ? 'href="ims.html" data-ims-destination' : 'href="license.html"'));
     assert.equal(current.match(/<video[^>]+>/)[0],previous.match(/<video[^>]+>/)[0]);
     assert.equal(current.match(/<source[^>]+>/)[0],previous.match(/<source[^>]+>/)[0]);
     assert.equal(current.match(/<details class="mission-transcript" hidden>[\s\S]*?<\/details>/)[0].replace(' hidden>','>'),previous.match(/<details class="mission-transcript" hidden>[\s\S]*?<\/details>/)[0].replace(' hidden>','>'));

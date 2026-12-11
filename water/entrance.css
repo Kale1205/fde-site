@@ -9,7 +9,7 @@ html:has(#water-gate[open]) { overflow: hidden; overscroll-behavior: none; scrol
   isolation:isolate; color-scheme:dark;
 }
 #water-gate::backdrop { background:transparent; }
-#water-gate .water-stage { position:absolute; inset:0; background:#070b10; }
+#water-gate .water-stage { position:absolute; inset:0; background:#111c29; }
 #water-gate canvas { display:block; width:100%; height:100%; }
 #water-gate button { cursor:pointer; appearance:none; -webkit-appearance:none; text-transform:none; box-shadow:none; touch-action:manipulation; }
 #water-gate .water-word {
@@ -45,13 +45,8 @@ html:has(#water-gate[open]) { overflow: hidden; overscroll-behavior: none; scrol
   #water-gate.water-fallback { --pane-width:min(75.5vw,136vh); --pane-right:4.5vw; }
 }
 #water-gate.water-fallback .water-stage {
-  background:linear-gradient(180deg,#070b10,#15191d 53%,#101419 54%,#05080b);
-}
-#water-gate.water-fallback .water-stage::before {
-  content:""; position:absolute; right:var(--pane-right); top:var(--pane-y);
-  width:var(--pane-width); aspect-ratio:16/9; box-sizing:border-box;
-  transform:translateY(-50%); pointer-events:none;
-  border:3px double rgba(201,220,234,.72);
+  background:linear-gradient(to bottom,#111c29,rgba(7,15,24,.26) 16%,rgba(5,13,20,.39)),
+    url("./willow-river.jpg") 44% 55% / cover no-repeat;
 }
 #water-gate.water-fallback .water-stage > * {
   position:absolute; left:var(--word-x); top:var(--word-y); transform:translate(-50%,-50%);
