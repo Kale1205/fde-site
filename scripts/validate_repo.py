@@ -1028,6 +1028,10 @@ for rel in sorted(GALLERY_INNER_PAGES):
     prefix = "ja/" if rel.startswith("ja/") else "zh/" if rel.startswith("zh/") else ""
     expected_common = {f"{prefix}{name}" for name in COMMON_NAV_NAMES}
     expected_footer = {f"{prefix}{name}" for name in FOOTER_NAV_NAMES}
+    if rel in {"ja/goals.html", "ja/contact.html"}:
+        expected_common = expected_footer = {"ja/index.html", "ja/ims.html", "ja/lp/index.html", "ja/goals.html", "ja/contact.html"}
+    elif rel == "ja/license.html":
+        expected_common = {"ja/ims.html", "ja/goals.html"}
     nav_blocks = re.findall(r"<nav\b(?P<attrs>[^>]*)>(?P<body>.*?)</nav>", text, re.IGNORECASE | re.DOTALL)
     desktop = [body for attrs, body in nav_blocks if "desktop-nav" in attrs_from_tag(f"<nav {attrs}>").get("class", "").split()]
     mobile = [body for attrs, body in nav_blocks if attrs_from_tag(f"<nav {attrs}>").get("id") == "mobile-nav"]

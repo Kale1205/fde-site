@@ -1,0 +1,163 @@
+/* Japanese IMS subpages only. Match the FDE Products canvas and chrome,
+   while leaving document grids, native artwork and controls in place. */
+body.ims-na3 {
+  --na5-pale:#f5fff3;
+  --na5-body:#e0ede2;
+  --na5-mute:#c0d6c4;
+  --na5-lime:#d2f3a1;
+  --na5-seam:#b6d8bd45;
+  background:#0a261a!important;
+  color:var(--na5-pale);
+  isolation:isolate;
+}
+body.ims-na3.na5:not(.na5-index) .paint-field::after {
+  background:linear-gradient(102deg,#031a0e94,#071a0f9c 63%,#031b0f73);
+}
+body.ims-na3 .site-shell>.site-header {
+  background:#0b251bef!important;
+  border:0;
+  border-bottom:1px solid var(--na5-seam);
+  box-shadow:none!important;
+  backdrop-filter:blur(12px);
+}
+body.ims-na3 .site-footer {
+  background:transparent!important;
+  border:0!important;
+  border-top:1px solid var(--na5-seam)!important;
+  box-shadow:none!important;
+  color:var(--na5-body);
+}
+body.ims-na3 :is(.site-header,.site-footer) a,
+body.ims-na3 .site-header :is(.brand-wordmark,.brand-wordmark small,.locale-picker-button) {
+  color:var(--na5-pale)!important;
+}
+body.ims-na3 .desktop-nav a::after { background:currentColor }
+body.ims-na3 .site-footer :is(p,small,span) { color:var(--na5-body) }
+body.ims-na3 .site-header .menu-button {
+  color:var(--na5-pale)!important;
+  background:#123a28b5!important;
+  box-shadow:none!important;
+  border:1px solid #a5c3ac8c!important;
+  border-radius:999px!important;
+}
+body.ims-na3 .site-header .menu-button:hover { background:#23573b!important }
+body.ims-na3 .site-header .menu-button svg { fill:currentColor }
+body.ims-na3 :is(.site-header,.site-footer,.mobile-nav,main,dialog) :is(a,button,summary,input,select,textarea,[tabindex]):focus-visible {
+  outline:2px solid #e2f7ba!important;
+  outline-offset:4px;
+}
+/* These two menus are functional surfaces, not page-section overlays. */
+body.ims-na3 .mobile-nav.mobile-sheet {
+  --body:var(--na5-body);
+  --muted:var(--na5-mute);
+  --ink:var(--na5-pale);
+  --forest:var(--na5-lime);
+  background:#0c2519!important;
+  color:var(--na5-pale);
+}
+body.ims-na3 .mobile-sheet :is(.mobile-nav-shortcut,.mobile-nav-row,.mobile-nav-language-options a) {
+  color:var(--na5-pale);
+  background:#15382a;
+  border-color:#bed6c14c;
+}
+body.ims-na3 .mobile-sheet .mobile-nav-language-options a[aria-current=page] {
+  color:#123023;
+  background:#daeecf;
+}
+body.ims-na3 :is(.locale-picker-menu,dialog.book-reader) :is(a,button,[tabindex]):focus-visible {
+  outline:2px solid #194233!important;
+  outline-offset:3px;
+}
+/* The theme uses the paint field itself, not tinted panels behind sections. */
+body.ims-na3 .site-shell,
+body.ims-na3 .site-shell::before,
+body.ims-na3 main,
+body.ims-na3 main :is(.section-frame,.mission-hero-band,.mission-text,.mission-copy,.mission-proof,.mission-desk,.news-library,.news-social,.social-directory,.social-network,.contact-surface,.contact-faq,.business-profile,.business-profile-grid,.business-profile-item,.faq-item,.faq-result-meta) {
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+body.ims-na3 main :is(.mission-index,.mission-index a,.mission-transcript,.mission-chapter,.social-profiles>li,.social-network-linkedin,.chronicle-dates,.wire-row,.faq-block-head,.business-profile-item,.confirm-summary) {
+  border-color:transparent!important;
+}
+body.ims-na3 .mission-chapter::before,
+body.ims-na3 .mission-chapter::after {
+  background:none!important;
+  border-color:transparent!important;
+}
+/* New foreground variables only apply to the page content. Dialogs, artwork
+   within book controls, and form fields retain their own accessible palette. */
+body.ims-na3 main {
+  --ink:var(--na5-pale);
+  --body:var(--na5-body);
+  --muted:var(--na5-mute);
+  --green:var(--na5-lime);
+  --orange:var(--na5-lime);
+  --ink-soft:var(--na5-body);
+  color:var(--na5-body);
+}
+body.ims-na3 main :is(.mission-hero,.mission-text,.mission-code-explainer,.news-page-hero,.news-library-heading,.book-selection,.news-social,.contact-page-hero,.contact-faq-section,.contact-form-section,.business-profile) :is(h1,h2,h3):not(.book-face *) {
+  color:var(--na5-pale)!important;
+}
+body.ims-na3 main :is(.eyebrow,.section-intro>p,.section-kicker,.accent-line,.faq-plus,.book-read,.news-view-link,.chronicle-dates button[aria-pressed=true]) {
+  color:var(--na5-lime)!important;
+}
+body.ims-na3 main :is(.mission-lead,.lede,.section-intro>span,.form-notice,.business-profile-item>small,.faq-path,.faq-search-help,.chronicle-selected-date,.news-empty,.news-current-prices,.mission-boundary,.mission-recording figcaption) {
+  color:var(--na5-mute)!important;
+}
+body.ims-na3 main :is(.mission-index a,.mission-sample summary,.mission-transcript summary,.social-profile,.wire-row,.wire-title,.faq-a a) {
+  color:var(--na5-pale);
+}
+body.ims-na3 main :is(.mission-index a:hover,.social-profile:hover,.wire-row:hover,.faq-a a) {
+  color:var(--na5-lime);
+}
+body.ims-na3 .mission-step { color:var(--na5-mute) }
+body.ims-na3 .mission-recording figcaption span,
+body.ims-na3 .mission-code-explainer small { color:var(--na5-mute)!important }
+/* Keep the two original demo windows and their placement, not their frame-less overrides. */
+body.ims-na3 .mission-layered .mission-code-window {
+  border:1px solid #b6d8bd6e!important;
+  border-radius:14px!important;
+  background:#062e23;
+}
+body.ims-na3 .mission-layered .mission-recording video {
+  border:1px solid #b6d8bd6e!important;
+  border-radius:14px!important;
+  box-shadow:none;
+}
+body.ims-na3 main .social-profile-arrow,
+body.ims-na3 main .contact-faq-chevron { filter:brightness(0) invert(1) }
+/* Search, inputs and FAQs remain usable directly over the canvas. */
+body.ims-na3 main :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea) {
+  color:#122b21;
+  background:#f3f7ef;
+  border-color:#a8bba8;
+}
+body.ims-na3 main :is(input,textarea)::placeholder { color:#4a6154;opacity:1 }
+body.ims-na3 main .faq-search-clear { color:#173528 }
+body.ims-na3 main .faq-category-button:not(.is-active) { color:#183427 }
+body.ims-na3 main .faq-category-button:not(.is-active) small { color:#34483e }
+body.ims-na3 main .faq-subcategory-button.is-active { border-color:#d2f3a1;color:#183b2a }
+body.ims-na3 main .faq-item.open .faq-q,
+body.ims-na3 main .faq-q:hover { background:#234733;color:var(--na5-pale) }
+body.ims-na3 main .faq-path span+span::before { color:var(--na5-mute) }
+body.ims-na3 main .faq-result-meta { color:var(--na5-mute) }
+body.ims-na3 main .inquiry-state .button-secondary {
+  background:#f3f7ef;color:#173528;border-color:#a8bba8;
+}
+
+/* Continue the same foreground at the surviving section-position indicators;
+   keep the disclosure geometry, but not the legacy divider. */
+body.ims-na3.goals-journey .mission-step { color:var(--na5-lime) }
+body.ims-na3.goals-journey .mission-step::before { background:currentColor }
+body.ims-na3.contact-renewal .contact-faq[open]>summary { border-bottom-color:transparent!important }
+
+/* The book reader still uses its original cream paper and dark inks. */
+body.ims-na3 .book-reader {
+  --ink:#0d1e17;
+  --body:#39443f;
+  --muted:#6b746f;
+  --green:#0e4937;
+  --orange:#b83a08;
+}
+body.ims-na3 main .book-reader .news-current-prices { color:var(--body)!important }

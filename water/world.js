@@ -1,14 +1,15 @@
 import * as T from './vendor/three.module.min.js';
 import { buildCamcorder } from './camcorder.js';
-import { makeLake } from './lake.js';
-import { createScreenFrame } from './screen-frame.js';
+import { makeLake } from './lake.js?v=12';
+import { createWavePane } from './wave-pane.js';
+import { makeDust } from './dust.js';
 
 const smooth = T.MathUtils.smoothstep;
-const eyeHeight = .085, startZ = 1.4, signZ = -.38;
+const eyeHeight = .048, startZ = 1.4, signZ = -.38;
 const vec = (x,y,z) => new T.Vector3(x,y,z);
 
 export async function createWorld(stage,title) {
-  const night = await new T.TextureLoader().loadAsync(new URL('./moon-coast.jpg',import.meta.url).href);
+  const riverPhoto = await new T.TextureLoader().loadAsync(new URL('./willow-river.jpg',import.meta.url).href);
   const renderer = new T.WebGLRenderer({ alpha:true, antialias:true, powerPreference:'high-performance' });
   renderer.setClearColor(0x000000,0);
   renderer.autoClear=false;
@@ -34,12 +35,12 @@ export async function createWorld(stage,title) {
   }));
   sign.renderOrder=4; sign.layers.set(1); scene.add(sign);
   view.layers.enable(1);
-  const screenFrame=createScreenFrame(), pane=screenFrame.pane;
+  const wavePane=createWavePane(), pane=wavePane.pane;
   const passageOrigin=new T.Vector2();
   const lensPosition=vec(0,0,0), target=vec(0,0,0), contact=new T.Vector2();
   const size=new T.Vector2();
   const uniforms={
-    uSky:{value:night}, uMoonSlope:{value:new T.Vector2()}, uInverse:{value:view.projectionMatrixInverse}, uWorldOpacity:{value:1},
+    uScenery:{value:riverPhoto}, uPhotoCentre:{value:0}, uPhotoFocal:{value:0}, uInverse:{value:view.projectionMatrixInverse}, uWorldOpacity:{value:1},
     uTime:{value:0}, uSinceImpact:{value:-100}, uContact:{value:contact},
     uWaveOrigin:{value:passageOrigin}, uWave:{value:-1}, uPaneCenter:{value:pane.position}, uPaneSize:{value:pane.scale},
     uWord:{value:texture}, uSign:{value:sign.position}, uSignSize:{value:size},
@@ -55,22 +56,8 @@ export async function createWorld(stage,title) {
   uniforms.uBufferSize={value:new T.Vector2()};
   const {skyScene,water}=makeLake(uniforms); scene.add(water);
 
-  // A soft, narrow shaft with a brighter optical core. Its first vertex follows the physical lens.
-  const beamGeometry=new T.BufferGeometry();
-  const shaftVertices=new Float32Array(12);
-  beamGeometry.setAttribute('position',new T.BufferAttribute(shaftVertices,3));
-  beamGeometry.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,0,1,1,1],2));
-  beamGeometry.setIndex([0,1,2,2,1,3]);
-  const beam=new T.Mesh(beamGeometry,new T.ShaderMaterial({
-    uniforms,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
-    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec2 vUv;uniform float uShaft,uWorldOpacity;void main(){
-      float r=abs(vUv.x*2.-1.);
-      float density=.22*exp(-r*r*5.)+.21*exp(-r*r*240.);
-      float tip=1.-smoothstep(.82,1.,vUv.y);
-      gl_FragColor=vec4(.64,.77,.91,uShaft*uWorldOpacity*tip*density*exp(-vUv.y*1.7));}`
-  }));
-  beam.renderOrder=2; beam.frustumCulled=false; scene.add(beam);
+  const dust=makeDust(lensPosition,target,size,uniforms);
+  scene.add(dust);
   const glow=new T.Sprite(new T.SpriteMaterial({
     transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending, toneMapped:false
   }));
@@ -93,7 +80,7 @@ export async function createWorld(stage,title) {
     color:0xafc4cf,metalness:.3,roughness:.23
   }),drops.length);
   spray.frustumCulled=false;scene.add(spray);
-  const dummy=new T.Object3D(),side=vec(0,0,0),dir=vec(0,0,0),toEye=vec(0,0,0);
+  const dummy=new T.Object3D();
   const restingWord=new T.Vector2();
   const paneZ=signZ-.0015;
   let width,height,scale,basePitch,baseYaw;
@@ -104,6 +91,7 @@ export async function createWorld(stage,title) {
     const aspect=width/Math.max(1,height);
     renderer.setPixelRatio(Math.min(devicePixelRatio,1.75,Math.sqrt(1600000/(width*height))));
     renderer.setSize(width,height,false);
+    dust.material.uniforms.pixelRatio.value=renderer.getPixelRatio();
     renderer.getDrawingBufferSize(uniforms.uBufferSize.value);
     reflection.setSize(Math.max(1,Math.round(width*.45)),Math.max(1,Math.round(height*.45)));
     view.aspect=aspect;
@@ -124,7 +112,7 @@ export async function createWorld(stage,title) {
     pane.scale.set(paneWidth*metresPerPixel,paneHeight*metresPerPixel,1);
     pane.position.set((midX-width/2)*metresPerPixel,
       eyeHeight+(horizon-midY)*metresPerPixel,paneZ);
-    screenFrame.resize(paneWidth,paneHeight);
+    wavePane.resize(paneWidth,paneHeight);
     const wordY=midY-10-.035*paneHeight;
     restingWord.set(midX,wordY);
     const titleScale=(startZ-signZ)/fy;
@@ -132,7 +120,10 @@ export async function createWorld(stage,title) {
     size.y=size.x/title.aspect;
     sign.scale.set(size.x,size.y,1);
     sign.position.set((midX-width/2)*titleScale,eyeHeight+(horizon-wordY)*titleScale,signZ);
-    uniforms.uMoonSlope.value.set(-vSpan*aspect*T.MathUtils.lerp(.397,.255,portrait),.169);
+    // The vanishing point stays on the far channel. A phone looks into the bend
+    // with the willow hanging at the right; a wide display includes the trunk.
+    uniforms.uPhotoCentre.value=T.MathUtils.lerp(550,640,portrait);
+    uniforms.uPhotoFocal.value=Math.min(945,1210/(vSpan*aspect));
     const distance=T.MathUtils.lerp(.71,.65,portrait);
     scale=T.MathUtils.lerp(.086,.123,portrait);
     body.scale.setScalar(scale);
@@ -206,18 +197,8 @@ export async function createWorld(stage,title) {
     body.updateMatrixWorld(); lens.getWorldPosition(lensPosition);
     emitter.color.setRGB(.002+state.lamp*.79,.003+state.lamp*.88,.004+state.lamp);
     glow.visible=state.lamp>.001;
-    beam.visible=state.shaft>.001;
+    dust.visible=state.lamp>.001;
     glow.position.copy(lensPosition);glow.material.opacity=state.lamp*.91;
-    if(beam.visible){
-      dir.subVectors(target,lensPosition);toEye.subVectors(view.position,lensPosition);
-      side.crossVectors(dir,toEye).normalize();
-      for(let i=0;i<4;i++){
-        const end=i>1, s=(i%2?1:-1)*(end?size.x*.042:scale*.048),p=end?target:lensPosition;
-        shaftVertices[i*3]=p.x+side.x*s;shaftVertices[i*3+1]=p.y+side.y*s;shaftVertices[i*3+2]=p.z+side.z*s;
-      }
-      beamGeometry.attributes.position.needsUpdate=true;
-
-    }
     spray.visible=state.age>=0 && state.age<.74;
     if(spray.visible){
       drops.forEach((d,i)=>{
@@ -245,18 +226,18 @@ export async function createWorld(stage,title) {
     view.layers.set(0);
     // The wave sweeps over the projected letters as well as the night sky.
     if(state.wave>=0)placeProduct(approach);
-    screenFrame.render(renderer,view,u.uBufferSize.value,passageOrigin,state.frameLight,t,state.wave);
+    wavePane.render(renderer,view,u.uBufferSize.value,passageOrigin,state.wave);
     view.layers.enable(1);
     return distanceTravelled>=startDistance;
   }
   function dispose(){
-    const mats=new Set(),geometries=new Set(),textures=new Set([night,texture]);
+    const mats=new Set(),geometries=new Set(),textures=new Set([riverPhoto,texture]);
     for(const root of [scene,skyScene])root.traverse(o=>{
       if(o.geometry)geometries.add(o.geometry);
       if(o.material) {mats.add(o.material);if(o.material.map)textures.add(o.material.map);}
     });
     geometries.forEach(g=>g.dispose()); mats.forEach(m=>m.dispose()); textures.forEach(t=>t.dispose());
-    screenFrame.dispose();reflection.dispose();spray.dispose(); renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
+    wavePane.dispose();reflection.dispose();spray.dispose(); renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
   }
   resize();
   return {render,layoutControls,resize,dispose,updateTitle:()=>{texture.needsUpdate=true;}};

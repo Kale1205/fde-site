@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta name="theme-color" content="#0a261a">
+  <meta name="theme-color" content="#111c29">
   <meta name="description" content="{{description}}">
   <title>{{title}}</title>
   <link rel="canonical" href="{{canonical}}">
@@ -22,7 +22,7 @@
 {{graph}}
 </script>
   <style>
-    html { background: #070b10; color-scheme: dark; }
+    html { background: #111c29; color-scheme: dark; }
     body { display:grid; min-height:95vh; place-items:center; font:italic 2rem Georgia,serif; }
     a { color:#e7edf2; }
   </style>
