@@ -6,7 +6,8 @@ export const waveFront = `
     float radius=length(offset);
     float angle=atan(offset.y,offset.x+.00001);
     float reach=length(max(origin,1.-origin)*units);
-    float bend=.018*sin(5.*angle+radius*7.)+.009*sin(13.*angle-radius*12.);
+    float bend=.009*sin(3.*angle+radius*7.)+.005*sin(9.*angle-radius*12.)
+               +.002*sin(23.*angle+radius*6.+sin(13.*angle));
     float behind=mix(-.055,reach+.49,wave)-radius+bend*smoothstep(.015,.19,radius);
     return vec3(radius,angle,behind);
   }
@@ -26,20 +27,30 @@ export const liquidSurface = `
     vec2 outward=vec2(cos(angle),sin(angle));
     if(behind < -.04) return vec4(background,1.);
 
-    float pressure=smoothstep(-.035,.005,behind)*exp(-max(behind-.065,0.)*5.);
-    float phase=behind*66.+.35*sin(9.*angle+radius*14.);
-    float face=.5+.5*cos(phase);
-    float ridge=pow(face,2.9);
-    float strength=pressure*smoothstep(0.,.035,wave)*(1.-smoothstep(.81,1.,wave));
-    vec2 slope=.068*outward*strength*(sin(phase)+.22*sin(2.*phase+.35));
-    vec2 warp=slope/max(fwidth(uv)*bufferSize,vec2(.16));
-    vec3 night=texture2D(lake,clamp(screenUV+warp,.0005,.9995)).rgb;
-    float flecks=.82+.18*sin(26.*angle+radius*24.+sin(radius*29.));
-    float grazing=.66+.34*abs(dot(outward,vec2(-.55,.835)));
-    vec3 crest=mix(vec3(.011,.035,.066),vec3(.19,.43,.61),face*face);
-    crest=mix(crest,vec3(.74,.88,.97),ridge*grazing*flecks)
-          +vec3(.16,.19,.21)*pow(.5+.5*cos(phase+.32),17.);
+    // Different wavelengths travel at slightly different speeds. The leading
+    // crest is broad, with tighter capillary rings in the receding water.
+    float tail=max(behind,0.);
+    float pressure=smoothstep(-.035,.012,behind)*exp(-max(behind-.032,0.)*6.9);
+    float eddy=sin(angle*19.+radius*12.+1.8*cos(angle*7.-wave*8.));
+    float phase=behind*(49.+tail*49.)+.24*eddy;
+    float strength=pressure*smoothstep(0.,.035,wave)*(1.-smoothstep(.82,1.,wave));
+    float slope=sin(phase)+.28*sin(2.*phase+.62)+.075*cos(3.*phase+eddy);
+    vec2 gradient=outward*slope+vec2(-outward.y,outward.x)*.067*eddy;
+    vec2 displacement=.073*gradient*strength/max(fwidth(uv)*bufferSize,vec2(.16));
+    vec2 refracted=clamp(screenUV+displacement,.0005,.9995);
+    vec3 night=texture2D(lake,refracted).rgb;
+    vec3 reflected=texture2D(lake,clamp(screenUV-1.45*displacement,.0005,.9995)).rgb;
+    float fresnel=pow(clamp(abs(slope)*.825,0.,1.),3.);
+    float key=.5+.5*dot(outward,vec2(-.6,.8));
+    float light=.24+.76*abs(2.*key-1.);
+    float crest=pow(.5+.5*cos(phase+.14*eddy-.6),19.);
+    float caustic=pow(.5+.5*cos(phase+.27*eddy+1.05),42.);
+    float glint=.63+.37*sin(48.*angle+radius*41.+2.*eddy);
+    vec3 film=mix(night*.59,reflected*1.21,fresnel);
+    film+=vec3(.15,.22,.30)*fresnel*light;
+    film+=vec3(.55,.77,.99)*crest*light*(.68+.32*glint);
+    film+=vec3(.66,.83,1.)*caustic*glint;
     float cover=remainingNight(behind);
-    return mix(vec4(night*cover,cover),vec4(crest,1.),strength*.97);
+    return mix(vec4(night*cover,cover),vec4(film,1.),strength);
   }
 `;

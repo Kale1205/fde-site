@@ -1,8 +1,11 @@
 import * as T from './vendor/three.module.min.js';
-import { buildCamcorder } from './camcorder.js';
-import { makeLake } from './lake.js?v=12';
-import { createWavePane } from './wave-pane.js';
-import { makeDust } from './dust.js';
+import { buildCamcorder } from './camcorder.js?v=13';
+import { makeLake } from './lake.js?v=13';
+import { createWavePane } from './wave-pane.js?v=13';
+import { makeDust } from './dust.js?v=13';
+
+import { createImpact } from './impact.js?v=13';
+import { riverLight } from './optics.js?v=13';
 
 const smooth = T.MathUtils.smoothstep;
 const eyeHeight = .048, startZ = 1.4, signZ = -.38;
@@ -16,32 +19,58 @@ export async function createWorld(stage,title) {
   stage.append(renderer.domElement);
   const view = new T.PerspectiveCamera(41.5,1,.003,240);
   const scene = new T.Scene();
+  scene.environmentIntensity=.73;
   const texture = new T.CanvasTexture(title.canvas);
   texture.colorSpace=T.SRGBColorSpace;
   texture.generateMipmaps=true;
   texture.minFilter=T.LinearMipmapLinearFilter;
 
-  const cameraRig=buildCamcorder();
-  const { body,lens,emitter }=cameraRig;
+  const lighting=riverLight(renderer);
+  scene.environment=lighting.texture;
+  const {body,lens,emitter,drops,display}=buildCamcorder(riverPhoto.image);
   scene.add(body);
-  scene.add(new T.HemisphereLight(0x9aaabe,0x1d252c,.60));
-  const rim=new T.DirectionalLight(0xc4daeb,1.78);
+  scene.add(new T.HemisphereLight(0xa4b6cf,0x354e6e,.26));
+  const rim=new T.DirectionalLight(0xffefdc,1.09);
   rim.position.set(-2,3,-4); scene.add(rim);
-  const fill=new T.DirectionalLight(0xb1c3d7,.35);
+  const fill=new T.DirectionalLight(0xb1c3d7,.52);
   fill.position.set(1,2,3); scene.add(fill);
 
   const sign=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({
     map:texture,transparent:true,depthWrite:false,toneMapped:false
   }));
   sign.renderOrder=4; sign.layers.set(1); scene.add(sign);
+  // The projection scatters in air just around the strokes. Its mip levels
+  // follow each live ASCII glyph, including the shimmer during the hold.
+  const halation=new T.Mesh(sign.geometry,new T.ShaderMaterial({
+    transparent:true, depthWrite:false, blending:T.AdditiveBlending,
+    uniforms:{word:{value:texture}},
+    vertexShader:`
+      varying vec2 coord;
+      void main(){
+        coord=uv;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      varying vec2 coord;
+      uniform sampler2D word;
+      void main(){
+        vec2 edge=min(coord,1.-coord);
+        float mask=smoothstep(.0,.052,min(edge.x,edge.y));
+        float glow=.21*textureLod(word,coord,4.2).a+.36*textureLod(word,coord,6.1).a;
+        gl_FragColor=vec4(.60,.77,1.,mask*glow);
+      }`
+  }));
+  halation.layers.set(1);
+  halation.renderOrder=3;
+  sign.add(halation);
   view.layers.enable(1);
   const wavePane=createWavePane(), pane=wavePane.pane;
   const passageOrigin=new T.Vector2();
   const lensPosition=vec(0,0,0), target=vec(0,0,0), contact=new T.Vector2();
   const size=new T.Vector2();
   const uniforms={
-    uScenery:{value:riverPhoto}, uPhotoCentre:{value:0}, uPhotoFocal:{value:0}, uInverse:{value:view.projectionMatrixInverse}, uWorldOpacity:{value:1},
-    uTime:{value:0}, uSinceImpact:{value:-100}, uContact:{value:contact},
+    uScenery:{value:riverPhoto}, uPhotoCentre:{value:0}, uPhotoFocal:{value:0}, uInverse:{value:view.projectionMatrixInverse}, uWorldOpacity:{value:1}, uAdvance:{value:0},
+    uTime:{value:0}, uSinceImpact:{value:-100}, uContact:{value:contact}, uScale:{value:0}, uHeading:{value:new T.Vector2()},
     uWaveOrigin:{value:passageOrigin}, uWave:{value:-1}, uPaneCenter:{value:pane.position}, uPaneSize:{value:pane.scale},
     uWord:{value:texture}, uSign:{value:sign.position}, uSignSize:{value:size},
     uLens:{value:lensPosition}, uLamp:{value:0}, uShaft:{value:0}, uSpread:{value:1}
@@ -49,14 +78,21 @@ export async function createWorld(stage,title) {
   // Render only the camcorder into a small mirror buffer. The lake distorts that
   // image with the same world-space normals as the reflection of the letters.
   const mirror=new T.Scene(), reflection=new T.WebGLRenderTarget(1,1,{depthBuffer:true});
+  mirror.environment=lighting.texture;
+  mirror.environmentIntensity=scene.environmentIntensity;
   const inverted=new T.Group(); inverted.scale.y=-1; mirror.add(inverted);
-  const reflectedBody=body.clone(true); inverted.add(reflectedBody);
+  const reflectedBody=body.clone(false);
+  for(const part of body.children) {
+    if(part!==drops)reflectedBody.add(part.clone(true));
+  }
+  inverted.add(reflectedBody);
   for(const light of scene.children.filter(item=>item.isLight))mirror.add(light.clone());
   uniforms.uBodyReflection={value:reflection.texture};
   uniforms.uBufferSize={value:new T.Vector2()};
-  const {skyScene,water}=makeLake(uniforms); scene.add(water);
+  const {skyScene,water,grain}=makeLake(uniforms); scene.add(water);
 
-  const dust=makeDust(lensPosition,target,size,uniforms);
+  const source=vec(0,0,0);
+  const dust=makeDust(source,target,size,uniforms);
   scene.add(dust);
   const glow=new T.Sprite(new T.SpriteMaterial({
     transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending, toneMapped:false
@@ -70,20 +106,11 @@ export async function createWorld(stage,title) {
   glow.material.map.colorSpace=T.SRGBColorSpace;
   glow.renderOrder=3; scene.add(glow);
 
-  // Deterministic ballistic drops in metres, measured from contact rather than page load.
-  const drops=[];
-  for(let i=0;i<46;i++){
-    const a=i*2.39996, speed=.12+.21*(.5+.5*Math.sin(i*17.31)), lift=.17+.43*(.5+.5*Math.cos(i*13.75));
-    drops.push({vx:Math.cos(a)*speed,vz:Math.sin(a)*speed,lift,r:.00065+.0010*(.5+.5*Math.sin(i*7.71))});
-  }
-  const spray=new T.InstancedMesh(new T.SphereGeometry(1,6,4),new T.MeshStandardMaterial({
-    color:0xafc4cf,metalness:.3,roughness:.23
-  }),drops.length);
-  spray.frustumCulled=false;scene.add(spray);
-  const dummy=new T.Object3D();
+  const splash=createImpact(uniforms);
+  scene.add(splash.group);
   const restingWord=new T.Vector2();
   const paneZ=signZ-.0015;
-  let width,height,scale,basePitch,baseYaw;
+  let width,height,scale,basePitch,baseYaw,dropScale;
   let lastPageTransform;
 
   function resize() {
@@ -93,7 +120,7 @@ export async function createWorld(stage,title) {
     renderer.setSize(width,height,false);
     dust.material.uniforms.pixelRatio.value=renderer.getPixelRatio();
     renderer.getDrawingBufferSize(uniforms.uBufferSize.value);
-    reflection.setSize(Math.max(1,Math.round(width*.45)),Math.max(1,Math.round(height*.45)));
+    reflection.setSize(Math.max(1,Math.round(width*.68)),Math.max(1,Math.round(height*.68)));
     view.aspect=aspect;
     // Off-axis framing leaves the eye parallel to the lake with a slightly low horizon.
     view.setViewOffset(width,height,0,-height*.035,width,height);
@@ -124,14 +151,21 @@ export async function createWorld(stage,title) {
     // with the willow hanging at the right; a wide display includes the trunk.
     uniforms.uPhotoCentre.value=T.MathUtils.lerp(550,640,portrait);
     uniforms.uPhotoFocal.value=Math.min(945,1210/(vSpan*aspect));
-    const distance=T.MathUtils.lerp(.71,.65,portrait);
-    scale=T.MathUtils.lerp(.086,.123,portrait);
+    // Project the contact point onto the near water in the lower-left quadrant.
+    // Leave space for the open LCD on the right and the viewfinder on the left.
+    const landingX=T.MathUtils.lerp(.207,.196,portrait);
+    const landingY=T.MathUtils.lerp(.718,.742,portrait);
+    const distance=eyeHeight*fy/(height*landingY-horizon);
+    const relativeSize=Math.min(.204*aspect,T.MathUtils.lerp(.109,.169,portrait));
+    scale=distance*relativeSize;
+    dropScale=distance/T.MathUtils.lerp(.71,.65,portrait);
+    uniforms.uScale.value=scale;
     body.scale.setScalar(scale);
-    contact.set(-distance*vSpan*aspect*T.MathUtils.lerp(.185,.188,portrait),startZ-distance);
+    contact.set((landingX-.5)*width*distance/fy,startZ-distance);
     target.copy(sign.position);
     baseYaw=-Math.atan2(target.x-contact.x,contact.y-target.z);
-    basePitch=Math.atan2(target.y-.327*scale,Math.hypot(target.x-contact.x,contact.y-target.z));
-    glow.scale.setScalar(scale*.64);
+    basePitch=.64*Math.atan2(target.y-.327*scale,Math.hypot(target.x-contact.x,contact.y-target.z));
+    glow.scale.setScalar(scale*.90);
   }
   function layoutControls() {
     const b=title.bounds;
@@ -176,13 +210,16 @@ export async function createWorld(stage,title) {
   function render(t,state,flight,where) {
     const u=uniforms;
     u.uWave.value=state.wave; u.uTime.value=t; u.uSinceImpact.value=state.age;
-    u.uWorldOpacity.value=1; u.uLamp.value=state.lamp; u.uShaft.value=state.shaft;
+    const projectionPower=state.lamp*(1-smooth(state.wave,.38,1));
+    u.uLamp.value=projectionPower;
+    u.uShaft.value=state.shaft;
     view.position.set(0,eyeHeight,startZ);
     const aimX=sign.position.x+size.x*where.x, aimY=sign.position.y+size.x*where.y;
     passageOrigin.set(.5+(aimX-pane.position.x)/pane.scale.x,.5+(aimY-pane.position.y)/pane.scale.y);
     const startDistance=startZ-paneZ;
     const distanceTravelled=startDistance*1.18*flight;
     const approach=Math.min(1,distanceTravelled/startDistance);
+    u.uAdvance.value=approach;
     view.position.z-=distanceTravelled;
     view.position.x=aimX*(1-(1-approach)**1.75);
     view.position.y+=(aimY-eyeHeight)*smooth(approach,.24,.98);
@@ -190,26 +227,34 @@ export async function createWorld(stage,title) {
     // At this distance all four physical edges are already outside the view.
     pane.position.z=Math.min(paneZ,view.position.z-.035);
     view.updateMatrixWorld();
-    const bob=state.age>=0?.0016*Math.sin(state.age*2.1)*(1-Math.exp(-state.age)):0;
-    body.position.set(contact.x,-.012+state.drop+bob,contact.y);
-    body.rotation.order='YXZ';
-    body.rotation.set(basePitch+state.pitch,baseYaw+state.yaw,state.roll,'YXZ');
-    body.updateMatrixWorld(); lens.getWorldPosition(lensPosition);
+    const age=state.age;
+    const elapsed=Math.max(0,age);
+    const drift=smooth(age,.42,1.8);
+    const damping=Math.exp(-elapsed*2.7);
+    const heave=drift*(.00165*Math.sin(t*1.74)+.00086*Math.sin(t*2.85+.6));
+    const rock=drift*(.012*Math.sin(t*2.05)+.009*Math.sin(t*3.03));
+    const yaw=baseYaw+state.yaw+.018*drift*Math.sin(t*1.07);
+    const pitch=basePitch+state.pitch+.07*damping*Math.sin(elapsed*13.)+rock;
+    const launch=age<0 ? state.drop*dropScale : 0;
+    const immersion=scale*(.152*Math.cos(elapsed*14.1)-.215*Math.sin(elapsed*14.1))*damping;
+    body.position.set(contact.x,-.091*scale+launch+immersion+heave,contact.y);
+    body.rotation.set(pitch,yaw,state.roll-.82*rock,'YXZ');
+    body.updateMatrixWorld();
+    lens.getWorldPosition(lensPosition);
+    u.uHeading.value.set(Math.cos(yaw),Math.sin(yaw));
+    drops.visible=age>=.075;
+    display.emissiveIntensity=.43*state.lamp;
     emitter.color.setRGB(.002+state.lamp*.79,.003+state.lamp*.88,.004+state.lamp);
-    glow.visible=state.lamp>.001;
-    dust.visible=state.lamp>.001;
-    glow.position.copy(lensPosition);glow.material.opacity=state.lamp*.91;
-    spray.visible=state.age>=0 && state.age<.74;
-    if(spray.visible){
-      drops.forEach((d,i)=>{
-        const a=state.age, y=d.lift*a-.92*a*a;
-        dummy.position.set(contact.x+d.vx*(a+.12),y,contact.y+d.vz*(a+.12));
-        const r=y>0?d.r:0;
-        dummy.scale.set(r,r*(1+Math.abs(d.lift-1.84*a)*1.8),r);
-        dummy.updateMatrix();spray.setMatrixAt(i,dummy.matrix);
-      });
-      spray.instanceMatrix.needsUpdate=true;
-    }
+    glow.visible=dust.visible=projectionPower>.001;
+    // Viewed from behind, the glass is hidden. Only scattered light above
+    // the far rim should spill into view, never a hotspot on the side panel.
+    source.copy(lensPosition);
+    source.y+=scale*.201;
+    source.x-=Math.sin(yaw)*scale*.111;
+    source.z-=Math.cos(yaw)*scale*.111;
+    glow.position.copy(source);
+    glow.material.opacity=projectionPower*.85;
+    splash.update(contact,yaw,scale,age);
     sign.material.opacity=(1-smooth(flight,.66,.845))*(1-.22*Math.max(0,state.wave));
     body.visible=view.position.z>contact.y-scale*.9;
     reflectedBody.position.copy(body.position);reflectedBody.quaternion.copy(body.quaternion);
@@ -231,13 +276,18 @@ export async function createWorld(stage,title) {
     return distanceTravelled>=startDistance;
   }
   function dispose(){
-    const mats=new Set(),geometries=new Set(),textures=new Set([riverPhoto,texture]);
+    const mats=new Set(),geometries=new Set(),textures=new Set([riverPhoto,texture,grain]);
     for(const root of [scene,skyScene])root.traverse(o=>{
       if(o.geometry)geometries.add(o.geometry);
-      if(o.material) {mats.add(o.material);if(o.material.map)textures.add(o.material.map);}
+      if(o.isInstancedMesh)o.dispose();
+      if(o.material) {
+        mats.add(o.material);
+        if(o.material.map)textures.add(o.material.map);
+        if(o.material.emissiveMap)textures.add(o.material.emissiveMap);
+      }
     });
     geometries.forEach(g=>g.dispose()); mats.forEach(m=>m.dispose()); textures.forEach(t=>t.dispose());
-    wavePane.dispose();reflection.dispose();spray.dispose(); renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
+    wavePane.dispose();reflection.dispose();lighting.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
   }
   resize();
   return {render,layoutControls,resize,dispose,updateTitle:()=>{texture.needsUpdate=true;}};

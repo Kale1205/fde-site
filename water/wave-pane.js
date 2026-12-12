@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import { liquidSurface } from './passage.js';
+import { liquidSurface } from './passage.js?v=13';
 
 export function createWavePane() {
   const uniforms = {

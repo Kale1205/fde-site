@@ -17,7 +17,7 @@ for(const [prefix,locale] of groups){
   if (locale === 'ja') {
     assert.ok(source.includes("location.replace('./ims.html?entrance=water')"));
     const product = get('ja/ims.html');
-    assert.ok(product.includes("import('../water/entrance.js?v=12')"));
+    assert.ok(product.includes("import('../water/entrance.js?v=13')"));
     assert.match(product, /class="water-enter"[^>]*>skip<\/button>/);
   } else {
     assert.ok(source.includes('src="./ims-operations.html"'));

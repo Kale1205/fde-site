@@ -145,7 +145,7 @@
       event.preventDefault();
       location.replace('ims.html');
     });
-    import('../water/entrance.js?v=12').then(module => module.start(gate)).catch(() => {
+    import('../water/entrance.js?v=13').then(module => module.start(gate)).catch(() => {
       gate.classList.add('water-fallback');
       const title = document.createElement('span');
       title.textContent = 'Baked Kale';

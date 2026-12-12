@@ -190,9 +190,20 @@ if(await page.locator('#water-gate').count())throw Error('Product link replayed 
 await page.locator('.site-header .brand').click();
 await page.waitForURL(base+'ja/ims.html?entrance=water');
 const entrance=page.locator('#water-gate[open]');
-await entrance.getByRole('button',{name:/^skip/}).click();
+// On software WebGL, waiting for multiple stable frames can outlast the
+// timed projection. Hit-test the visible control and use a real pointer.
+const skipButton=entrance.getByRole('button',{name:/^skip/});
+await skipButton.waitFor({state:'visible'});
+const skipPoint=await skipButton.evaluate(button=>{
+ const rect=button.getBoundingClientRect();
+ const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+ if(button.disabled || !button.contains(document.elementFromPoint(x,y)))throw Error('Entrance skip button is covered');
+ return {x,y};
+});
+await page.mouse.click(skipPoint.x,skipPoint.y);
 await page.waitForURL(base+'ja/ims.html');
 await page.locator('#hero-title').waitFor({state:'visible'});
+if(await page.evaluate(()=>performance.getEntriesByName('water:wave').length>0))throw Error('Entrance played through instead of skipping');
 if(await entrance.count() || await page.locator('#page-loading').count())throw Error('Product is still covered after skip');
 await page.reload();
 if(await page.locator('#water-gate, #page-loading').count())throw Error('Direct IMS product reload replayed the entrance');
