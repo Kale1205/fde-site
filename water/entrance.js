@@ -140,7 +140,7 @@ export async function start(gate) {
     frame=requestAnimationFrame(tick);
   }
   try {
-    const [gsap,module]=await Promise.all([loadGSAP(),import('./world.js?v=12')]);
+    const [gsap,module]=await Promise.all([loadGSAP(),import('./world.js?v=13')]);
     script=gsap;
     world=await module.createWorld(stage,title);
   } catch {
@@ -168,8 +168,10 @@ export async function start(gate) {
     .to(state,{drop:0,roll:-.13,pitch:.09,yaw:-.085,duration:.88,ease:'power1.in'},'drop')
     .addLabel('contact','>')
     .call(()=>mark('contact'),null,'contact')
-    .to(state,{drop:-.024,roll:.12,pitch:-.12,yaw:.04,duration:.145,ease:'power1.out'},'contact')
-    .to(state,{drop:0,roll:0,pitch:0,yaw:0,duration:1.06,ease:'elastic.out(1,.56)'},'>')
+    .to(state,{roll:.096,pitch:-.175,yaw:.031,duration:.143,ease:'power1.out'},'contact')
+    .to(state,{roll:-.038,pitch:.035,yaw:-.023,duration:.29,ease:'sine.inOut'},'>')
+    .to(state,{roll:.015,pitch:-.014,yaw:.009,duration:.32,ease:'sine.inOut'},'>')
+    .to(state,{roll:0,pitch:0,yaw:0,duration:.43,ease:'sine.inOut'},'>')
     .addLabel('ignite','contact+=1.08')
     .call(()=>mark('ignite'),null,'ignite')
     .to(state,{lamp:.54,duration:.065,ease:'power2.out'},'ignite')
