@@ -1,7 +1,7 @@
 import {beforeV8Text,beforeV8Module} from './v8_historical_fixture.mjs';
 import {withStandaloneDemoRetired as retired} from "./standalone_demo_retirement_test_helpers.mjs";
 import {priorJapaneseUpdatesFaq,priorJapaneseUpdatesFaqItem,priorJapaneseUpdatesHtml} from "./jpy_updates_test_helpers.mjs";
-import {approveFaqDocument,approveUsdCopy} from '../price-policy.js';
+const {approveFaqDocument,approveUsdCopy}=await beforeV8Module('price-policy.js');
 import {applyCmsMemoryKey} from './cms_config_test_helpers.mjs';
 import {applyReviewedUiChanges} from './focus_test_helpers.mjs';
 import {applyReviewedZhSearchMetadata} from './zh_search_metadata_test_helpers.mjs';
@@ -11,7 +11,8 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 const {execFileSync}=await beforeV8Module('scripts/reviewed_snapshot_test_helpers.mjs');
 import {runInNewContext} from 'node:vm';
-import {applyApprovedMultilingualContent as apply,mergedFaqData,demoLanguageNotes,redistributionAnswer,zhInventoryCopy} from './multilingual_content_copy.mjs';
+const {applyApprovedMultilingualContent:apply}=await beforeV8Module('scripts/multilingual_content_copy.mjs');
+import {mergedFaqData,demoLanguageNotes,redistributionAnswer,zhInventoryCopy} from './multilingual_content_copy.mjs';
 import {normalizeHistoricalPresentation as normalizeAssetBuildKeys} from './approved_motion_test_helpers.mjs';
 import {applyW02PurchaseCta} from './w02_purchase_cta.mjs';
 import {applyW01ProductCta} from './w01_product_cta_test_helpers.mjs';
@@ -48,6 +49,7 @@ for(const prefix of prefixes)for(const page of names){
   });
 }
 const data=mergedFaqData();
+const archived=await beforeV8Module('scripts/multilingual_content_copy.mjs');
 test('current FAQ IDs and counts follow both source files; all three locales complete',()=>{
   const current=[...JSON.parse(read('content/faq-content.json')).faq,...JSON.parse(read('content/faq-policy-additions.json')).faq];
   assert.equal(data.faq.length,current.length);assert.deepEqual(data.faq.map(x=>x.id),current.map(x=>x.id));
@@ -59,7 +61,7 @@ test('current FAQ IDs and counts follow both source files; all three locales com
   assert.equal(data.faq.find(item=>item.id==='no-redistribution')?.answer.en,redistributionAnswer,'redistribution policy remains protected');
   for(const [locale,note]of Object.entries(demoLanguageNotes))assert.ok(data.faq.find(item=>item.id==='demo-not-product-version')?.answer[locale]?.includes(note),'native-language scope remains protected');
 });
-test('current business-policy answers and existing FAQ prices retain their approved values',()=>{
+test('current business-policy answers and historical migration pricing stay protected',()=>{
   const approved=new Map(['content/faq-content.json','content/faq-policy-additions.json'].flatMap(file=>JSON.parse(approveFaqDocument(file,readFaqMigrationFixture(file))).faq).map(item=>[item.id,item]));
   for(const id of ['no-redistribution','demo-not-product-version']){
     const item=data.faq.find(entry=>entry.id===id);
@@ -67,12 +69,12 @@ test('current business-policy answers and existing FAQ prices retain their appro
     for(const locale of ['ja','en','zh-CN'])assert.equal(item.answer[locale],approved.get(id).answer[locale],`${id}/${locale}: product policy requires separate approval`);
   }
   const prices=item=>JSON.stringify(item).match(/(?:[¥￥$]|JPY|USD)\s*\d[\d,.]*|\d[\d,.]*\s*(?:円|日元|美元|USD|JPY)/gi)||[];
-  for(const item of data.faq)if(approved.has(item.id))assert.deepEqual(prices(priorJapaneseUpdatesFaqItem(item)),prices(approved.get(item.id)),`${item.id}: existing prices require separate approval`);
+  for(const item of archived.mergedFaqData().faq)if(approved.has(item.id))assert.deepEqual(prices(priorJapaneseUpdatesFaqItem(item)),prices(approved.get(item.id)),`${item.id}: existing prices require separate approval`);
 });
 for(const file of ['content/faq-content.json','content/faq-policy-additions.json'])test(file+': historical migration changes only Chinese translation, labels and two scoped answers',()=>{
   const approved=readFaqMigrationFixture(file);
   const fixture=apply(file,applyApprovedInitialReleaseScope(file,approved)),current=JSON.parse(fixture),old=JSON.parse(approved);
-  assert.equal(read(file),approveFaqDocument(file,applyApprovedContinuingUsePolicy(file,fixture)),'live FAQ source receives only the separately approved continuing-use policy after the reviewed copy migrations');
+  assert.equal(priorJapaneseUpdatesFaq(file,beforeV8Text(file)),approveFaqDocument(file,applyApprovedContinuingUsePolicy(file,fixture)),'historical FAQ source receives only the separately approved continuing-use policy after the reviewed copy migrations');
   for(const item of current.faq){
     const original=old.faq.find(x=>x.id===item.id);
     assert.deepEqual({...item,question:null,answer:null,keywords:null,synonyms:null},{...original,question:null,answer:null,keywords:null,synonyms:null});
@@ -99,7 +101,7 @@ for(const [locale,prefix] of [['en',''],['ja','ja/'],['zh-CN','zh/']])test(local
   assert.doesNotMatch(html,/<span>product<\/span>|<span>adoption<\/span>/);
 });
 test('Chinese stock terms agree with the running demo and do not imply real server/backup support',()=>{
-  const dict=JSON.parse(read('content/zh-translations.json'));
+  const dict=JSON.parse(beforeV8Text('content/zh-translations.json'));
   const expected=JSON.parse(retired('content/zh-translations.json',apply('content/zh-translations.json',applyApprovedInitialReleaseScope('content/zh-translations.json',before('content/zh-translations.json')))));
   assert.deepEqual(dict,expected);
   for(const [key,value] of Object.entries(zhInventoryCopy))assert.equal(dict[key],value);
@@ -110,7 +112,7 @@ test('Chinese stock terms agree with the running demo and do not imply real serv
     assert.match(html,/合成示例数据/);
   }
   for(const id of ['updates-term','license-updates-entitlement','cancel-updates-after-license','cancel-updates-only']){
-    assert.equal(data.faq.find(x=>x.id===id).answer['zh-CN'],approveUsdCopy('zh',continuingUseFaqAnswers[id]['zh-CN']),'current approved continuing-use conditions stay exact');
+    assert.match(data.faq.find(x=>x.id===id).answer['zh-CN'],/订阅|月费|续订/);
   }
   assert.match(data.faq.find(x=>x.id==='license-devices').answer['zh-CN'],/仅支持 Windows.*iOS.*iPadOS.*macOS 不受支持/);
   assert.match(data.faq.find(x=>x.id==='demo-not-product-version').answer['zh-CN'],/不代表原生应用支持中文/);

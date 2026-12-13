@@ -23,7 +23,7 @@ The 2026-09-13 user direction is **preserve the current white/deep-green palette
 - Use locally bundled Inter Variable for Latin text, the existing Japanese font stack, wide aligned frames and left-aligned display headlines.
 - Show the existing sample product interface at a larger scale, with its workspace navigation and item details. It is an inert development illustration; actual operations remain on the paired demo pages.
 - Put the four purpose guides immediately after the product introduction, with equal two-column panels on desktop and equal rows on mobile. Product and licensing disclosures remain accurate and accessible.
-- Why FDE presents three workflow principles; Kale’s Goal preserves the License/License Plus rights distinction and the current perpetual-use wording.
+- Why FDE presents three workflow principles; Kale’s Goal preserves the distinction between monthly License and perpetual License Plus.
 - Use progressive scroll reveal, product perspective and limited drift. No content depends on JavaScript for visibility. Reduced motion disables animation and responds to preference changes during the session.
 - Maintain EN/JA page structure, navigation, locale links and all existing demo, CMS, contact and commerce boundaries.
 - `linear-ui.css` is the shared marketing presentation layer. `gallery-ui.js` owns navigation and progressive motion, never stock mutations.
@@ -49,24 +49,22 @@ Run `node scripts/test_linear_redesign.mjs` alongside the repository validation 
 
 ## Public product-plan source of truth
 
-The public site uses two planned FDE IMS products plus a License-only Updates add-on. These values and entitlements must stay synchronized across Product, comparison, License, FAQ, News, Contact, Order preview, and SEO copy.
+The website lists two planned IMS products. Keep the catalog, License comparison, order preview, FAQs and SEO in sync across locales. English and Simplified Chinese share the USD price book.
 
-| Product | Japanese price | English price | Term | Source code | Update entitlement |
-| --- | ---: | ---: | --- | --- | --- |
-| License | JPY 49,800 one-time | USD 349 candidate | Perpetual internal use | Not provided | Months 1–3 included; optional JPY add-on is JPY 4,900/month (tax included) from month 4 onward; the separate USD plan remains USD 31/month for months 4–6 and USD 62/month from month 7 |
-| License Plus | JPY 99,800 one-time | USD 699 candidate | Perpetual internal use | Full source code for permitted internal modification | Updates add-on is not available; customer-managed operation |
+| Product | Japan (tax included) | International (tax pending) | Term and updates |
+| --- | --- | --- | --- |
+| License | First month free, then JPY 4,900/month | First month free, then USD 31/month | Monthly access with Updates included. No separate purchase or source code. Access and updates end with the subscription. |
+| License Plus | JPY 99,800 at launch, then JPY 149,800 | USD 699 at launch, then USD 1,043 | One-time purchase for perpetual internal use. Purchaser manages updates and security. |
 
-Updates is not a standalone product. It is an optional add-on available only to License customers, starts only after explicit opt-in, and never begins automatically. Ending the add-on never extinguishes the perpetual License or the right to keep using the latest version already received. License Plus is a separate purchase rather than a difference-price upgrade and is not eligible for the Updates add-on.
-
-All prices remain planned while FDE IMS is in development. Japanese prices are the current Product Plan v2 proposal; every USD figure is an unapproved candidate pending final international pricing. License Plus is planned to include full source, internal customization rights, technical documentation, and customer-server/self-hosted operation. Local/LAN mode, customer-server requirements, multiple-location registration, and multi-site synchronization remain unconfirmed scope questions under development and must never be described as committed or released features. Deployment, hosting, backup, support-SLA, refund, tax, delivery, and final EULA terms remain unfinalized until separately approved. Production payments, fulfillment, installer release, and customer fulfillment email remain disabled.
+The six-month launch offer applies only to License Plus. Its dates depend on the actual launch. License has no separate Updates option or post-subscription version rights. All prices are planned while IMS is in development. License Plus is planned to include full source, internal customization rights, technical documentation, and customer-server/self-hosted operation. Local/LAN mode, customer-server requirements, multiple-location registration, and multi-site synchronization remain unconfirmed scope questions under development and must never be described as committed or released features. Deployment, hosting, backup, support-SLA, refund, tax, delivery, and final EULA terms remain unfinalized until separately approved. Production payments, fulfillment, installer release, and customer fulfillment email remain disabled.
 
 The target launch date is January 1, 2027. Planned launch support is Windows only; the exact supported Windows versions and system requirements must be published before sales open. iOS and iPadOS versions are planned for future support, but no release date is confirmed. macOS is not supported. These platform statements do not mean the unreleased product is currently available, and they do not relax any commerce, restore, fulfillment, or release gate.
 
 ### Payment catalog migration boundary
 
-The staging Stripe/Checkout catalog recognizes only the two base product keys: `fde-ims-license` and `fde-ims-license-plus`. The retired standalone `fde-ims-updates` key is rejected. Checkout activation remains off, live payments remain off, and the Updates add-on has no Checkout route until purchase-date entitlement and billing rules receive a separate review.
+The staging Stripe/Checkout catalog recognizes only the two base product keys: `fde-ims-license` and `fde-ims-license-plus`. The retired standalone `fde-ims-updates` key is rejected. Checkout and live payments remain disabled. Updates are included in the monthly License plan.
 
-A separate reviewed activation must configure Sandbox Price IDs for both base products, reconcile existing License entitlements, implement the Updates add-on purchase-date rules, and repeat end-to-end EULA, Checkout, webhook, cancellation, and fulfillment-boundary verification. Until that work is complete, no public purchase action may route into Checkout and no production payment capability may be enabled.
+The disabled staging catalog predates the monthly License plan. Before any checkout activation, replace its old License price and entitlement logic with the first month free and monthly billing, configure Sandbox Price IDs for both products, and repeat end-to-end EULA, Checkout, webhook, cancellation, and fulfillment-boundary verification. Until that work is complete, no public purchase action may route into Checkout and no production payment capability may be enabled.
 
 Japanese public copy must be written as natural Japanese rather than as a line-by-line translation of English. Visible Japanese headings, buttons, labels, and short art annotations do not end in `。`; normal sentences and explanatory body copy do.
 
@@ -138,7 +136,7 @@ Repository validation must cover both public sites, not only root HTML. It check
 - shared Product / Why FDE / Our Goals / News navigation and five-link editorial footers;
 - reciprocal static language links, self-canonical URLs, and `en` / `ja` / `x-default` alternates;
 - Japanese CMS administration and Japanese/English CMS data completeness;
-- active two-product and License-only Updates add-on names, locale-specific price books, retired-price exclusion, and Japanese heading punctuation;
+- monthly License and one-time License Plus names, locale-specific price books, retired-price exclusion, and Japanese heading punctuation;
 - Japanese/English completeness and active-locale pricing checks for both base FAQ data and policy additions;
 - absence of obsolete localization, pricing, commerce, and migration artifacts;
 - Cloudflare Worker entry/import consistency;

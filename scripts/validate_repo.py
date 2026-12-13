@@ -330,17 +330,16 @@ QUIET_HOMEPAGES = {
     rel for rel in ("ims.html", "ja/ims.html", "zh/ims.html")
     if re.search(r'<body\b[^>]*class="gallery-page quiet-home(?:\s|")', public_source_text.get(rel, ""))
 }
-# The approved Quiet Form home has its own explicit contracts; inner-page
-# commercial policies below remain untouched by this design-only renewal.
+# The IMS catalog and order preview must describe the same plans.
 quiet_home_markers = {
-    "ims.html": ("Your own system. Not from scratch.", "Two starting points.", "Optional monthly subscription", "Purchaser updates and manages", "Updates is optional. You can use the version purchased without a subscription. Paid Updates never starts automatically.", "Target launch: January 1, 2027"),
-    "ja/ims.html": ("自社開発は、 ゼロからじゃなくていい。", "出発点は2つ", "任意の月額契約", "購入者が更新・管理", "Updatesは任意契約です。未契約でも購入時のバージョンを利用でき、有料契約へ自動移行しません。", "発売目標：2027年1月1日"),
-    "zh/ims.html": ("开发自己的系统， 不必从零开始。", "两种起点。", "可选月度订阅", "由购买方更新和管理", "Updates 为可选订阅。未订阅时仍可使用购买时的版本，不会自动转为付费订阅。", "目标发布日期：2027年1月1日"),
+    "ims.html": ("Your own system. Not from scratch.", "Two starting points.", "Monthly subscription", "Purchaser updates and manages", "First month free", "From month 2", "The monthly fee covers IMS access and Updates.", "Target launch: January 1, 2027"),
+    "ja/ims.html": ("自社開発は、 ゼロからじゃなくていい。", "出発点は2つ", "月額制", "購入者が更新・管理", "初月無料", "2か月目から", "月額料金にIMSの利用料とUpdatesが含まれます。", "発売目標：2027年1月1日"),
+    "zh/ims.html": ("开发自己的系统， 不必从零开始。", "两种起点。", "按月订阅", "由购买方更新和管理", "首月免费", "第2个月起", "月费包含 IMS 使用权和 Updates 更新服务。", "目标发布日期：2027年1月1日"),
 }
 for rel in sorted(QUIET_HOMEPAGES):
     visible = public_visible_text[rel]
     source = public_source_text[rel]
-    for marker in quiet_home_markers[rel] + (("¥49,800", "¥99,800", "¥4,900") if rel.startswith("ja/") else ("$349", "$699", "$31", "$62")) + ("IMS", "License", "License Plus"):
+    for marker in quiet_home_markers[rel] + (("¥99,800", "¥4,900") if rel.startswith("ja/") else ("$699", "$31")) + ("IMS", "License", "License Plus"):
         if marker not in visible:
             fail(f"{rel}: approved Quiet Form content missing: {marker}")
     common = ('id="product"', 'id="plans"', 'id="license-plus"', 'class="quiet-comparison"', 'scope="col"', 'quiet-form.css', 'license.html#comparison', 'goals.html', 'contact.html')
@@ -495,8 +494,7 @@ for rel in sorted(JA_PAGES):
         if heading.endswith("。") and (rel, tag, heading) not in JA_SENTENCE_HEADINGS:
             fail(f"{rel}: visible {tag} must not end in Japanese full stop: {heading!r}")
 
-# Active public commerce surfaces use two purchasable products. Updates may be
-# described only as a License add-on, never as a third or standalone product.
+# License includes Updates in the subscription. Only Plus is a one-time purchase.
 PUBLIC_PLAN_PAGES = (
     "ims.html", "license.html", "order.html", "contact.html",
     "ja/ims.html", "ja/license.html", "ja/order.html", "ja/contact.html",
@@ -509,18 +507,16 @@ QUIET_ORDER_PAGES = {
     rel for rel in ("order.html", "ja/order.html", "zh/order.html")
     if 'order-renewal' in public_source_text.get(rel, "")
 }
-# Approved W07 follows the all-locale JPY homepage, not the legacy USD book.
-# The launch campaign adds planned standard prices; Updates keeps its price book.
-# Keep the old price-book checks intact for non-renewed commercial pages.
+# The launch offer applies only to Plus. The monthly rate is constant after month one.
 for rel in sorted(QUIET_ORDER_PAGES):
     source = public_source_text.get(rel, "")
     japanese = rel.startswith("ja/")
-    amounts = ("¥49,800", "¥99,800", "¥4,900", "JPY") if japanese else ("$349", "$699", "$31", "$62", "USD")
+    amounts = ("¥99,800", "¥4,900", "JPY") if japanese else ("$699", "$31", "USD")
     for marker in amounts + ("License Updates", "noindex,follow", 'class="order-process-rail"'):
         if marker not in source:
             fail(f"{rel}: approved W07 fact missing: {marker}")
     found = set(re.findall(r"¥([\d,]+)" if japanese else r"\$([\d,]+)", source))
-    expected = {"74,800", "149,800", "49,800", "99,800", "4,900"} if japanese else {"521", "1,043", "349", "699", "31", "62"}
+    expected = {"149,800", "99,800", "4,900"} if japanese else {"1,043", "699", "31"}
     if found != expected:
         fail(f"{rel}: W07 locale price book drift")
     if re.search(r"<form\b|stripe\.com", source):
@@ -542,8 +538,8 @@ public_plan_text = {
     "ja": " ".join(public_visible_text.get(rel, "") for rel in PUBLIC_PRICE_PAGES if rel.startswith("ja/")),
 }
 canonical_public_prices = {
-    "en": ("$349", "$699", "$31", "$62"),
-    "ja": ("49,800円", "99,800円", "4,900円"),
+    "en": ("$699", "$31"),
+    "ja": ("99,800円", "4,900円"),
 }
 for locale, prices in canonical_public_prices.items():
     active_text = public_plan_text[locale]
@@ -563,11 +559,11 @@ for rel in PUBLIC_PRICE_PAGES:
 # Bind the primary homepage cards to their actual prices and responsibilities.
 homepage_plan_facts = {
     "ims.html": {
-        "<h3>IMS License</h3>": ("$349", "$31", "$62", "First 3 months of Updates included", "Source code and source-level modification are not included", "No automatic paid conversion"),
+        "<h3>IMS License</h3>": ("$31", "First month free", "Source code and source-level modification are not included", "Updates included"),
         "<h3>IMS License Plus</h3>": ("$699", "Full source code included", "Customer-server/self-hosted operation planned", "documentation planned", "Purchaser manages updates and security", "No included Updates entitlement"),
     },
     "ja/ims.html": {
-        "<h3>IMS License</h3>": ("49,800円", "4,900円", "購入後3か月はUpdatesを含む", "ソースコードとソースレベルの改変権は含まない", "有料契約へ自動移行しない"),
+        "<h3>IMS License</h3>": ("4,900円", "初月無料", "ソースコードとソースレベルの改変権は含まない", "Updates込み"),
         "<h3>IMS License Plus</h3>": ("99,800円", "ソースコード一式", "顧客管理サーバーでの自社運用を予定", "資料を提供予定", "更新・セキュリティは購入者が管理", "Updates特典は含まない"),
     },
 }
@@ -589,12 +585,14 @@ for rel, plans in homepage_plan_facts.items():
 
 retired_price_patterns = {
     "en": (
+        ("$349 / $521 / $62", re.compile(r"\$\s*(?:349|521|62)(?!\d)")),
         ("$313", re.compile(r"\$\s*313(?!\d)")), ("$565", re.compile(r"\$\s*565(?!\d)")),
         ("$79", re.compile(r"\$\s*79(?!\d)")), ("$75", re.compile(r"\$\s*75(?!\d)")),
         ("$38", re.compile(r"\$\s*38(?!\d)")), ("$252", re.compile(r"\$\s*252(?!\d)")),
         ("$350", re.compile(r"\$\s*350(?!\d)")),
     ),
     "ja": (
+        ("former License prices", re.compile(r"(?<![\d,])(?:49|74),?800\s*円")),
         ("89,800円", re.compile(r"(?<![\d,])89,?800\s*円")),
         ("12,000円", re.compile(r"(?<![\d,])12,?000\s*円")), ("6,000円", re.compile(r"(?<![\d,])6,?000\s*円")),
         ("40,000円", re.compile(r"(?<![\d,])40,?000\s*円")), ("50,000円", re.compile(r"(?<![\d,])50,?000\s*円")),
@@ -622,8 +620,8 @@ if re.search(r"\bUSD\b|U\.S\.\s*dollars?|US\s*dollars?|\$\s*\d", japanese_plan_s
     fail("active Japanese plan source/metadata must not contain USD/dollar pricing")
 
 allowed_money_values = {
-    "en": {"521", "1,043", "349", "699", "31", "62"},
-    "ja": {"74,800", "149,800", "49,800", "99,800", "4,900"},
+    "en": {"1,043", "699", "31"},
+    "ja": {"149,800", "99,800", "4,900"},
 }
 for rel in PUBLIC_PRICE_PAGES:
     locale = "ja" if rel.startswith("ja/") else "en"
@@ -808,12 +806,12 @@ intent_multiwarehouse_pattern = re.compile(
 )
 intent_plan_facts = {
     "one-time-purchase-inventory-software.html": (
-        "$349", "$699", "$31", "$62", "two one-time products",
+        "$699", "$31", "monthly subscription",
         "explicit opt-in", "Purchasing is not available",
     ),
     "ja/one-time-purchase-inventory-software.html": (
-        "49,800円", "99,800円", "4,900円",
-        "LicenseとLicense Plusという2つの買い切り商品",
+        "99,800円", "4,900円",
+        "月額制のLicenseと買い切りのLicense Plus",
         "自動で有料契約へ移行しません", "購入機能は利用できません",
     ),
     "inventory-software-with-source-code.html": (
@@ -833,11 +831,11 @@ intent_plan_facts = {
         "License PlusにはLicense専用のUpdatesを追加できません", "購入と導入は利用不可",
     ),
     "small-business-inventory-management-software.html": (
-        "$349", "$699", "License and License Plus are the two planned products",
+        "$699", "License and License Plus are the two planned products",
         "purchasing is not available",
     ),
     "ja/small-business-inventory-management-software.html": (
-        "49,800円", "99,800円", "買い切り2商品を予定", "購入機能は利用不可",
+        "99,800円", "月額制と買い切り", "購入機能は利用不可",
     ),
 }
 for name in sorted(REMOVED_DECISION_PAGE_NAMES):
@@ -1336,15 +1334,15 @@ for source, localized in localized_public_data.items():
 
 for source in ("content/faq-content.json",):
     for locale, base_prices in {
-        "en": ("$349", "$699", "$31", "$62"),
-        "ja": ("49,800円", "99,800円", "4,900円"),
+        "en": ("$699", "$31"),
+        "ja": ("99,800円", "4,900円"),
     }.items():
         active_text = localized_public_data[source][locale]
         for price in base_prices:
             if price not in active_text:
                 fail(f"{source}: active {locale} content missing canonical plan price: {price}")
 
-for locale, continuation_prices in {"en": ("$31", "$62"), "ja": ("4,900円",)}.items():
+for locale, continuation_prices in {"en": ("$31",), "ja": ("4,900円",)}.items():
     active_text = localized_public_data["content/faq-policy-additions.json"][locale]
     for continuation_price in continuation_prices:
         if continuation_price not in active_text:

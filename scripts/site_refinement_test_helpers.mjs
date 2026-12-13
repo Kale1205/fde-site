@@ -1,7 +1,8 @@
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {applyReviewedShareImage} from './social_share_metadata.mjs';
-import {applyReviewedPublicPresentation} from './public_presentation.mjs';
+import {beforeV8Module} from './v8_historical_fixture.mjs';
+const {applyReviewedPublicPresentation}=await beforeV8Module('scripts/public_presentation.mjs');
 const approved=JSON.parse(readFileSync(new URL('./site_refinement_fixtures.json',import.meta.url),'utf8'));
 const digest=source=>createHash('sha256').update(source).digest('hex');
 const cssBlocks=Object.fromEntries(Object.entries(approved.css).map(([file,hash])=>{

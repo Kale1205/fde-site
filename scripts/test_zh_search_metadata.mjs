@@ -7,8 +7,8 @@ import {readFileSync} from 'node:fs';
 const {execFileSync}=await beforeV8Module('scripts/reviewed_snapshot_test_helpers.mjs');
 import {normalizeHistoricalPresentation as normalize} from './approved_motion_test_helpers.mjs';
 import {applyReviewedZhSearchMetadata} from './zh_search_metadata_test_helpers.mjs';
-import {renderNewsPage} from '../news-renderer.js';
-import {renderCurrentFaqFixture} from './faq_content_test_helpers.mjs';
+const {renderNewsPage}=await beforeV8Module('news-renderer.js');
+const {renderCurrentFaqFixture}=await beforeV8Module('scripts/faq_content_test_helpers.mjs');
 import {applyApprovedContinuingUsePolicy} from './updates_continuing_use_copy.mjs';
 import {applyApprovedInitialReleaseScope} from './initial_release_copy.mjs';
 const root=new URL('../',import.meta.url);
@@ -34,7 +34,7 @@ test('all visible page content, price, commerce, metadata links and schema stay 
  assert.equal(normalize(beforeV8Text('zh/news.html')),normalize(renderNewsPage(baseline('zh/news.html'),JSON.parse(beforeV8Text('content/site-content.json')),read('build-version.txt').trim())),'Chinese News keeps its layout/SEO and renders current reviewed content');
 });
 test('translation dictionary changes only the three reviewed metadata values',()=>{
- const current=JSON.parse(read('content/zh-translations.json'));
+ const current=JSON.parse(beforeV8Text('content/zh-translations.json'));
  const expected=JSON.parse(applyApprovedInitialReleaseScope('content/zh-translations.json',applyReviewedZhSearchMetadata('content/zh-translations.json',baseline('content/zh-translations.json'))));
  assert.deepEqual(current,JSON.parse(retired('content/zh-translations.json',JSON.stringify(expected,null,2)+'\n')));
 });

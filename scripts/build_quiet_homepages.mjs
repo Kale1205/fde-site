@@ -1,3 +1,4 @@
+import {pricePanel,planTerms,updatesDetails} from './campaign_prices.mjs';
 import {withV14Presentation} from './v14_presentation.mjs';
 // Canonical brand entrance (index.html) and the independent IMS catalog (ims.html).
 // Every input comes from editable, checked-in source; neither generator reads its target.
@@ -21,7 +22,10 @@ function graphOf(head) { return JSON.parse(head.match(/<script type="application
 const scriptJSON = object => JSON.stringify(object,null,2).replaceAll('<','\\u003c');
 async function renderJapaneseProduct() {
   const source = await readFile(new URL('./templates/v11/product-ja.html.inc', import.meta.url), 'utf8');
-  return withSharedImage(source.replaceAll('{{build}}', await build()));
+  return withSharedImage(source.replaceAll('{{build}}', await build())
+    .replace('{{licensePrice}}',pricePanel('license','ja','ims'))
+    .replace('{{plusPrice}}',pricePanel('plus','ja','ims'))
+    .replace('{{planTerms}}',planTerms('ja')+'\n'+updatesDetails('ja')));
 }
 export async function renderBrandEntrance(locale) {
   const {dir,lang}=settings(locale), prefix=dir?'../':'';

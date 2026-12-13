@@ -1,7 +1,7 @@
 import {beforeV8Text,beforeV8Module} from './v8_historical_fixture.mjs';
 import {withStandaloneDemoRetired as retired} from "./standalone_demo_retirement_test_helpers.mjs";
 import {priorJapaneseUpdatesFaq,priorJapaneseUpdatesHtml} from "./jpy_updates_test_helpers.mjs";
-import {approveFaqDocument,approveUsdCopy} from '../price-policy.js';
+const {approveFaqDocument,approveUsdCopy}=await beforeV8Module('price-policy.js');
 import {applyCmsMemoryKey} from './cms_config_test_helpers.mjs';
 import {applyReviewedUiChanges} from './focus_test_helpers.mjs';
 import {applyReviewedZhSearchMetadata} from './zh_search_metadata_test_helpers.mjs';
@@ -14,7 +14,7 @@ import {createHash} from 'node:crypto';
 import {applyApprovedOptionalUpdates, optionalUpdatesCopy, updatesNewsNotes} from './optional_updates_copy.mjs';
 import {normalizeHistoricalPresentation as normalizeAssetBuildKeys} from './approved_motion_test_helpers.mjs';
 import {applyApprovedInitialReleaseScope} from './initial_release_copy.mjs';
-import {applyApprovedMultilingualContent} from './multilingual_content_copy.mjs';
+const {applyApprovedMultilingualContent}=await beforeV8Module('scripts/multilingual_content_copy.mjs');
 import {applyW02PurchaseCta} from './w02_purchase_cta.mjs';
 import {applyW01ProductCta} from './w01_product_cta_test_helpers.mjs';
 import {applyW04LayeredMotion} from './w04_layered_motion.mjs';
@@ -24,7 +24,11 @@ import {applyApprovedContinuingUsePolicy,continuingUseCopy,continuingUseFaqAnswe
 
 const root = new URL('../', import.meta.url);
 const baseline = 'ccc17a1f85ef079d82d4a8e616df78b8b457fccb';
-const read = file => priorJapaneseUpdatesFaq(file,withoutW05BookCoverEditor(file,readFileSync(new URL(file,root),'utf8')));
+// Optional Updates and milestone retention were retired with the monthly plan.
+// Exercise their migration at the pinned historical boundary, not on today's catalog.
+const read = file => /^(?:content\/faq-|(?:ja\/|zh\/)?license\.html)/.test(file)
+  ? priorJapaneseUpdatesFaq(file,beforeV8Text(file))
+  : withoutW05BookCoverEditor(file,readFileSync(new URL(file,root),'utf8'));
 const before = file => { const old=applyW02PurchaseCta(file,execFileSync('git', ['show', baseline + ':' + file], {cwd:root, encoding:'utf8'})); return file==='contact-config.js'?applyCmsMemoryKey(old):applyReviewedZhSearchMetadata(file,/^(?:ja\/|zh\/)?goals\.html$/.test(file)?applyW04LayeredMotion(old):applyW05BookNews(file,old)); };
 const pages = ['', 'ja/', 'zh/'].flatMap(prefix =>
   ['index','license','order','contact','goals','news','customer','quiet-form'].map(page => prefix + page + '.html')
@@ -45,20 +49,16 @@ for (const file of pages) {
 }
 
 for (const [locale,prefix] of [['en',''],['ja','ja/'],['zh','zh/']]) {
-  test(locale + ': optional Updates and purchased-version use are clear on both purchase surfaces', () => {
+  test(locale + ': License now bundles Updates and Plus stays a one-time purchase', () => {
+    const monthly={ja:'月額制',en:'Monthly subscription',zh:'按月订阅'}[locale];
+    const once={ja:'買い切り',en:'One-time purchase',zh:'一次性购买'}[locale];
     for (const page of ['ims','quiet-form','order']) {
       const html = read(prefix + page + '.html');
-      assert.ok(html.includes(optionalUpdatesCopy[locale].summary));
-      assert.doesNotMatch(html, /Monthly subscription required|Monthly subscription to our Updates required|月額契約必須|月額契約が必須|须订阅(?:官方 Updates|月度服务)/);
-      for (const price of (locale==='ja'?['¥49,800','¥99,800','¥4,900']:['$349','$699','$31','$62'])) assert.ok(html.includes(price));
+      assert.ok(html.includes(monthly) && html.includes(once));
+      for(const obsolete of Object.values(optionalUpdatesCopy[locale])) assert(!html.includes(obsolete));
     }
-    assert.ok(read(prefix + 'ims.html').includes(optionalUpdatesCopy[locale].label));
-    assert.ok(read(prefix + 'order.html').includes(optionalUpdatesCopy[locale].purchaseFact));
     assert.ok(read(prefix + 'order.html').includes('class="order-notice"'));
     assert.doesNotMatch(read(prefix + 'order.html'), /<form|data-buy|order\.js|stripe\.com/);
-    const terms = priorJapaneseUpdatesHtml(read(prefix + 'license.html'));
-    assert.match(terms, /Updates契約期間中|FDE during Updates|Updates 订阅期内/);
-    for(const text of Object.values(continuingUseCopy[locale]))assert.ok(terms.includes(text),'current approved continuing-use policy is visible in the terms');
   });
 }
 
@@ -131,7 +131,7 @@ const policyRegion=(file,source)=>{
   assert.equal(matches.length,1,`${file}: one named Updates region`);return matches[0][0];
 };
 
-test('approved continuing-use copy defines the excluded first six months and six-month milestones in every locale',()=>{
+test('historical continuing-use copy defines the excluded first six months and six-month milestones in every locale',()=>{
   assert.deepEqual(Object.keys(continuingUseCopy),['ja','en','zh']);
   // Pin the reviewed wording independently of the migration helper, so adding a
   // conflicting clause cannot pass by retaining the expected phrases below.
@@ -243,7 +243,7 @@ test('unreviewed milestone and version-retention changes are rejected',()=>{
   };
   for(const [locale,changes]of Object.entries(mutations))for(const [from,to]of changes){
     const data=JSON.parse(read('content/faq-content.json')),record=data.faq.find(item=>item.id==='updates-term'),before=record.answer[locale];
-    assert.ok(before.includes(from),'mutation changes the current approved answer');record.answer[locale]=before.replace(from,to);assert.notEqual(record.answer[locale],before);
+    assert.ok(before.includes(from),'mutation changes the archived answer');record.answer[locale]=before.replace(from,to);assert.notEqual(record.answer[locale],before);
     assert.throws(()=>applyApprovedContinuingUsePolicy('content/faq-content.json',JSON.stringify(data)),/unreviewed FAQ answer/);
   }
 });

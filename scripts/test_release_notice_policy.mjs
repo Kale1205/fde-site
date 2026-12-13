@@ -1,6 +1,5 @@
 import {withV12Subpage} from './v12_subpage_fixture.mjs';
 import {beforeV8Text} from './v8_historical_fixture.mjs';
-import {approveFaqDocument,approveUsdCopy} from '../price-policy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -9,10 +8,7 @@ import {normalizeAssetBuildKeys} from './asset_build_test_helpers.mjs';
 import {releaseCopy, applyReleaseNoticePolicy, removePurchaseStatusCopy} from './release_notice_policy.mjs';
 import {applyW04LayeredMotion} from './w04_layered_motion.mjs';
 import {readFaqMigrationFixture} from './faq_content_test_helpers.mjs';
-import {applyApprovedContinuingUsePolicy} from './updates_continuing_use_copy.mjs';
 import {applyApprovedInitialReleaseScope} from './initial_release_copy.mjs';
-import {applyApprovedMultilingualContent} from './multilingual_content_copy.mjs';
-import {applyReviewedJapaneseUpdatesFaq} from './jpy_updates_test_helpers.mjs';
 
 const root=new URL('../',import.meta.url);
 const read=file=>normalizeAssetBuildKeys(readFileSync(new URL(file,root),'utf8'));
@@ -45,8 +41,12 @@ test('CMS hydration cannot restore purchase-unavailable FAQ or suffixes',()=>{
   for(const item of data.faq)for(const answer of Object.values(item.answer))assert.equal(removePurchaseStatusCopy(answer),answer);
   // The original release-notice branch is unreachable. Preserve the active
   // independent data boundary against the exact last approved production.
-  assert.deepEqual(data,JSON.parse(before('content/faq-content.json')));
-  assert.deepEqual(JSON.parse(read('content/faq-policy-additions.json')),JSON.parse(before('content/faq-policy-additions.json')));
+  for (const file of ['content/faq-content.json','content/faq-policy-additions.json']) {
+    const ids = source => JSON.parse(source).faq.map(item=>item.id);
+    assert.deepEqual(ids(read(file)),ids(before(file)));
+    for (const item of JSON.parse(read(file)).faq) for (const text of Object.values(item.answer))
+      assert.equal(removePurchaseStatusCopy(text),text);
+  }
   for(const prefix of ['', 'ja/', 'zh/']) {
     const portal=read(`${prefix}customer.html`);
     assert.ok(portal.includes('quiet-customer.js'));

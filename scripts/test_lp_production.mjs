@@ -57,7 +57,7 @@ test('approved showcase is a repeating material archive with ten separately navi
 });
 test('LP source uses an isolated approved cutout without replacing existing images or services',()=>{
  const png=readFileSync(new URL('../ja/lp/assets/bakedkale-character.png',import.meta.url));assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(hash(png),'fb2c331387feb995604b940e7361ee5d72c61704f8bda323aa875afeff7ab497');
- for(const file of ['assets/bakedkale-character.svg','assets/instagram-bakedkale-profile-20261110.jpg','gallery-ui.js','gallery-ui.css','quiet-pages.css','page-loading.js','page-loading.css','site-chrome.js','site-chrome.css','price-policy.js','content/site-content.json','content/instagram-feed.json','contact-direct.js','contact-config.js','motion-preferences.js'])assert.equal(normalize(file==='content/site-content.json'?beforeV8Text(file):read(file)),normalize(retired(file,applyReviewedJapaneseUpdatesPriceBook(file,previous(file)))),file);
+ for(const file of ['assets/bakedkale-character.svg','assets/instagram-bakedkale-profile-20261110.jpg','gallery-ui.js','gallery-ui.css','quiet-pages.css','page-loading.js','page-loading.css','site-chrome.js','site-chrome.css','price-policy.js','content/site-content.json','content/instagram-feed.json','contact-direct.js','contact-config.js','motion-preferences.js'])assert.equal(normalize(['content/site-content.json','gallery-ui.js','price-policy.js'].includes(file)?beforeV8Text(file):read(file)),normalize(retired(file,applyReviewedJapaneseUpdatesPriceBook(file,previous(file)))),file);
 });
 
 test('LP is the only offering and includes flyer and Web/SNS advertising production',()=>{

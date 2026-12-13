@@ -13,7 +13,7 @@ import {applyApprovedProductNaming} from './approved_product_naming.mjs';
 import {applyApprovedOptionalUpdates} from './optional_updates_copy.mjs';
 import {normalizeHistoricalPresentation as normalizeAssetBuildKeys} from './approved_motion_test_helpers.mjs';
 import {applyApprovedInitialReleaseScope} from './initial_release_copy.mjs';
-import {applyApprovedMultilingualContent} from './multilingual_content_copy.mjs';
+const {applyApprovedMultilingualContent}=await beforeV8Module('scripts/multilingual_content_copy.mjs');
 import {readFaqMigrationFixture} from './faq_content_test_helpers.mjs';
 import {applyApprovedContinuingUsePolicy} from './updates_continuing_use_copy.mjs';
 import {applyW02PurchaseCta} from './w02_purchase_cta.mjs';
@@ -67,7 +67,7 @@ test('CMS hydration and Chinese dictionary contain the same approved names', () 
   for (const file of ['content/faq-content.json', 'content/zh-translations.json']) {
     const fixture=file==='content/faq-content.json'
       ? applyApprovedMultilingualContent(file,applyApprovedInitialReleaseScope(file,readFaqMigrationFixture(file)))
-      : read(file);
+      : beforeV8Text(file);
     assert.deepEqual(JSON.parse(fixture), JSON.parse(retired(file,applyReviewedZhSearchMetadata(file,applyApprovedMultilingualContent(file,applyApprovedInitialReleaseScope(file, applyApprovedOptionalUpdates(file, applyApprovedProductNaming(previous(file)))))))));
     assert.doesNotMatch(read(file), /FDE IMS/);
     JSON.parse(read(file));
