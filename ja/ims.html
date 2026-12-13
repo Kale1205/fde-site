@@ -14,22 +14,35 @@
 <meta name="twitter:image:alt" content="緑の背景にBaked Kaleの文字と白い立体アイコン。公式Instagramのプロフィール画像。">
 <!-- End shared official Instagram image -->
 
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#073e2c">
 <script>
   if (new URLSearchParams(location.search).get('entrance') === 'water') {
     const theme = document.querySelector('meta[name="theme-color"]');
     theme.dataset.productColor = theme.content;
-    theme.content = '#111c29';
+    theme.content = matchMedia('(max-width: 600px) and (orientation: portrait)').matches ? '#223c60' : '#111c29';
     document.documentElement.classList.add('water-preparing');
     const sheet = document.createElement('link');
     sheet.rel = 'stylesheet';
-    sheet.href = '../water/entrance.css?v=14';
+    sheet.href = '../water/entrance.css?v=15';
     document.head.append(sheet);
   }
 </script>
-<style>html:is(.water-preparing,.water-projecting){background:#111c29;color-scheme:dark}html.water-preparing body{visibility:hidden}html.water-preparing #water-gate{visibility:visible}</style>
+<style>html:is(.water-preparing,.water-projecting){background:#111c29;color-scheme:dark}html.water-preparing body{visibility:hidden}html.water-preparing #water-gate{visibility:visible}
+@media (max-width: 600px) and (orientation: portrait) {
+  html:is(.water-preparing,.water-projecting) {
+    --river-sky: #223c60;
+    --river-water: #071420;
+    background-color: var(--river-sky);
+  }
+  html.water-preparing body.na5 {
+    visibility: visible;
+    background: var(--river-water) !important;
+  }
+  html.water-preparing body > :not(#water-gate) { visibility: hidden; }
+}
+</style>
 
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>IMS｜小規模事業者向け・買い切りの在庫管理ソフト | Baked Kale</title>
 <meta name="description" content="IMSは小規模事業者向けに開発中の買い切り型在庫管理ソフトです。初回はWindows向けを予定。在庫一覧・検索、入出庫記録、在庫不足の確認、2つのライセンスを紹介します。">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -150,8 +163,18 @@
     gate.tabIndex = -1;
     gate.setAttribute('aria-label', 'Baked Kale 商品サイト入口');
     gate.innerHTML = '<div class="water-stage" aria-hidden="true"></div><button class="water-word" aria-label="Baked Kale の文字を通って商品サイトへ" hidden></button><button class="water-enter" type="button" aria-label="skip（演出をスキップして商品ページへ）" hidden>skip</button><a class="water-skip" href="ims.html">演出をスキップして商品サイトへ</a>';
+    gate.insertAdjacentHTML('beforeend',
+      '<div class="water-edge-top" aria-hidden="true"></div>' +
+      '<div class="water-edge-bottom" aria-hidden="true"></div>');
     document.body.append(gate);
     gate.showModal();
+    const portrait = matchMedia('(max-width: 600px) and (orientation: portrait)');
+    const syncEntranceColor = () => {
+      if (gate.open) document.querySelector('meta[name="theme-color"]').content = portrait.matches ? '#223c60' : '#111c29';
+    };
+    syncEntranceColor();
+    portrait.addEventListener('change', syncEntranceColor);
+    gate.addEventListener('close', () => portrait.removeEventListener('change', syncEntranceColor), {once:true});
     gate.focus({preventScroll:true});
     gate.addEventListener('cancel', event => {
       event.preventDefault();
