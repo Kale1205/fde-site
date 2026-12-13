@@ -107,7 +107,7 @@ export function withPageLoading(file,source){
  const firstStyle=html.indexOf('<link rel="stylesheet"'),chrome=html.indexOf('<!-- Shared site chrome -->');
  const boundary=chrome>=0?Math.min(firstStyle,chrome):firstStyle;if(boundary<0)throw Error(`Missing stylesheet boundary: ${file}`);
  html=html.slice(0,boundary)+loadingHead(prefix,version)+html.slice(boundary);
- return html.replace(/(<body\b[^>]*>\n?)/,(_,tag)=>tag+loadingBody(file));
+ return html.replace(/(<body\b[^>]*>\n?(?:<div class="paint-field" aria-hidden="true"><canvas id="spectrumGl"><\/canvas><\/div>\n\n)?)/,(_,tag)=>tag+loadingBody(file));
 }
 const priorLoadingHeads=new Set(["73928a6b6c108f7f334bd476f70642656bb3b17812e6dec10173187b54358606", "0292c1c5369cd292600a7b1636a10919ffeedffc1a67f996bad823ff337d7f92"]);
 export function applyReviewedPageLoading(file,source){

@@ -60,3 +60,50 @@ html.water-projecting body {
   transform-origin:0 0;
   transform:var(--water-page-transform);
 }
+
+/* iPhone Safari can tint its controls from a fixed edge's background
+   colour. Blend into the sky and the foreground water separately.
+   Keep the WebGL viewport and the logo's hit area unchanged. */
+@supports (-webkit-touch-callout: none) {
+  @media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) and (display-mode: browser) {
+    #water-gate {
+      --river-sky: #223c60;
+      --river-water: #071420;
+      --river-rim: 12px;
+    }
+    #water-gate::before, #water-gate::after,
+    #water-gate .water-stage::before, #water-gate .water-stage::after {
+      content: "";
+      z-index: 1;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+    }
+    #water-gate::before, #water-gate::after {
+      position: fixed;
+      height: var(--river-rim);
+    }
+    #water-gate::before { top: 0; background-color: var(--river-sky); }
+    #water-gate::after { bottom: 0; background-color: var(--river-water); }
+    #water-gate .water-stage::before, #water-gate .water-stage::after {
+      position: absolute;
+      height: clamp(52px, 11svh, 96px);
+    }
+    #water-gate .water-stage::before {
+      top: var(--river-rim);
+      background: linear-gradient(to bottom, var(--river-sky), transparent);
+    }
+    #water-gate .water-stage::after {
+      bottom: var(--river-rim);
+      background: linear-gradient(to top, var(--river-water), transparent);
+    }
+    /* Let the IMS page reach the edges as the camera moves through. */
+    html.water-projecting #water-gate::before,
+    html.water-projecting #water-gate::after,
+    html.water-projecting #water-gate .water-stage::before,
+    html.water-projecting #water-gate .water-stage::after {
+      opacity: 0;
+      transition: opacity .55s ease 2.7s;
+    }
+  }
+}

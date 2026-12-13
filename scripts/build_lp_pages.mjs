@@ -1,3 +1,4 @@
+import {withV14Presentation} from './v14_presentation.mjs';
 import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -23,7 +24,7 @@ function renderShowcase(name,version){
  const i=showcaseCases.findIndex(c=>name==='cases/'+c.num),isCase=i>=0;
  // The global cache-version workflow only rewrites top-level LP routes.
  // Case pages are generated with a cache key derived from their actual assets.
- if(isCase)version=createHash('sha256').update(['ja/lp/showcase.css','ja/lp/case-media.js','ja/lp/lp-display.js'].map(read).join('\0')).digest('hex').slice(0,12);
+ if(isCase)version=createHash('sha256').update(['ja/lp/showcase.css','ja/lp/case-media.js','ja/lp/lp-display.js','na5-paint.css','ims-pages.css','na5-paint.js'].map(read).join('\0')).digest('hex').slice(0,12);
  const prefix=isCase?'../../../':'../../', local=isCase?'../':'./';
  const c=isCase?showcaseCases[i]:null;
  const meta=isCase?{title:c.title+'の制作例 | Baked Kale',description:'Baked Kaleによる架空のLP制作例です。受注実績ではありません。',robots:'noindex,follow'}:metadata[name];
@@ -47,6 +48,9 @@ ${name==='index'?lpLoadingBody(local):''}
 `);
 }
 export function renderLpPage(name){
+ return withV14Presentation('ja/lp/'+name+'.html', composeLpContent(name));
+}
+function composeLpContent(name){
  if(name==='index'||name==='examples'||showcaseCases.some(c=>name==='cases/'+c.num))return renderShowcase(name,read('build-version.txt').trim());
  if(!Object.hasOwn(pages,name))throw Error('Unknown LP page');
  const page=pages[name],meta=metadata[name],version=read('build-version.txt').trim();

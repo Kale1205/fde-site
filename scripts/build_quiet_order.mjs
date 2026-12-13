@@ -1,3 +1,4 @@
+import {withV14Presentation} from './v14_presentation.mjs';
 import {renderClassicImsProduct} from './build_quiet_homepages.mjs';
 import {priceBook,money} from '../price-policy.js';
 import {withPublicPresentation,pathFor} from './public_presentation.mjs';
@@ -19,7 +20,7 @@ const copy={
 // W07 uses the exact approved homepage products/assets/JPY prices in all locales.
 // It is still a static, noindex pre-release notice, never a checkout surface.
 function renderApprovedQuietOrder(source,home){
-  const locale=source.includes('<html lang="ja">')?'ja':source.includes('<html lang="zh-CN">')?'zh':'en';
+  const locale=source.includes('<html lang="ja"')?'ja':source.includes('<html lang="zh-CN"')?'zh':'en';
   return applyApprovedInitialReleaseScope(`${locale==='en'?'':locale+'/'}order.html`,renderQuietOrderContent(source,home));
 }
 function renderQuietOrderContent(source,home){
@@ -27,7 +28,7 @@ function renderQuietOrderContent(source,home){
   const key=locale==='ja'?'ja':locale==='zh-CN'?'zh':'en',t=copy[key],prefix=key==='en'?'':'../';
   const version=home.match(/gallery-ui\.css\?v=([^"\s]+)/)[1];
   const icon=(name,cls='')=>`<img class="${cls}" src="${prefix}assets/phosphor-${name}.svg" width="24" height="24" alt="" aria-hidden="true">`;
-  let head=approvedHeadPrefix(source);
+  let head=approvedHeadPrefix(source).replace(' data-ims-chrome="v6" data-v7-shared-nav','');
   // Legacy inputs placed the approved favicon after their stylesheet suffix.
   // Retain that single known metadata element without filtering arbitrary tags.
   const favicon=source.slice(0,source.indexOf('</head>')).match(/^[ \t]*<link rel="icon" type="image\/svg\+xml" href="(?:\.\.\/)?assets\/baked-kale-mark\.svg">/m)?.[0];
@@ -51,7 +52,7 @@ function renderQuietOrderContent(source,home){
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   for(const prefix of ['', 'ja/', 'zh/']){
     const file=path.join(root,prefix,'order.html'),source=readFileSync(file,'utf8'),home=await renderClassicImsProduct(prefix ? prefix.slice(0,-1) : 'en');
-    const output=renderQuietOrder(source,home);
+    const output=withV14Presentation(prefix+'order.html',renderQuietOrder(source,home));
     if(process.argv.includes('--check')){if(source!==output)throw Error(`${prefix}order.html is not composed`);}
     else if(source!==output)process.stdout.write(`*** Begin Patch\n*** Update File: ${file}\n@@\n${source.trimEnd().split('\n').map(x=>'-'+x).join('\n')}\n${output.trimEnd().split('\n').map(x=>'+'+x).join('\n')}\n*** End Patch\n`);
   }

@@ -60,5 +60,9 @@ test('W07 responsive styles and icon provenance remain scoped, only approved sha
   assert.match(css,/order-process-rail \{ grid-template-columns: minmax\(0,1fr\)/);
   assert.match(css,/order-step-arrow[^}]*transform: rotate\(90deg\)/);
   assert.match(read('assets/phosphor-icons-LICENSE.txt'),/Copyright \(c\) 2023 Phosphor Icons/);
-  for(const prefix of ['', 'ja/', 'zh/'])assert.equal((read(prefix+'order.html').match(/<script/g)||[]).length,3);
+  for(const prefix of ['', 'ja/', 'zh/']) {
+    const order = read(prefix+'order.html');
+    assert.equal((order.match(/<script/g)||[]).length,4);
+    assert.ok(order.includes('<script defer src="'+(prefix?'../':'')+'na5-paint.js?v='));
+  }
 });

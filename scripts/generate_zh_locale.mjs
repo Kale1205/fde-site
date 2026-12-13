@@ -1,10 +1,11 @@
+import {withV14Presentation} from './v14_presentation.mjs';
 import {approveUsdCopy,campaignCopy} from '../price-policy.js';
 import {withPublicPresentation} from './public_presentation.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import {withSharedImage} from './social_share_metadata.mjs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { renderBrandEntrance, renderImsProduct } from './build_quiet_homepages.mjs';
+import { renderBrandEntrance, renderImsProduct, renderClassicImsProduct } from './build_quiet_homepages.mjs';
 import { renderQuietOrder } from './build_quiet_order.mjs';
 import { renderQuietCustomer } from './build_quiet_customer.mjs';
 import { applyReleaseNoticePolicy, removePurchaseStatusCopy, releaseCopy } from './release_notice_policy.mjs';
@@ -115,7 +116,7 @@ function renderPage(name) {
   const zhUrl = canonicalFor(name, 'zh/');
   const fallbacks = localeFallbackLinks(name);
   let output = readFileSync(path.join(root, name), 'utf8')
-    .replace('<html lang="en">', '<html lang="zh-CN">')
+    .replace('<html lang="en"', '<html lang="zh-CN"')
     .replaceAll('class="site-shell language-en"', 'class="site-shell language-zh"')
     .replace(/<link rel="canonical" href="[^"]+">/, `<link rel="canonical" href="${zhUrl}">`)
     .replace(/<meta property="og:url" content="[^"]+">/, `<meta property="og:url" content="${zhUrl}">`)
@@ -171,13 +172,14 @@ mkdirSync(path.join(root, 'zh'), { recursive: true });
 let stale = false;
 for (const name of pages) {
   // Hand-authored entrance copy and the product catalog have separate sources.
-  const output = name === 'index.html' ? await renderBrandEntrance('zh')
+  const composed = name === 'index.html' ? await renderBrandEntrance('zh')
     : name === 'ims.html' ? await renderImsProduct('zh')
     : withPublicPresentation('zh/'+name, withSharedImage(
       name === 'order.html' && readFileSync(path.join(root,name),'utf8').includes('order-renewal')
-        ? renderQuietOrder(readFileSync(path.join(root,'zh',name),'utf8'), await renderImsProduct('zh'))
-        : name === 'customer.html' ? renderQuietCustomer('zh', await renderImsProduct('zh'))
+        ? renderQuietOrder(readFileSync(path.join(root,'zh',name),'utf8'), await renderClassicImsProduct('zh'))
+        : name === 'customer.html' ? renderQuietCustomer('zh', await renderClassicImsProduct('zh'))
         : renderPage(name)));
+  const output = ['index.html','ims.html'].includes(name) ? composed : withV14Presentation('zh/'+name,composed);
   const outputPath = path.join(root, 'zh', name);
   if (process.argv.includes('--check')) {
     let current = '';

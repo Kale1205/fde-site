@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 
 function withIllustrations(source) {
   if (source.includes('sculpture-motion.js')) return source;
-  const prefix=/<html lang="en">/.test(source)?'':'../';
+  const prefix=/<html lang="en"/.test(source)?'':'../';
   const version=readFileSync(new URL('../build-version.txt',import.meta.url),'utf8').trim();
   return source.replace('</head>', `  <link rel="stylesheet" href="${prefix}sculpture-motion.css?v=${version}">\n  <script type="module" src="${prefix}sculpture-motion.js?v=${version}"></script>\n</head>`);
 }
@@ -56,7 +56,7 @@ export function localizeW04Motion(source, locale) {
 
 export function applyW04LayeredMotion(source) {
   if (source.includes('data-goals-motion')) return withIllustrations(retainMotionDocuments(applyDeskComposition(source)));
-  const lang = /<html lang="ja">/.test(source) ? 'ja' : /<html lang="zh-CN">/.test(source) ? 'zh' : 'en';
+  const lang = /<html lang="ja"/.test(source) ? 'ja' : /<html lang="zh-CN"/.test(source) ? 'zh' : 'en';
   const prefix = lang === 'en' ? '' : '../';
   const t = copy[lang];
   let html = source.replace('</head>', `  <link rel="stylesheet" href="${prefix}goals-motion.css?v=20261015-082040">\n  <script defer src="${prefix}goals-motion.js?v=20261015-082040"></script>\n</head>`);

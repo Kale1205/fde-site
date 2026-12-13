@@ -29,7 +29,7 @@ test('Japanese menus replace only the known pending LP destination and retain FD
  for(const name of ['index','quiet-form','license','goals','news','contact','customer','order']){
   const file='ja/'+name+'.html',html=beforeV8Text(file);assert.equal(html.split(liveLpDestination).length-1,3,file);assert(!html.includes(pendingLpDestination));assert.equal(normalizeFde(html.replaceAll(liveLpDestination,pendingLpDestination)),normalizeFde(retired(file,withJapaneseImsSearchPresentation(file,applyReviewedJapaneseUpdatesHtml(file,previous(file))))),file);
  }
- for(const name of ['ims','quiet-form','license','goals','contact','customer','order']){const html=read('ja/'+name+'.html');assert.ok(html.includes(['ims','goals','contact'].includes(name) ? '<a href="lp/" data-lp-destination>広告・LP制作</a>' : liveLpDestination),name);assert(!html.includes(pendingLpDestination),name);}
+ for(const name of ['ims','quiet-form','license','goals','contact','customer','order']){const html=read('ja/'+name+'.html');assert.equal(html.split('<a href="lp/" data-lp-destination>広告・LP制作</a>').length-1,3,name);assert(!html.includes(pendingLpDestination),name);}
  assert.match(read('ja/index.html'),/href="(?:\.\/)?lp\/"/);
  const changed=liveLpDestination.replace('href="lp/"','href="unknown/"');assert.equal(withLpDestination('ja/index.html',changed),changed);for(const file of ['index.html','zh/index.html','ja/unrelated.html'])assert.equal(withLpDestination(file,pendingLpDestination),pendingLpDestination);
 });

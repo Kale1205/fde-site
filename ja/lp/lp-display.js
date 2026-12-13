@@ -4,7 +4,7 @@
  const html=document.documentElement,themeKey='bk-archive-theme',motionKey='bk-detail-motion';
  const read=key=>{try{return sessionStorage.getItem(key);}catch{return null;}};
  const write=(key,value)=>{try{sessionStorage.setItem(key,value);}catch{}};
- let dark=read(themeKey)==='dark',userPaused=read(motionKey)==='paused',ready=false;
+ let dark=read(themeKey)!=='light',userPaused=read(motionKey)==='paused',ready=false;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let paused=userPaused||reduced.matches;
  html.toggleAttribute('data-lp-motion-paused',paused);
@@ -17,6 +17,8 @@
  function setTheme(value,persist=true){
   dark=!!value;html.dataset.lpTheme=dark?'dark':'light';
   if(document.body)document.body.dataset.theme=html.dataset.lpTheme;
+  const tint=document.querySelector('meta[name=theme-color]');
+  if(tint)tint.content=dark?'#073e2c':'#e8ede2';
   if(persist)write(themeKey,html.dataset.lpTheme);
   document.querySelectorAll('button[data-lp-theme]').forEach(button=>{
    const label=dark?'昼の表示に切り替え':'夜の表示に切り替え';
@@ -115,7 +117,7 @@
  }
  reduced.addEventListener('change',updateMotion);
  addEventListener('pageshow',()=>{
-  dark=read(themeKey)==='dark';userPaused=read(motionKey)==='paused';refresh();
+  dark=read(themeKey)!=='light';userPaused=read(motionKey)==='paused';refresh();
  });
  addEventListener('storage',event=>{
   if(event.key===themeKey){dark=event.newValue==='dark';setTheme(dark,false);}

@@ -47,7 +47,11 @@ export function withCampaignPrices(file,source){
  if(order)html=html.replace('    <section class="order-updates"',terms+'    <section class="order-updates"');
  if(license)html=html.replace('        <div class="license-matrix-region"',terms+'        <div class="license-matrix-region"');
  const assets=`<!-- Campaign assets -->\n<link rel="stylesheet" href="${prefix}campaign-prices.css?v=${version}">\n<script defer src="${prefix}campaign-prices.js?v=${version}"></script>\n<!-- End campaign assets -->\n`;
- return html.replace('</head>',assets+'</head>');
+ // Preserve cascade order when recomposing a painted page.
+ const boundary = html.includes('ims-extended')
+   ? html.match(/(?:<meta name="theme-color" content="#073e2c">\n)?<link rel="stylesheet" href="(?:\.\.\/)?na5-paint\.css/)[0]
+   : '</head>';
+ return html.replace(boundary,assets+boundary);
 }
 const priorCampaignBlocks=new Set(["058935840b029dadf311c3da976c851ec48c5dcdfef3d70b4c4ff0e318e533ff", "0a0d015292f8bf2da2ee97de108e3ee88c8b8647ee4981d2256a536958e0acf4", "0f10d86e692bb12f131eb833ea1be848ebec44804447452fd778bace85eaeca7", "132b9e6b20421ee4edc38d25ea8316323a00b087b2ab23eb08bceb0d190f2287", "476861114dce06f74efb0522486deadffad645013537ec1610a6b0c5245d1947", "5a42afedaacac3bc816e52c127aded00f0f745794efed7e2cfc67fa1fa07bb8b", "78026e38df593688d84fe93a37b120de1e93032e5988e5b410e1577c69575f3f", "94d3a10bb2e9c0cf69799e423470d9d46917f045228a967c0f52740c6b68a66b", "a48317163e17a81b5f202e98d73ada8c459506bdd2968b14483ddf100eca567c", "b989c1ba328c5ba88d15e63cf9583c6f213b296e5f5654e7e3b0749547b9ff00", "c57846ab5b0dcb180d94ba0dc04158e323f17257882fc61f69ffd03ada5a09bd", "d5810de02375f1a643870cc1e43011c892515eb773f47630af0e1ae768ffa760", "ec16ade24ba2ba13da78a1131504431a06f84e81bd4ac7f69bc76e506e1b28ad"]);
 export function applyReviewedCampaign(file,source){

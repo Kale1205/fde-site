@@ -1,3 +1,4 @@
+import {withV14Presentation} from './v14_presentation.mjs';
 import {priceBook,money} from '../price-policy.js';
 import {withPublicPresentation,pathFor} from './public_presentation.mjs';
 export async function renderQuietPreview(locale, {productPage=false}={}){return withPublicPresentation(`${locale==='en'?'':locale+'/'}quiet-form.html`,await renderQuietPreviewContent(locale,productPage));}
@@ -137,7 +138,7 @@ ${productPage?'':`<section class="quiet-news section-frame"><div><h2 class="quie
 
 if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) {
   for (const locale of Object.keys(locales)) {
-    const file=path.join(root,locales[locale],'quiet-form.html'),output=(await renderQuietPreview(locale)).trimEnd()+'\n';
+    const file=path.join(root,locales[locale],'quiet-form.html'),output=withV14Presentation(locales[locale]+'quiet-form.html',await renderQuietPreview(locale)).trimEnd()+'\n';
     if(process.argv.includes('--check')){if(await readFile(file,'utf8')!==output)throw Error(`${file} is stale`);}
     else await writeFile(file,output);
   }
