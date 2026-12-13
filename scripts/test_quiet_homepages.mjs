@@ -33,10 +33,48 @@ for (const [locale, directory] of Object.entries({en:'', ja:'ja/', zh:'zh/'})) {
     for(const page of ['license','goals','news','contact']) assert(html.includes(`${page}.html`));
     const liveProduct=await readFile(path.join(root,directory,'ims.html'),'utf8');
     assert.match(liveProduct,/id="plans"/);
-    assert.match(liveProduct,/<caption\b/);
-    assert.match(liveProduct,/<th scope="col"/);
+    assert.equal(liveProduct.match(/<article class="ims-choice">/g)?.length,2);
+    assert.equal(liveProduct.match(/<article class="ims-plan" id="(?:license|license-plus)">/g)?.length,2);
     assert.match(liveProduct,locale === 'ja' ? /<ims-pc-demo\b/ : /id="imsDemoRoot"/);
     assert.doesNotMatch(liveProduct,/<form[^>]+stripe|data-buy/);
     assert.doesNotMatch(html,/demo\.html|buy-button|stripe|checkout\.html|data-buy/);
+  });
+}
+
+for (const [dir, locale, daily, custom, audience, scope] of [
+  ['ja/', 'ja', 'そのまま使う', '自社向けに作る', '飲食店', '業務フロー'],
+  ['', 'en', 'Use IMS as it comes', 'Build your own app', 'restaurants', 'workflows'],
+  ['zh/', 'zh-CN', '直接使用', '开发企业自用应用', '餐饮店', '业务流程']
+]) {
+  test(`${locale}: catalog separates monthly use and customization, preserves URLs and keeps checkout closed`, async () => {
+    const source = await readFile(path.join(root,dir,'ims.html'),'utf8');
+    const canonical = 'https://kale1205.github.io/fde-site/' + dir + 'ims.html';
+    assert.ok(source.includes(`<link rel="canonical" href="${canonical}">`));
+    assert.ok(source.includes(`<meta property="og:url" content="${canonical}">`));
+    for (const [lang,prefix] of [['ja','ja/'],['en',''],['zh-CN','zh/'],['x-default','']]) {
+      assert.ok(source.includes(`hreflang="${lang}" href="https://kale1205.github.io/fde-site/${prefix}ims.html"`));
+    }
+    const graph=JSON.parse(source.match(/application\/ld\+json">\s*([\s\S]*?)<\/script>/)[1])['@graph'];
+    const app=graph.find(x=>x['@type']==='SoftwareApplication');
+    assert.equal(app.url,canonical);
+    assert.equal(app.description,source.match(/name="description" content="([^"]+)"/)[1]);
+    assert.ok(source.includes(`property="og:description" content="${app.description}"`));
+    assert.doesNotMatch(app.audience.audienceType,/^(?:Small businesses|小規模企業|小型企业)$/i);
+    const cards=source.split('<article class="ims-choice">').slice(1).map(s=>s.split('</article>')[0]);
+    for (const term of [daily,audience,'Updates','href="#license"']) assert.ok(cards[0].includes(term),term);
+    for (const term of [custom,scope,'License Plus','href="#license-plus"']) assert.ok(cards[1].includes(term),term);
+    const plus=source.split('class="ims-plan" id="license-plus">')[1].split('</article>')[0];
+    assert.match(plus,/href="contact\.html#contactForm"/);
+    assert.match(plus,/Baked Kale.*(?:未定|undecided|尚未确定)/);
+    assert.match(plus,/href="license\.html#comparison"/);
+    assert.doesNotMatch(source,/href="(?:[^"]*stripe\.com|order\.html)|data-buy|href="checkout/);
+    const contact=await readFile(path.join(root,dir,'contact.html'),'utf8');
+    assert.match(contact,/<form id="contactForm"/);
+    for(const id of ['license-external-developer','no-redistribution','license-security-responsibility','updates-managed']){
+      const answer=contact.split(`id="faq-answer-${id}">`)[1].split('</div>')[0];
+      assert.match(answer,/未定|undecided|尚未确定/,id);
+    }
+    assert.ok(contact.includes(audience));
+    assert.match(contact.split('id="faq-answer-license-customization">')[1].split('</div>')[0], /Baked Kale/);
   });
 }

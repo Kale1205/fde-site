@@ -38,8 +38,13 @@ for(const prefix of ['', 'ja/', 'zh/']){
     assert.equal((page.match(/class="order-product"/g)||[]).length,2);
     for(const file of ['ims-license-update.webp','ims-license-plus-customize.webp'])assert.ok(page.includes(file));
     for(const price of (prefix==='ja/'?['初月無料','¥99,800','¥4,900']:['$699','$31']))assert.ok(page.includes(price));
-    for(const plan of home.match(/<div class="plan-top">[\s\S]*?<\/div>/g))assert.ok(page.includes(plan.match(/<p>([^<]+)<\/p>/)[1]));
-    assert.match(page,/2027|2027年/);assert.match(page,/1月1日|January 1/);
+    for(const key of ['license','plus']) {
+      const price=source=>source.split('<!-- Plan price '+key+' -->')[1].split('<!-- End plan price '+key+' -->')[0].match(/<strong class="(?:plan-price|order-product-price)">([^<]+)/)[1];
+      assert.equal(price(home),price(page));
+      const name=key==='license'?'IMS License':'IMS License Plus';
+      assert.ok(home.includes('class="ims-name">'+name+'</p>') && page.includes('>'+name+'</h2>'));
+    }
+    assert.match(page, /(?:January 2027|2027年1月)<\/p>/);
     assert.match(page,/<ol class="order-process-rail">/);assert.equal((page.match(/class="order-step-icon"/g)||[]).length,3);
     assert.match(page,/License Agreement \/ EULA/);
     assert.doesNotMatch(page,/<form|stripe\.com|order\.js|customer\.js|希望する場合|opt-in|追加オプション|候选价格/);

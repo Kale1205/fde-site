@@ -16,7 +16,7 @@
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IMS Inventory Software | Baked Kale FDE</title>
-<meta name="description" content="Build on a working inventory system with IMS source-code License Plus. Compare planned licenses, explore the demo, and shape a system around your team. In development.">
+<meta name="description" content="Compare IMS License, monthly inventory software with Updates for restaurants and small businesses, and IMS License Plus, source code for an in-house app. In development for Windows.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#073e2c">
 <link rel="canonical" href="https://kale1205.github.io/fde-site/ims.html">
@@ -27,7 +27,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Baked Kale FDE">
 <meta property="og:title" content="IMS Inventory Software | Baked Kale FDE">
-<meta property="og:description" content="Build on a working inventory system with IMS source-code License Plus. Compare planned licenses, explore the demo, and shape a system around your team. In development.">
+<meta property="og:description" content="Compare IMS License, monthly inventory software with Updates for restaurants and small businesses, and IMS License Plus, source code for an in-house app. In development for Windows.">
 <meta property="og:url" content="https://kale1205.github.io/fde-site/ims.html">
 
 
@@ -79,7 +79,7 @@
       "applicationCategory": "BusinessApplication",
       "applicationSubCategory": "Inventory management software",
       "creativeWorkStatus": "In development",
-      "description": "Inventory management software in development from Baked Kale FDE for small businesses moving from paper, spreadsheets, or an existing system.",
+      "description": "Compare IMS License, monthly inventory software with Updates for restaurants and small businesses, and IMS License Plus, source code for an in-house app. In development for Windows.",
       "featureList": [
         "Inventory list and search",
         "Receive stock",
@@ -88,7 +88,7 @@
       ],
       "audience": {
         "@type": "BusinessAudience",
-        "audienceType": "Small businesses"
+        "audienceType": "Businesses seeking ready-to-use inventory software or a starting point for an in-house app"
       },
       "provider": {
         "@id": "https://kale1205.github.io/fde-site/#organization"

@@ -1,4 +1,4 @@
-import {pricePanel,planTerms,updatesDetails} from './campaign_prices.mjs';
+import {productIntro, productPlans} from './ims_product_choices.mjs';
 import {withV14Presentation} from './v14_presentation.mjs';
 // Canonical brand entrance (index.html) and the independent IMS catalog (ims.html).
 // Every input comes from editable, checked-in source; neither generator reads its target.
@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {withPublicPresentation} from './public_presentation.mjs';
 import {withSharedImage} from './social_share_metadata.mjs';
+import {launchMonthJa, releaseCopy} from './release_notice_policy.mjs';
 import {renderQuietPreview} from './build_quiet_form_preview.mjs';
 import {approvedHeadPrefix} from './approved_head_prefix.mjs';
 import {withSiteTabIcon} from './site_tab_icon.mjs';
@@ -23,9 +24,10 @@ const scriptJSON = object => JSON.stringify(object,null,2).replaceAll('<','\\u00
 async function renderJapaneseProduct() {
   const source = await readFile(new URL('./templates/v11/product-ja.html.inc', import.meta.url), 'utf8');
   return withSharedImage(source.replaceAll('{{build}}', await build())
-    .replace('{{licensePrice}}',pricePanel('license','ja','ims'))
-    .replace('{{plusPrice}}',pricePanel('plus','ja','ims'))
-    .replace('{{planTerms}}',planTerms('ja')+'\n'+updatesDetails('ja')));
+    .replace('{{releaseTarget}}',releaseCopy.ja.date)
+    .replace('{{launchMonth}}',launchMonthJa)
+    .replace('{{productIntro}}', productIntro('ja'))
+    .replace('{{productPlans}}', productPlans('ja')));
 }
 export async function renderBrandEntrance(locale) {
   const {dir,lang}=settings(locale), prefix=dir?'../':'';
@@ -47,7 +49,17 @@ export async function renderBrandEntrance(locale) {
   return withSharedImage(markup.replace(/\{\{(\w+)\}\}/g,(_,key)=>{if(!Object.hasOwn(tokens,key))throw Error('Unknown entrance token '+key);return tokens[key]}));
 }
 export async function renderImsProduct(locale) {
-  return locale === 'ja' ? renderJapaneseProduct() : withV14Presentation(settings(locale).dir+'ims.html', await renderClassicImsProduct(locale));
+  if (locale === 'ja') return renderJapaneseProduct();
+  // Preserve the language-specific header, release notice and sample demo.
+  const page = await renderClassicImsProduct(locale);
+  const start = page.indexOf('<h1 id="hero-title">');
+  const plans = page.indexOf('<section class="quiet-plans ', start);
+  const title = page.indexOf('<h2 class="quiet-heading" id="plan-title">', plans);
+  const end = page.indexOf('</section>', title);
+  if (start < 0 || plans <= start || title <= plans || end <= title) throw Error('Missing IMS catalog sections');
+  const catalog = page.slice(0,start) + productIntro(locale) + '\n</div>\n</section>\n' +
+    page.slice(plans,title) + productPlans(locale) + '\n' + page.slice(end);
+  return withV14Presentation(settings(locale).dir+'ims.html', catalog);
 }
 
 // The order and customer generators share the original catalog's header and pricing table.

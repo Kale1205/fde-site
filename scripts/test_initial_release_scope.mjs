@@ -10,6 +10,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const {execFileSync}=await beforeV8Module('scripts/reviewed_snapshot_test_helpers.mjs');
+import {releaseCopy} from './release_notice_policy.mjs';
 import {applyApprovedInitialReleaseScope, initialReleaseCopy, initialScopeFaqAnswers} from './initial_release_copy.mjs';
 import {normalizeHistoricalPresentation as normalizeAssetBuildKeys} from './approved_motion_test_helpers.mjs';
 const {applyApprovedMultilingualContent}=await beforeV8Module('scripts/multilingual_content_copy.mjs');
@@ -43,16 +44,28 @@ for (const file of pages) {
   });
 }
 
+test('Japanese IMS FAQ explains the launch target, trial availability and first month pricing together', () => {
+  const html = read('ja/ims.html');
+  const answer = html.match(/<summary>今すぐ購入や試用はできますか？<\/summary><p>([^<]+)<\/p>/)?.[1];
+  assert.ok(answer, 'purchase and trial FAQ must have an answer');
+  assert.match(answer, /購入や試用はできません/);
+  assert.match(answer, /2027年1月の発売を目標/);
+  assert.match(answer, /体験版の提供予定はありません/);
+  assert.match(answer, /IMS License.*発売後の契約初月を無料/);
+});
+
 for (const [locale,prefix] of [['en',''],['ja','ja/'],['zh','zh/']]) {
   const copy = initialReleaseCopy[locale];
-  test(locale + ': January 1, 2027 is a target on the purchase surfaces, not a fixed promise', () => {
+  test(locale + ': purchase surfaces show the target month without a specific launch day', () => {
+    const target = releaseCopy[locale].date;
+    assert.match(target, /(?:January 2027|2027年1月)$/);
     for (const page of ['ims','license','order','quiet-form']) {
       const html = read(prefix + page + '.html');
-      assert.ok(html.includes(copy.date));
-      assert.doesNotMatch(html, /November 1, 2026|2026年11月1日|2026年11月1日/);
+      assert.equal(html.split(target).length, 2, page);
+      assert.doesNotMatch(html, /November 1, 2026|2026年11月1日|January \d+, 2027|2027年1月\d+日|2027-01-\d{2}/);
     }
     for (const page of ['index','goals','contact','customer']) {
-      assert.ok(!read(prefix + page + '.html').includes(copy.date), 'no extra release notices');
+      assert.ok(!read(prefix + page + '.html').includes(target), 'no extra release notices');
     }
   });
   test(locale + ': visible terms and order copy explain Windows-only launch support, later iOS/iPadOS plans, unsupported macOS and restore gate', () => {

@@ -1,0 +1,120 @@
+// The three public catalogs share these two product paths. Keep the original
+// preview table separate: the closed order preview still consumes its rows.
+import {pricePanel, planTerms, updatesDetails} from './campaign_prices.mjs';
+
+const copy = {
+  ja: {
+    title: '在庫管理ソフト IMS',
+    intro: 'そのまま使う。自社向けに作る。',
+    plans: '使い方に合わせて選ぶ',
+    availability: 'IMS（Inventory Management System）は開発中です。初回はWindows向けです。どちらの商品にもアプリの操作手順書を提供する予定です。',
+    license: {
+      purpose: 'そのまま使う',
+      audience: '飲食店や小規模事業者の方へ。完成したソフトで、日々の入出庫や在庫を管理。',
+      label: '月額制・Updates込み', link: '機能と料金を見る',
+      heading: '日々の在庫管理を、<wbr>もっとシンプルに',
+      body: '在庫一覧から商品を検索し、入庫・出庫を記録。在庫が不足している商品も確認できる予定です。',
+      scope: '契約期間中はUpdatesを含む月額料金で利用できます。ソースコードの提供はありません。',
+      action: '利用条件を確認する',
+    },
+    plus: {
+      purpose: '自社向けに作る',
+      audience: '自社の在庫管理アプリを作りたい企業へ。IMSのソースコードを土台に、業務フローに合わせて改修。',
+      label: 'ソースコード・社内改修権付き（予定）', link: '自社向けの開発について見る',
+      heading: '自社開発は、<wbr>ゼロからじゃなくていい',
+      body: '在庫一覧の画面や入出庫の入力項目を、自社の業務フローに合わせて改修できるよう、ソースコードと技術資料を提供する予定です。',
+      scope: '社内向けの改修権を含む買い切りのライセンスです。Baked Kaleによる受託改修・保守の提供範囲は未定です。',
+      action: '導入・改修について相談する', terms: 'License Plusの利用条件を見る',
+    },
+  },
+  en: {
+    title: 'IMS inventory software',
+    intro: 'Use IMS as it comes or build your own inventory app.',
+    plans: 'Choose how you’ll use IMS',
+    availability: 'IMS (Inventory Management System) is in development for Windows. We plan to include an app user guide with both products.',
+    demo: 'Explore the sample workflow',
+    license: {
+      purpose: 'Use IMS as it comes',
+      audience: 'For restaurants and small businesses that want ready-to-use software to track stock and record daily movements.',
+      label: 'Monthly subscription with Updates', link: 'See features and pricing',
+      heading: 'Simplify daily stock checks',
+      body: 'Find a product in the inventory list, record incoming and outgoing stock, and see which items are running low.',
+      scope: 'Your subscription covers access to IMS and Updates. Source code is not included.',
+      action: 'Review License terms',
+    },
+    plus: {
+      purpose: 'Build your own app',
+      audience: 'For companies that want to start with the IMS source code and tailor an inventory app to their workflows.',
+      label: 'Source code and internal modification rights planned', link: 'Explore in-house development',
+      heading: 'Start with the IMS source code',
+      body: 'Adapt the inventory screen and stock entry fields to match the way your team works. We plan to supply the source code and technical documentation.',
+      scope: 'One-time purchase for internal customization. The scope of any custom development or maintenance by Baked Kale is still undecided.',
+      action: 'Ask about adoption and customization', terms: 'Review License Plus terms',
+    },
+  },
+  zh: {
+    title: 'IMS 库存管理软件',
+    intro: '直接使用成品，或开发适合自己企业的应用。',
+    plans: '根据使用目的选择产品',
+    availability: 'IMS（Inventory Management System）正在开发中，首个版本计划面向 Windows。两款产品均计划提供应用操作手册。',
+    demo: '查看示例操作流程',
+    license: {
+      purpose: '直接使用',
+      audience: '适合餐饮店和小型企业。使用现成的软件管理日常库存，记录入库和出库。',
+      label: '按月订阅，包含 Updates', link: '查看功能与价格',
+      heading: '让日常库存管理更简单',
+      body: '在库存列表中搜索商品，记录入库和出库，并查看哪些商品库存不足。',
+      scope: '订阅期内可使用 IMS 并获得 Updates 更新服务。不提供源代码。',
+      action: '查看使用条款',
+    },
+    plus: {
+      purpose: '开发企业自用应用',
+      audience: '适合希望自行开发库存管理应用的企业。以 IMS 源代码为基础，按自己的业务流程进行修改。',
+      label: '计划提供源代码和企业内部修改权', link: '了解企业内部开发',
+      heading: '无需从零开始开发',
+      body: '例如，可根据企业的业务流程调整库存列表界面和出入库的输入字段。计划提供源代码和技术文档。',
+      scope: '一次性购买，供企业内部修改使用。Baked Kale 是否提供委托开发和维护服务及其服务范围尚未确定。',
+      action: '咨询引入与定制开发', terms: '查看 License Plus 使用条款',
+    },
+  },
+};
+
+const keys = ['license', 'plus'];
+const name = key => key === 'license' ? 'IMS License' : 'IMS License Plus';
+const target = key => key === 'license' ? 'license' : 'license-plus';
+const link = (href, label, style) => `<a class="ims-${style}" href="${href}">${label}<span aria-hidden="true"> →</span></a>`;
+
+export function productIntro(locale) {
+  const c = copy[locale], prefix = locale === 'en' ? '' : '../';
+  const cards = keys.map(key => {
+    const item = c[key];
+    const icon = key === 'license' ? 'ims-license-update' : 'ims-license-plus-customize';
+    return `<article class="ims-choice">
+<img src="${prefix}assets/${icon}.webp" alt="" width="960" height="960" fetchpriority="high">
+<div class="ims-caption"><p class="ims-name">${name(key)}</p><h2>${item.purpose}</h2></div>
+<p>${item.audience}</p><p class="ims-label">${item.label}</p>
+${link('#'+target(key),item.link,'jump')}
+</article>`;
+  });
+  return `<div class="ims-intro"><h1 id="hero-title">${c.title}</h1><p>${c.intro}</p></div>
+<div class="ims-choices">${cards.join('\n')}</div>
+<p class="ims-availability">${c.availability}${c.demo ? ' '+link('#motion-demo',c.demo,'jump') : ''}</p>`;
+}
+
+export function productPlans(locale) {
+  const c = copy[locale];
+  const cards = keys.map(key => {
+    const item = c[key], plus = key === 'plus';
+    return `<article class="ims-plan" id="${target(key)}">
+<header><p class="ims-name">${name(key)}</p><h3>${item.heading}</h3></header>
+<p>${item.body}</p><p class="ims-scope">${item.scope}</p>
+${pricePanel(key,locale,'ims')}
+${link(plus ? 'contact.html#contactForm' : 'license.html?plan=license#comparison',item.action,'action')}
+${plus ? link('license.html#comparison',item.terms,'terms') : ''}
+</article>`;
+  });
+  return `<h2 class="quiet-heading" id="plan-title">${c.plans}</h2>
+<div class="ims-options">${cards.join('\n')}</div>
+${planTerms(locale)}
+${updatesDetails(locale)}`;
+}

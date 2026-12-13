@@ -31,8 +31,8 @@
 }
 </style>
 
-<title>IMS｜小規模事業者向けの在庫管理ソフト | Baked Kale</title>
-<meta name="description" content="IMSは小規模事業者向けに開発中の在庫管理ソフトです。初回はWindows向けを予定。在庫一覧・検索、入出庫記録、在庫不足の確認、月額制と買い切りの2つのプランを紹介します。">
+<title>在庫管理ソフト IMS｜月額利用と自社向け開発 | Baked Kale</title>
+<meta name="description" content="飲食店などでそのまま使える月額制のIMS Licenseと、ソースコードをもとに社内向けに改修できるIMS License Plusを比較。初回はWindows向けに開発中です。">
 <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://kale1205.github.io/fde-site/ja/ims.html">
   <link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/ims.html">
@@ -46,8 +46,8 @@
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Baked Kale FDE">
-<meta property="og:title" content="IMS｜小規模事業者向けの在庫管理ソフト | Baked Kale">
-<meta property="og:description" content="IMSは小規模事業者向けに開発中の在庫管理ソフトです。初回はWindows向けを予定。在庫一覧・検索、入出庫記録、在庫不足の確認、月額制と買い切りの2つのプランを紹介します。">
+<meta property="og:title" content="在庫管理ソフト IMS｜月額利用と自社向け開発 | Baked Kale">
+<meta property="og:description" content="飲食店などでそのまま使える月額制のIMS Licenseと、ソースコードをもとに社内向けに改修できるIMS License Plusを比較。初回はWindows向けに開発中です。">
 <meta property="og:url" content="https://kale1205.github.io/fde-site/ja/ims.html">
 
 
@@ -81,7 +81,7 @@
     {
       "@type": "WebPage",
       "@id": "https://kale1205.github.io/fde-site/ja/ims.html#webpage",
-      "name": "IMS｜小規模事業者向けの在庫管理ソフト | Baked Kale",
+      "name": "在庫管理ソフト IMS｜月額利用と自社向け開発 | Baked Kale",
       "url": "https://kale1205.github.io/fde-site/ja/ims.html",
       "inLanguage": "ja",
       "isPartOf": {
@@ -95,11 +95,11 @@
       "@type": "SoftwareApplication",
       "@id": "https://kale1205.github.io/fde-site/#fde-ims",
       "name": "IMS",
-      "url": "https://kale1205.github.io/fde-site/",
+      "url": "https://kale1205.github.io/fde-site/ja/ims.html",
       "applicationCategory": "BusinessApplication",
       "applicationSubCategory": "在庫管理ソフト",
       "creativeWorkStatus": "開発中",
-      "description": "IMSは小規模事業者向けに開発中の在庫管理ソフトです。初回はWindows向けを予定。在庫一覧・検索、入出庫記録、在庫不足の確認、月額制と買い切りの2つのプランを紹介します。",
+      "description": "飲食店などでそのまま使える月額制のIMS Licenseと、ソースコードをもとに社内向けに改修できるIMS License Plusを比較。初回はWindows向けに開発中です。",
       "featureList": [
         "在庫一覧と検索",
         "入庫記録",
@@ -108,7 +108,7 @@
       ],
       "audience": {
         "@type": "BusinessAudience",
-        "audienceType": "小規模企業"
+        "audienceType": "在庫管理ソフトの利用または自社向け開発を検討する事業者"
       },
       "provider": {
         "@id": "https://kale1205.github.io/fde-site/#organization"
@@ -192,29 +192,17 @@
 <main id="main-content">
 <section class="quiet-hero" id="product" aria-labelledby="hero-title">
 <div class="section-frame">
-<p class="release-line" data-release-notice><span aria-hidden="true">—</span><span>発売目標：2027年1月1日<span class="release-availability">現在は購入できません。</span></span></p>
-<div class="na6-hero-heading"><h1 id="hero-title"><span>小規模事業者向け、</span><span><span class="na6-keep">在庫管理ソフトIMS</span></span></h1><div class="sculpture-pair">
-<figure><img class="sculpture" src="../assets/ims-license-update.webp" alt="" width="960" height="960" fetchpriority="high"><figcaption><h2><span>IMS</span> <span>License</span></h2><p>月額制で、更新もおまかせ。</p></figcaption></figure>
-<figure><img class="sculpture" src="../assets/ims-license-plus-customize.webp" alt="" width="960" height="960" fetchpriority="high"><figcaption><h2><span>IMS</span> <span>License Plus</span></h2><p>自分で変えて、自社だけのアプリへ。</p></figcaption></figure>
-</div></div><p class="quiet-lead">IMS（Inventory Management System）は、紙やExcelでの在庫管理を見直したい小規模事業者向けです。在庫一覧・検索、入庫・出庫記録、在庫不足の確認をひとつにまとめた、開発中のソフトです。初回はWindows向けを予定しています。</p><p class="quiet-lead">自社開発は、 ゼロからじゃなくていい。</p>
-<div class="quiet-actions"><a class="button" href="#license-plus">ソースコード付きプランを見る <span aria-hidden="true">→</span></a></div>
+<p class="release-line" data-release-notice><span aria-hidden="true">—</span><span>{{releaseTarget}}<span class="release-availability">現在は購入できません。</span></span></p>
+{{productIntro}}
 <section class="ims-cm-v9 ims-cm-v9-product" aria-labelledby="own-title"><h2 id="own-title">自社開発は、ゼロからじゃなくていい。</h2><figure><ims-pc-demo class="ims-cm-v9-embed" aria-hidden="true"></ims-pc-demo><figcaption>IMS 紹介CM（画面イメージ）。 据え置きPCでホーム、購買・在庫分析、在庫マップ、編集を紹介。架空データです。</figcaption></figure></section>
 
 </div>
 </section>
 <section class="quiet-plans section-frame" id="plans" aria-labelledby="plan-title">
-<h2 class="quiet-heading" id="plan-title">出発点は2つ</h2>
-<table class="quiet-comparison"><caption class="visually-hidden">製品の比較</caption>
-<thead><tr><th scope="col"><div class="plan-top"><img class="comparison-sculpture" src="../assets/ims-license-update.webp" alt="" width="960" height="960" loading="lazy"><h3><span>IMS</span> <span>License</span></h3><p>はじめる、整える、使い続ける。</p>{{licensePrice}}<a href="license.html?plan=license#comparison">条件を確認 <span aria-hidden="true">→</span></a></div></th>
-<th scope="col" id="license-plus"><div class="plan-top"><img class="comparison-sculpture" src="../assets/ims-license-plus-customize.webp" alt="" width="960" height="960" loading="lazy"><h3><span>IMS</span> <span>License Plus</span></h3><p>見える、変えられる、育てていける。</p>{{plusPrice}}<a href="license.html#comparison">条件を確認 <span aria-hidden="true">→</span></a></div></th></tr></thead>
-<tbody><tr><td><span aria-hidden="true">✓</span>月額制</td><td><span aria-hidden="true">✓</span>買い切り</td></tr>
-<tr><td><span aria-hidden="true">—</span>ソースコードなし</td><td><span aria-hidden="true">✓</span>ソースコード一式</td></tr>
-<tr><td><span aria-hidden="true">—</span>社内向け改変なし</td><td><span aria-hidden="true">✓</span>社内向け改変</td></tr>
-<tr><td><span aria-hidden="true">✓</span>Updates込み<br>当社が更新・管理</td><td><span aria-hidden="true">—</span>当社Updates対象外<br>購入者が更新・管理</td></tr></tbody></table>
-{{planTerms}}
+{{productPlans}}
 </section>
 <section class="section-frame" id="ims-faq" aria-labelledby="ims-faq-title">
-<h2 id="ims-faq-title">IMSのよくある質問</h2><div class="na4-faq"><details><summary>IMSはどんな事業者向けですか？</summary><p>紙やExcelなどで管理している在庫を見直したい、小規模事業者向けです。在庫一覧・検索、入庫・出庫の記録、在庫不足の確認をひとつのソフトにまとめる予定です。</p></details><details><summary>どの端末で使えますか？</summary><p>初回はWindows向けのインストール型アプリを予定しています。対応するWindowsのバージョンと動作要件は、販売開始前にご案内します。</p></details><details><summary>月額制と買い切りの違いは何ですか？</summary><p>Licenseは初月無料、2か月目から月額4,900円（税込）です。契約期間中はIMSを利用でき、Updatesも含まれます。買い切りのLicense Plusにはソースコードが含まれ、購入者が更新・管理を行います。詳しくは<a href="license.html">ライセンスと利用条件</a>をご確認ください。</p></details><details><summary>今すぐ購入や試用はできますか？</summary><p>正式版は開発中で、購入受付はありません。</p></details></div></section>
+<h2 id="ims-faq-title">IMSのよくある質問</h2><div class="na4-faq"><details><summary>どちらの商品が自社に合いますか？</summary><p>飲食店などで完成した在庫管理ソフトをそのまま使いたい方にはIMS License、ソースコードをもとに自社向けのアプリを開発したい方にはIMS License Plusが向いています。どちらにもアプリの操作手順書を提供する予定です。</p></details><details><summary>Excelの在庫表を直接取り込めますか？</summary><p>IMSの初回版では、商品情報と現在の在庫数をCSVから取り込める予定です。Excelの在庫表はCSV形式で保存してから取り込みます。過去の入出庫履歴は対象外です。<br>移行支援や代行は行いません。<br>アプリの操作手順書に沿って、ご自身で移行してください。<br><a href="contact.html">製品について問い合わせる</a></p></details><details><summary>どの端末で使えますか？</summary><p>初回はWindows向けのインストール型アプリを予定しています。対応するWindowsのバージョンと動作要件は、販売開始前にご案内します。</p></details><details><summary>自社の業務に合わせて改修できますか？</summary><p>IMS License Plusでは、社内向けに画面や入力項目、入出庫の流れを変更できる予定です。Baked Kaleによる受託改修や保守の提供範囲は未定です。</p></details><details><summary>月額制と買い切りの違いは何ですか？</summary><p>Licenseは初月無料、2か月目から月額4,900円（税込）です。契約期間中はIMSを利用でき、Updatesも含まれます。買い切りのLicense Plusにはソースコードが含まれ、購入者が更新・管理を行う予定です。詳しくは<a href="license.html">ライセンスと利用条件</a>をご確認ください。</p></details><details><summary>今すぐ購入や試用はできますか？</summary><p>現在、IMSの購入や試用はできません。{{launchMonth}}の発売を目標に開発中で、体験版の提供予定はありません。月額制のIMS Licenseは、発売後の契約初月を無料とする予定です。</p></details></div></section>
 </main>
 <footer class="site-footer section-frame"><a class="v6-footer-brand" href="./" aria-label="Baked Kale ホーム"><img src="../assets/bakedkale-character-intact.png" width="48" height="48" alt=""><span aria-hidden="true">Baked Kale</span></a><nav class="footer-nav" aria-label="フッターナビゲーション"><a href="./">トップ</a><a href="ims.html" data-ims-destination aria-current="page">IMS・FDE製品</a><a href="lp/" data-lp-destination>広告・LP制作</a><a href="goals.html">概要</a><a href="contact.html">お問い合わせ</a></nav><small>© 2026 Baked Kale FDE</small></footer>
 </div>

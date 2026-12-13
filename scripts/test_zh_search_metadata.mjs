@@ -17,7 +17,7 @@ const read=file=>readFileSync(new URL(file,root),'utf8');
 // This PR must only change the three reviewed Chinese metadata values.
 const baseline=file=>execFileSync('git',['show',`8e66ae7baece27e7ad75678ee3b8416a27ffae3c:${file}`],{cwd:root,encoding:'utf8'});
 const descriptions={
- 'zh/index.html':'了解开发中的 IMS 库存管理软件及 License、License Plus 两种产品，比较使用条件，并通过浏览器演示体验基本库存流程。',
+ 'zh/index.html':'比较两款开发中的产品。IMS License 适合餐饮店等企业直接使用，按月订阅并包含更新。IMS License Plus 计划提供源代码，方便企业按业务流程开发自用应用。首个版本面向 Windows。',
  'zh/license.html':'比较开发中的 IMS License 与 License Plus：了解使用权、源代码范围、维护责任、使用限制及价格状态。'
 };
 for(const [file,copy] of Object.entries(descriptions)){

@@ -16,7 +16,7 @@
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IMS 库存管理软件｜Baked Kale FDE</title>
-<meta name="description" content="了解开发中的 IMS 库存管理软件及 License、License Plus 两种产品，比较使用条件，并通过浏览器演示体验基本库存流程。">
+<meta name="description" content="比较两款开发中的产品。IMS License 适合餐饮店等企业直接使用，按月订阅并包含更新。IMS License Plus 计划提供源代码，方便企业按业务流程开发自用应用。首个版本面向 Windows。">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#073e2c">
 <link rel="canonical" href="https://kale1205.github.io/fde-site/zh/ims.html">
@@ -28,7 +28,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Baked Kale FDE">
 <meta property="og:title" content="IMS 库存管理软件｜Baked Kale FDE">
-<meta property="og:description" content="了解开发中的 IMS 库存管理软件及 License、License Plus 两种产品，比较使用条件，并通过浏览器演示体验基本库存流程。">
+<meta property="og:description" content="比较两款开发中的产品。IMS License 适合餐饮店等企业直接使用，按月订阅并包含更新。IMS License Plus 计划提供源代码，方便企业按业务流程开发自用应用。首个版本面向 Windows。">
 <meta property="og:url" content="https://kale1205.github.io/fde-site/zh/ims.html">
 
 
@@ -62,7 +62,7 @@
     {
       "@type": "WebPage",
       "@id": "https://kale1205.github.io/fde-site/zh/ims.html#webpage",
-      "name": "IMS Inventory Software | Baked Kale FDE",
+      "name": "IMS 库存管理软件｜Baked Kale FDE",
       "url": "https://kale1205.github.io/fde-site/zh/ims.html",
       "inLanguage": "zh-CN",
       "isPartOf": {
@@ -76,20 +76,20 @@
       "@type": "SoftwareApplication",
       "@id": "https://kale1205.github.io/fde-site/#fde-ims",
       "name": "IMS",
-      "url": "https://kale1205.github.io/fde-site/",
+      "url": "https://kale1205.github.io/fde-site/zh/ims.html",
       "applicationCategory": "BusinessApplication",
-      "applicationSubCategory": "Inventory management software",
+      "applicationSubCategory": "库存管理软件",
       "creativeWorkStatus": "开发中",
-      "description": "Inventory management software in development from Baked Kale FDE for small businesses moving from paper, spreadsheets, or an existing system.",
+      "description": "比较两款开发中的产品。IMS License 适合餐饮店等企业直接使用，按月订阅并包含更新。IMS License Plus 计划提供源代码，方便企业按业务流程开发自用应用。首个版本面向 Windows。",
       "featureList": [
-        "Inventory list and search",
-        "Receive stock",
-        "Ship stock",
-        "Low-stock status"
+        "库存列表与搜索",
+        "入库记录",
+        "出库记录",
+        "库存不足提示"
       ],
       "audience": {
         "@type": "BusinessAudience",
-        "audienceType": "Small businesses"
+        "audienceType": "希望直接使用库存管理软件或自行开发内部应用的企业"
       },
       "provider": {
         "@id": "https://kale1205.github.io/fde-site/#organization"

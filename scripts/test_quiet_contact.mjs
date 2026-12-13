@@ -60,3 +60,48 @@ test('Contact materials are scoped and reuse supplied logo and library icon',()=
   assert.match(css,/prefers-reduced-motion: reduce/);
   assert.match(read('assets/phosphor-icons-LICENSE.txt'),/Copyright \(c\) 2023 Phosphor Icons/);
 });
+
+const importFAQ=JSON.parse(read('content/faq-content.json')).faq.find(i=>i.id==='inventory-adoption-migration-fit');
+const importCopy=[
+  {locale:'ja',prefix:'ja/',plan:/初回版.*予定/,scope:/商品情報と現在の在庫数/,conversion:/Excelの在庫表はCSV形式で保存/,history:/過去の入出庫履歴は対象外/,policy:/移行支援や代行は行いません/,guide:/アプリの操作手順書に沿って、ご自身で移行/,obsolete:/移行を相談|移行について相談|取り込める項目は未定|移せるかは未定|支援をご希望/},
+  {locale:'en',prefix:'',plan:/plan to support CSV imports.*first release/,scope:/product details and current stock levels/,conversion:/Save Excel spreadsheets as CSV files/,history:/exclude stock movement history/,policy:/do not provide migration assistance/,guide:/app’s user guide to import your data yourself/,obsolete:/Migration Questions|help with migration|not yet confirmed|moving to IMS/},
+  {locale:'zh-CN',prefix:'zh/',plan:/首个版本计划支持/,scope:/商品信息和当前库存数量/,conversion:/Excel，请先将库存表另存为 CSV/,history:/不支持导入历史出入库记录/,policy:/不提供数据迁移协助或代办服务/,guide:/操作手册自行迁移数据/,obsolete:/迁移咨询|迁移至 IMS|字段尚未确定|如需迁移/}
+];
+
+test('The first IMS release plans CSV import of product details and current stock only',()=>{
+  for(const {locale,prefix,plan,scope,conversion,history,obsolete} of importCopy) {
+    const html=read(prefix+'contact.html');
+    const snippets=[
+      html.match(/<meta name="description" content="([^"]+)"/)[1],
+      html.match(/<meta property="og:description" content="([^"]+)"/)[1],
+      html.match(/<\/h1><span>([^<]+)<\/span>/)[1],
+      importFAQ.answer[locale]
+    ];
+    for(const text of snippets) {
+      for(const marker of [plan,scope,conversion,/CSV/]) assert.match(text,marker);
+    }
+    assert.match(importFAQ.answer[locale],history);
+    assert.ok(importFAQ.keywords[locale].includes('CSV'));
+    assert.ok(html.includes('id="faq-answer-'+importFAQ.id+'">'+importFAQ.answer[locale]+'</div>'));
+    assert.doesNotMatch(html.match(/<head>[\s\S]*?<\/head>/)[0]+html.match(/<h1>.*?<\/span>/)[0]+importFAQ.answer[locale],obsolete);
+  }
+  const product=read('ja/ims.html').split('id="ims-faq"')[1].split('</section>')[0];
+  const entry=product.split('<details>').find(detail=>detail.startsWith('<summary>'+importFAQ.question.ja+'</summary>'));
+  assert.ok(entry);
+  const answer=entry.split('</details>')[0];
+  assert.ok(answer.replaceAll('<br>','').includes(importFAQ.answer.ja));
+  assert.match(answer,/<a href="contact\.html">製品について問い合わせる<\/a>/);
+  assert.doesNotMatch(answer,importCopy[0].obsolete);
+});
+
+test('Users follow the app guide themselves without migration assistance',()=>{
+  for(const {locale,prefix,policy,guide} of importCopy) {
+    const intro=read(prefix+'contact.html').match(/<\/h1><span>([^<]+)<\/span>/)[1];
+    const conditions=read(prefix+'license.html').split('<details id="conditions">')[1].split('</details>')[0];
+    for(const text of [intro,importFAQ.answer[locale],conditions]){
+      assert.match(text,policy);
+      assert.match(text,guide);
+    }
+    assert.doesNotMatch(conditions,/返金、移行|refunds, migration|退款、迁移/);
+  }
+});

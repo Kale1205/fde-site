@@ -16,7 +16,8 @@ const {applyW05BookNews}=await beforeV8Module('scripts/w05_book_news_test_helper
 import {readFaqMigrationFixture} from './faq_content_test_helpers.mjs';
 const {renderCurrentFaqFixture}=await beforeV8Module('scripts/faq_content_test_helpers.mjs');
 import {applyApprovedContinuingUsePolicy} from './updates_continuing_use_copy.mjs';
-import {applyApprovedInitialReleaseScope} from './initial_release_copy.mjs';
+import {applyApprovedInitialReleaseScope, initialReleaseCopy} from './initial_release_copy.mjs';
+import {releaseCopy} from './release_notice_policy.mjs';
 const {applyApprovedMultilingualContent}=await beforeV8Module('scripts/multilingual_content_copy.mjs');
 
 const root=new URL('../',import.meta.url);
@@ -38,7 +39,10 @@ for(const [locale,prefix] of [['en',''],['ja','ja/'],['zh-CN','zh/']]) {
     assert.doesNotMatch(html,/Ask about these terms|この条件について相談|咨询这些条件|<form|order\.js|stripe\.com|data-buy/);
     const head=s=>s.match(/<head>[\s\S]*?<\/head>/)[0];
     assert.equal(normalize(head(approved)),normalize(head(old)));
-    assert.equal(html.match(/<p class="license-note"[\s\S]*?<\/p>/)[0],scoped.match(/<p class="license-note"[\s\S]*?<\/p>/)[0]);
+    const key = locale === 'zh-CN' ? 'zh' : locale;
+    const note = source => source.match(/<p class="license-note"[\s\S]*?<\/p>/)[0];
+    const expectedNote = note(scoped).replace(initialReleaseCopy[key].date, releaseCopy[key].date);
+    assert.equal(note(html), expectedNote);
     assert.deepEqual(priorJapaneseUpdatesHtml(approved).match(/(?:¥|\$)\s?\d[\d,.]*|\d[\d,]*円/g),old.match(/(?:¥|\$)\s?\d[\d,.]*|\d[\d,]*円/g));
     assert.equal((html.match(/data-license-plan=/g)||[]).length,2);
   });

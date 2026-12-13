@@ -1,9 +1,11 @@
 // Build-time copy policy. Never controls checkout or changes product terms.
-import {initialReleaseCopy, applyApprovedInitialReleaseScope} from './initial_release_copy.mjs';
+import {applyApprovedInitialReleaseScope} from './initial_release_copy.mjs';
+// Current notices are month-only. The v8 migration retains its historical day.
+export const launchMonthJa = '2027年1月';
 export const releaseCopy = {
-  en: {date: initialReleaseCopy.en.date, unavailable: 'Not yet available for purchase.'},
-  ja: {date: initialReleaseCopy.ja.date, unavailable: '現在は購入できません。'},
-  zh: {date: initialReleaseCopy.zh.date, unavailable: '目前尚不可购买。'},
+  en: {date: 'Target launch: January 2027', unavailable: 'Not yet available for purchase.'},
+  ja: {date: `発売目標：${launchMonthJa}`, unavailable: '現在は購入できません。'},
+  zh: {date: '目标发布月份：2027年1月', unavailable: '目前尚不可购买。'},
 };
 
 export function removePurchaseStatusCopy(text) {
@@ -24,9 +26,11 @@ export function applyReleaseNoticePolicy(source, page) {
   const t=releaseCopy[key];
   source=applyApprovedInitialReleaseScope(`${key==='en'?'':key+'/'}${page}.html`,source);
   if(page==='license') {
-    if(source.includes('data-release-notice'))return source;
-    return source.replace('<p class="license-note">', `<p class="license-note" data-release-notice><strong>${t.date}。 ${t.unavailable}</strong><br>`)
-      .replace('January 1, 2027。', 'January 1, 2027.');
+    const notice = `<strong>${t.date}${key === 'en' ? '.' : '。'} ${t.unavailable}</strong>`;
+    if (source.includes('data-release-notice')) {
+      return source.replace(/(<p class="license-note" data-release-notice>)<strong>[^<]+<\/strong>/, '$1' + notice);
+    }
+    return source.replace('<p class="license-note">', `<p class="license-note" data-release-notice>${notice}<br>`);
   }
   if(page==='contact'||page==='news') {
     let html=source.replace(/\s*<article class="faq-item" data-faq-id="ims-sale-status">[\s\S]*?<\/article>/g, '');
