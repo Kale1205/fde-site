@@ -275,8 +275,13 @@ const assertInspectReturn=async target=>{
  await target.locator('#inspect').waitFor({state:'hidden'});
  if(await target.locator('.inspect-return-flight,.is-inspect-return-target').count())throw Error('Inspect return did not clean up');
 };
-const matte=await page.locator('.material-print').first().evaluate(node=>[getComputedStyle(node).backgroundColor,getComputedStyle(node.closest('body')).backgroundColor]);
-if(matte.join('|')!=='rgb(227, 230, 219)|rgb(232, 237, 226)')throw Error('Archive light matte changed '+matte);
+// Verify both the v14 dark default and the existing optional light palette.
+const assertArchiveTheme=async theme=>{
+ const colors=theme==='dark'?'rgb(241, 238, 229)|rgb(10, 38, 26)':'rgb(227, 230, 219)|rgb(232, 237, 226)';
+ const matte=await page.locator('.material-print').first().evaluate(node=>[document.body.dataset.theme,getComputedStyle(node).backgroundColor,getComputedStyle(document.body).backgroundColor]);
+ if(matte.join('|')!==theme+'|'+colors)throw Error('Archive '+theme+' matte changed '+matte);
+};
+await assertArchiveTheme('dark');
 await queueInspectReturnSample(page,hit);await page.keyboard.press('Escape');await assertInspectReturn(page);
 inspectMotion.push(await verifyPhotoInspectMotion(page));
 await page.emulateMedia({reducedMotion:'reduce'});await page.mouse.click(...hit);
@@ -284,8 +289,8 @@ if(!await page.locator('#inspect').isVisible())throw Error('Reduced-motion mater
 await page.locator('.close-inspect').click();
 if(await page.locator('#inspect').isVisible()||await page.locator('.inspect-return-flight').count())throw Error('Reduced-motion close animated');
 await page.emulateMedia({reducedMotion:'no-preference'});
-await page.locator('.theme').click();if(await page.locator('body').getAttribute('data-theme')!=='dark')throw Error('theme unavailable');
-await page.locator('.theme').click();
+await page.locator('.theme').click();await assertArchiveTheme('light');
+await page.locator('.theme').click();await assertArchiveTheme('dark');
 const beforeHash=await page.evaluate(()=>window.__fdePageLoading.started);
 const goStories=page.locator('.view-switch a[href="#works"]'),goArchive=page.locator('.view-switch a[href="#archive"]');
 const opaqueFlight=async target=>target.evaluate(async()=>{
