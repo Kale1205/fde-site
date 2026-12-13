@@ -8,7 +8,7 @@ const copy=[
   ['<dt>購入後3か月は含む</dt><dd class="sr-only">License Updates</dd></div><div><dt>4か月目以降</dt><dd>¥4,900/月（税込）</dd>','<dt>最初の3か月は含む</dt><dd class="sr-only">License Updates</dd></div><div><dt>4〜6か月目</dt><dd>¥4,900/月</dd></div><div><dt>7か月目以降</dt><dd>¥9,800/月</dd>'],
 ];
 const prior=(text,pairs=copy)=>pairs.reduce((s,[after,before])=>s.replaceAll(after,before),text);
-export const priorJapaneseUpdatesHtml=source=>/<html lang="ja">/.test(source)?prior(source):source;
+export const priorJapaneseUpdatesHtml=source=>/<html lang="ja"/.test(source)?prior(source):source;
 // Forward-only transform for comparisons that protect every live body byte.
 // A mismatch in the live page is never normalized away.
 const retailPages=new Set(['ja/index.html','ja/quiet-form.html','ja/order.html','ja/license.html']);

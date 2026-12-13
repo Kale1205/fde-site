@@ -22,3 +22,25 @@ test('owned metadata cannot hide unknown scripts or a changed character source',
 test('News cues and view navigation keep article controls without redundant read buttons',()=>{
  for(const p of ['', 'ja/','zh/']){const html=beforeV8Text(p+'news.html');assert(/id="news-updates-title">(?:Click ↓|点击 ↓)</.test(html));assert(!/class="(?:book-read|wire-read-more)"/.test(html));assert(/class="news-view-link" data-news-view-all/.test(html));assert(/class="news-view-link" data-news-back/.test(html));assert(html.includes('aria-haspopup="dialog"'));assert(html.includes('data-current-price-notice'));}
 });
+
+test('v14 shares one painted surface across the public catalog, help, forms and portfolio',()=>{
+  const pages=[];
+  for (const prefix of ['', 'ja/', 'zh/']) {
+    for (const name of ['index','ims','ims-operations','license','contact','goals','customer','order','quiet-form']) {
+      if (prefix==='ja/' && name==='index') continue; // Water entry redirects to ja/ims.html.
+      pages.push(prefix+name+'.html');
+    }
+  }
+  for (const name of ['index','examples','diagnosis','service']) pages.push('ja/lp/'+name+'.html');
+  for (let i=1;i<=10;i++) pages.push('ja/lp/cases/'+String(i).padStart(2,'0')+'.html');
+  for (const file of pages) {
+    const html=read(file), base='../'.repeat(file.split('/').length-1);
+    assert.equal(html.split('id="spectrumGl"').length-1,1,file);
+    for (const asset of ['na5-paint.css','na5-paint.js']) assert.equal(html.split('"'+base+asset+'?v=').length-1,1,file);
+    if (html.includes('ims-extended')) assert.equal(html.split('"'+base+'ims-pages.css?v=').length-1,1,file);
+    if (file.startsWith('ja/lp/') || /(?:index|ims-operations)\.html$/.test(file)) continue;
+    assert.equal(html.split('href="ims.html" data-ims-destination').length-1,3,file);
+    assert.equal(html.split('id="mobile-nav"').length-1,1,file);
+    assert.equal(html.split('data-locale-link href=').length-1,2,file);
+  }
+});

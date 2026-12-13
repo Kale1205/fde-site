@@ -13,7 +13,7 @@ const root=new URL('../',import.meta.url),read=name=>withoutW05BookCoverEditor(n
 for(const locale of ['en','ja','zh'])test(`${locale}: selected W08 composition, language routes, labels and noindex`,()=>{
   const prefix=locale==='en'?'':locale+'/',html=read(prefix+'customer.html');
   assert.equal(withoutW05BookCoverEditor(prefix+'customer.html',beforeV8Text(prefix+'customer.html')),renderQuietCustomer(locale,beforeV8Text(prefix+'index.html')));
-  assert.match(html,/href="ims\.html#plans"/);
+  assert.equal(html.match(/href="ims\.html" data-ims-destination/g)?.length,3);
   assert.doesNotMatch(html,/\bhref="(?:index\.html#plans|news\.html)"/);
   assert.match(html,/<meta name="robots" content="noindex,follow">/);
   assert.equal((html.match(/<h1 /g)||[]).length,1);

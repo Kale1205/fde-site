@@ -1,3 +1,4 @@
+import {withV14Presentation} from './v14_presentation.mjs';
 import {renderClassicImsProduct} from './build_quiet_homepages.mjs';
 import {withPublicPresentation,pathFor} from './public_presentation.mjs';
 export function renderQuietCustomer(locale,home){return withPublicPresentation(`${locale==='en'?'':locale+'/'}customer.html`,renderQuietCustomerContent(locale,home));}
@@ -76,7 +77,7 @@ ${footer}
 }
 
 if(process.argv[1]===fileURLToPath(import.meta.url))for(const locale of ['en','ja','zh']){
-  const prefix=locale==='en'?'':locale+'/',file=path.join(root,prefix,'customer.html'),home=await renderClassicImsProduct(locale),output=renderQuietCustomer(locale,home);
+  const prefix=locale==='en'?'':locale+'/',file=path.join(root,prefix,'customer.html'),home=await renderClassicImsProduct(locale),output=withV14Presentation(prefix+'customer.html',renderQuietCustomer(locale,home));
   let source='';try{source=readFileSync(file,'utf8');}catch{}
   if(process.argv.includes('--check')){if(source!==output)throw Error(`${prefix}customer.html is stale`);}
   else if(source!==output)process.stdout.write(`*** Begin Patch\n*** ${source?'Update':'Add'} File: ${file}\n${source?'@@\n'+source.trimEnd().split('\n').map(x=>'-'+x).join('\n')+'\n':''}${output.trimEnd().split('\n').map(x=>'+'+x).join('\n')}\n*** End Patch\n`);

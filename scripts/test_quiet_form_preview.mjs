@@ -29,7 +29,7 @@ for (const locale of ['', 'ja/', 'zh/']) {
       const file = resource.split('?')[0];
       if (!file) { assert(ids.includes(fragment), `Missing local anchor ${fragment}`); continue; }
       let target = path.resolve(root, locale, file);
-      assert(target.startsWith(root + path.sep));
+      assert((file === './' && target === root) || target.startsWith(root + path.sep));
       if ((await stat(target)).isDirectory()) target = path.join(target, 'index.html');
       const contents = await readFile(target);
       if (fragment) assert.match(contents.toString(), new RegExp(`id="${fragment}"`));

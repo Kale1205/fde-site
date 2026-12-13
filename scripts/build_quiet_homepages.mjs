@@ -1,3 +1,4 @@
+import {withV14Presentation} from './v14_presentation.mjs';
 // Canonical brand entrance (index.html) and the independent IMS catalog (ims.html).
 // Every input comes from editable, checked-in source; neither generator reads its target.
 import {existsSync,realpathSync} from 'node:fs';
@@ -42,7 +43,7 @@ export async function renderBrandEntrance(locale) {
   return withSharedImage(markup.replace(/\{\{(\w+)\}\}/g,(_,key)=>{if(!Object.hasOwn(tokens,key))throw Error('Unknown entrance token '+key);return tokens[key]}));
 }
 export async function renderImsProduct(locale) {
-  return locale === 'ja' ? renderJapaneseProduct() : renderClassicImsProduct(locale);
+  return locale === 'ja' ? renderJapaneseProduct() : withV14Presentation(settings(locale).dir+'ims.html', await renderClassicImsProduct(locale));
 }
 
 // The order and customer generators share the original catalog's header and pricing table.

@@ -20,7 +20,7 @@ export function removePurchaseStatusCopy(text) {
 }
 
 export function applyReleaseNoticePolicy(source, page) {
-  const key=source.includes('<html lang="ja"')?'ja':source.includes('<html lang="zh-CN">')?'zh':'en';
+  const key=source.includes('<html lang="ja"')?'ja':source.includes('<html lang="zh-CN"')?'zh':'en';
   const t=releaseCopy[key];
   source=applyApprovedInitialReleaseScope(`${key==='en'?'':key+'/'}${page}.html`,source);
   if(page==='license') {

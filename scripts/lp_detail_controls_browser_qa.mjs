@@ -104,7 +104,10 @@ try{
  // context below exercises the real production manifest and approved clip.
  await page.route('**/ja/lp/media-manifest.json',route=>route.fulfill({json:{version:1,cases:{}}}));
  await page.goto(base+'ja/lp/cases/01.html');
+ assert.equal(await page.locator('html').getAttribute('data-lp-theme'),'dark');
  await page.locator('button[data-lp-theme]').focus();await page.keyboard.press('Enter');
+ assert.equal(await page.locator('html').getAttribute('data-lp-theme'),'light');
+ await page.keyboard.press('Enter');
  assert.equal(await page.locator('html').getAttribute('data-lp-theme'),'dark');
  for(let index=1;index<=10;index++){
   await page.goto(base+'ja/lp/cases/'+String(index).padStart(2,'0')+'.html');

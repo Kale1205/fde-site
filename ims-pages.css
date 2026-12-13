@@ -1,0 +1,176 @@
+/* Carry the overview's spectrum field into all other page layouts. */
+html:has(.ims-extended) { background:#0a261a }
+body.ims-extended {
+  --field-ink:#f5fff3;
+  --field-copy:#e0ede2;
+  --field-muted:#c0d6c4;
+  --field-accent:#d2f3a1;
+  --field-rule:#b6d8bd50;
+  --field-glass:#0b251bef;
+  isolation:isolate;
+  background:#0a261a!important;
+  color:var(--field-copy)!important;
+}
+body.ims-extended.na5:where(.ims-portfolio,.ims-room-page):not(.na5-index) .paint-field::after {
+  background:linear-gradient(102deg,#031a0e94,#071a0f9c 63%,#031b0f73);
+}
+.ims-extended .site-shell { background:transparent }
+.ims-extended .footer-description {
+  grid-column:1/-1;
+  font-size:.82rem;
+  color:var(--field-muted);
+}
+.ims-extended .footer-description p {margin:0}
+.ims-extended .site-header .brand img {filter:none}
+.ims-extended .site-footer .v6-footer-brand span {font-size:18px;color:var(--field-ink)}
+.ims-extended .site-footer :is(.motion-settings,.motion-preference) {color:inherit}
+.ims-extended :is(.mobile-nav-header strong,.mobile-nav-close,.mobile-nav-language strong) {
+  color:var(--field-ink);
+}
+.ims-extended.ims-na3 main {
+  --line:var(--field-rule);
+  --line-dark:#b6d8bd88;
+  --line-strong:#b6d8bd99;
+}
+.ims-extended.ims-na3 main :is(.order-hero,.portal-hero,.license-intro,.license-content,.license-decision,.license-plan-switcher,.license-note,.license-callout,.order-notice,.order-updates,.portal-input-surface,.portal-information,.quiet-hero,.quiet-plans,.quiet-news,.quiet-demo,.updates-strip) {
+  background:transparent!important;
+  box-shadow:none!important;
+  color:var(--field-copy);
+}
+.ims-extended.license-renewal .license-intro::before {content:none!important}
+.ims-extended.ims-na3 main :is(.order-hero-mark,.portal-hero-mark) {display:none}
+.ims-extended.ims-na3 main :is(h1,h2,h3,h4,.license-eyebrow,.decision-label,.order-product-price,.order-intro,.portal-lead,.quiet-lead,.plan-top,.plan-price,.release-line,.license-lede,.release-availability,.license-decision-price,[data-license-name],.license-decision-price small,.hp-current small,.updates-strip strong) {
+  color:var(--field-ink)!important;
+}
+.ims-extended.ims-na3 main :is(.license-eyebrow,.decision-label,.order-text-link,.quiet-text-link,.matrix-symbol.positive,.hp-annotation,.portal-contact-note a,.license-detail-body a,.license-callout a:not(.button)) {
+  color:var(--field-accent)!important;
+}
+.ims-extended.ims-na3 main :is(.hp-current,.hp-number,.hp-was,.hp-duration,.campaign-terms,.updates-note,.order-product-tagline,.order-product-facts,.license-boundary,.portal-hint) {
+  color:var(--field-copy)!important;
+}
+.ims-extended main .hp-current .hp-swash { display:none }
+.ims-extended.ims-na3 main :is(.order-step-icon,.order-step-arrow,.order-fact-icon,.order-notice-icon) {
+  filter:brightness(0) invert(1);opacity:.9;
+}
+.ims-extended.ims-na3 main :is(.button,.plan-top a,.license-plan-switcher button) {
+  color:var(--field-ink)!important;
+  border:1px solid #c3e0bb8f!important;
+  background:#123a28cc!important;
+  box-shadow:none;
+}
+.ims-extended.ims-na3 main :is(.button-primary,.license-plan-switcher button[aria-pressed=true],.plan-top a:hover) {
+  background:var(--field-accent)!important;
+  color:#102b20!important;
+  border-color:transparent!important;
+}
+.ims-extended.ims-na3 main :is(.button-primary,.plan-top a:hover) img[src*="phosphor"] {filter:brightness(.25)}
+.ims-extended.ims-na3 main .order-text-link img {filter:brightness(0) invert(1)}
+.ims-extended.ims-na3 main :is(.button:hover,.license-plan-switcher button:hover) {filter:brightness(1.12)}
+.ims-extended.ims-na3 main :is(.license-matrix,.quiet-comparison) :is(th,td) {
+  background:transparent!important;
+  color:var(--field-copy)!important;
+  border-color:var(--field-rule)!important;
+}
+.ims-extended.ims-na3 main .license-matrix :is(th,td):first-child {background:#0d2e20ed!important}
+.ims-extended.ims-na3[data-selected-plan=license] .license-matrix tr>:nth-child(2),
+.ims-extended.ims-na3[data-selected-plan=plus] .license-matrix tr>:nth-child(3) {
+  background:#abd49222!important;
+}
+.ims-extended.ims-na3 main :is(.license-details,.license-callout,.order-product,.order-process,.portal-information li,.portal-input-surface) {
+  border-color:var(--field-rule)!important;
+}
+.ims-extended.ims-na3 main .license-details summary:hover {background:#c4e6bc17}
+.ims-extended.ims-na3 main :is(.portal-error,[role=alert]) {color:#ffdebb}
+.ims-extended.ims-na3 main :is(input,select,textarea):focus-visible {outline-color:#e4ffb9!important}
+.ims-extended.ims-na3 main .portal-icon {background:#e5f0e2}
+.ims-extended.ims-na3 main #portal-review {color:var(--field-copy);background:#082e20d9}
+/* The stock app has its own light workspace and status colours. */
+.ims-extended.ims-na3 main .demo-workspace {
+  --ink:#0d1e17; --body:#39443f; --muted:#486154; --green:#0e4937;
+  --line:#becfc3; --orange:#91410e; --forest:#073e2c; --paper:#f4f7ef;
+  --paper-deep:#e1eddf;
+  background:#f4f7ef; color:#173528; border-radius:16px;
+  padding:clamp(14px,2.4vw,34px);
+}
+.ims-extended.ims-na3 main .demo-workspace :is(h2,h3,h4) {color:#15382a!important}
+.ims-extended.ims-na3 main .demo-workspace :focus-visible {outline-color:#193e2c!important}
+.ims-extended.ims-room-page :is(.room-stage,.room-photo) {background:transparent}
+.ims-extended.ims-room-page .room-photo::after {background:linear-gradient(#00190e55,transparent 35%,#00190e88)}
+/* Gallery navigation, artwork and its optional daylight view remain available. */
+html:not([data-lp-theme=light]) body.ims-portfolio {
+  --ink:var(--field-ink); --muted:var(--field-muted); --soft:var(--field-muted);
+  --body:var(--field-copy); --line:var(--field-rule); --glass:var(--field-glass);
+  --paper:#0e301f; --canvas:#102c1f; --deep:var(--field-ink);
+  color-scheme:dark;
+}
+html[data-lp-theme=light] body.ims-portfolio {
+  background:#e8ede2!important; color:#18372e!important;
+}
+html[data-lp-theme=light] body.ims-portfolio.na5 .paint-field::after {
+  background:linear-gradient(135deg,#f7f8ecf1,#f0f7e1e8 65%,#e5f4dce0);
+}
+html[data-lp-motion-paused] .paint-field.no-gl::before {animation-play-state:paused}
+html:not([data-lp-theme=light]) .ims-portfolio :is(.sitehead,.editorial-header) {
+  background:var(--field-glass); color:var(--field-ink); border-color:var(--field-rule);
+  backdrop-filter:blur(12px);
+}
+html:not([data-lp-theme=light]) .ims-portfolio :is(.parallel-head,.editorial-footer,.case-links) {
+  color:var(--field-ink); border-color:var(--field-rule);
+}
+.ims-portfolio.lp-page :is(.editorial-footer,.lp-content,.section,.quizwrap) {background:transparent!important}
+.ims-portfolio.lp-page :is(.editorial-brand,.editorial-brand b,.editorial-header nav a,.editorial-footer a,.lp-content h1,.lp-content h2,.lp-content h3,.lp-content .price,.start-section,.quiet) {color:var(--field-ink)!important}
+.ims-portfolio.lp-page :is(.editorial-brand em,.editorial-footer,.lp-content .eyebrow,.lp-content .fine,.micro,.candidate-label) {color:var(--field-muted)!important}
+.ims-portfolio.lp-page .lp-reception-banner {background:#123626;color:var(--field-copy);border-color:var(--field-rule);font-size:12px}
+.ims-portfolio.lp-page :is(.candidate-label,.notice,.note,.choice,.review-state,.scope-detail,.quiet) {background:#0a291dc9!important;color:var(--field-copy)!important;border-color:var(--field-rule)}
+.ims-portfolio.lp-page :is(.choice:has(input:checked),.button-primary) {background:var(--field-accent)!important;color:#102b20!important}
+.ims-portfolio.lp-page input {accent-color:#195038}
+.ims-portfolio.lp-page .progress i {background:var(--field-accent)}
+.ims-portfolio.lp-page .calendar {background:transparent}
+.ims-portfolio.lp-page :is(.calendar-day,.weekdays) {background:#0d2e22e6;color:var(--field-copy)}
+.ims-portfolio.lp-page .calendar-day.milestone {background:#315941}
+.ims-portfolio.lp-page .calendar-day :is(b,small,.day-label),.ims-portfolio.lp-page .weekdays span,.ims-portfolio.lp-page .service-prints small {color:var(--field-copy)!important}
+.ims-portfolio.lp-page .calendar-day.customer {background:#46652d}
+.ims-portfolio.lp-page .weekdays span:nth-last-child(-n+2) {color:var(--field-accent)!important}
+.ims-portfolio.lp-page :is(.calendar,.calendar-day,.scope-detail,.section,.editorial-footer) {border-color:var(--field-rule)}
+.ims-portfolio.lp-page :is(.warning,#error) {color:#ffe2bc}
+.ims-portfolio.lp-page :focus-visible {outline:2px solid var(--field-accent);outline-offset:3px}
+.ims-extended.ims-na3 main .motion-steps [aria-current=step] {color:var(--field-accent)}
+.ims-extended.ims-na3 main .motion-toggle {color:#173828}
+/* Standalone stock controls should fit as comfortably as the embedded demo. */
+@media(max-width:980px),(max-height:755px) {
+  .ims-room-page .room-stage {
+    display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+    gap:26px; padding:max(24px,env(safe-area-inset-top)) clamp(16px,5vw,38px) max(24px,env(safe-area-inset-bottom));
+    overflow-y:auto;
+  }
+  .ims-room-page :is(.room-top,.room-bottom,.room-card) {
+    position:relative; inset:auto; width:100%; transform:none; flex-shrink:0;
+  }
+  .ims-room-page .room-brand {font-size:17px}
+  .ims-room-page .room-index {font-size:12px}
+  .ims-room-page .room-card {
+    max-width:630px; padding:clamp(16px,5.4vw,32px) clamp(14px,4.6vw,30px) 12px;
+    border-radius:26px;
+  }
+  .ims-room-page .room-stage[data-scene="0"] .room-card::before {inset:4px -5px -6px 6px;border-radius:27px}
+  .ims-room-page .room-stage[data-scene="0"] .room-card::after {inset:10px -10px -12px 12px;border-radius:28px}
+  .ims-room-page .room-card .ims-glass-echo {inset:20px}
+  .ims-room-page .room-title {font-size:clamp(28px,8.8vw,43px)}
+  .ims-room-page .room-sub {font-size:15px}
+  .ims-room-page .room-slider {height:60px;margin-top:24px}
+  .ims-room-page .room-stage .room-card .room-slider-label {margin-left:9px;gap:5px;font-size:15px;padding:6px 8px}
+  .ims-room-page .room-stage .room-card .room-slider-value {margin-right:12px;font-size:16px;padding:6px 8px}
+  .ims-room-page .room-row {margin-top:23px;gap:8px;font-size:clamp(14px,3.8vw,19px)}
+  .ims-room-page .room-row-value {margin-left:2px;white-space:nowrap}
+  .ims-room-page .room-row-state {font-size:14px}
+  .ims-room-page .room-ico {width:21px;height:21px}
+  .ims-room-page .room-toggle {width:68px;height:44px;margin-left:0}
+  .ims-room-page .room-knob {top:5px;left:5px;width:34px;height:34px}
+  .ims-room-page .room-toggle[aria-pressed=true] .room-knob {transform:translateX(24px)}
+  .ims-room-page .room-chips {margin-top:24px;gap:8px}
+  .ims-room-page .room-chip {height:50px;min-width:0;border-radius:13px;font-size:clamp(13px,3.8vw,18px)}
+  .ims-room-page .room-toast {font-size:14px}
+  .ims-room-page .room-bottom {gap:14px}
+  .ims-room-page .room-caption {font-size:clamp(23px,6vw,34px)}
+  .ims-room-page .room-tagline {font-size:9px;letter-spacing:.1em;max-width:45%}
+}

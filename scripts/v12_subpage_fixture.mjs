@@ -1,8 +1,10 @@
+import {withV14Presentation} from './v14_presentation.mjs';
 import {readFileSync} from 'node:fs';
 
 // The Japanese subpages share the approved product chrome. Historical form,
 // FAQ, SEO and editorial assertions still compare against their previous copy.
 export function withV12Subpage(file, source) {
+  if (/^(?:(?:ja|zh)\/)?license\.html$|^(?:zh\/)?(?:contact|goals)\.html$/.test(file)) return withV14Presentation(file,source);
   if (!['ja/contact.html','ja/goals.html'].includes(file)) return source;
   const name = file.slice(3);
   const goals = name === 'goals.html';

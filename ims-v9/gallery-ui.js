@@ -5,7 +5,7 @@
     ? "zh"
     : document.documentElement.lang === "ja" ? "ja" : "en";
   const isJapanese = locale === "ja";
-  const imsV6 = isJapanese && document.documentElement.dataset.imsChrome === "v6";
+  const imsV6 = document.documentElement.dataset.imsChrome === "v6";
   const galleryScriptURL = document.currentScript?.src || new URL("gallery-ui.js", document.baseURI).href;
   // Motion is a real development-build capture, loaded only when in view.
   // Native controls remain available; reduced-motion users opt in to playback.
@@ -104,7 +104,7 @@
       languageButton.setAttribute("aria-controls", "language-menu");
       languageButton.setAttribute("aria-haspopup", "menu");
       languageButton.innerHTML = imsV6
-        ? '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" class="v6-globe" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="8.65"/><ellipse cx="12" cy="12" rx="3.65" ry="8.65"/><path d="M3.7 10h16.6M3.7 14h16.6"/></svg><span>日本語</span>'
+        ? `<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" class="v6-globe" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="8.65"/><ellipse cx="12" cy="12" rx="3.65" ry="8.65"/><path d="M3.7 10h16.6M3.7 14h16.6"/></svg><span>${localeNames[localeKey]}</span>`
         : `<span>${localeNames[localeKey]}</span><span class="locale-picker-chevron" aria-hidden="true">⌄</span>`;
       languagePanel = document.createElement("div");
       languagePanel.id = "language-menu";
@@ -197,11 +197,11 @@
     const shortcuts = document.createElement("div");
     shortcuts.className = "mobile-nav-shortcuts";
     if (navV7) {
-      shortcuts.classList.add("mobile-nav-shortcuts-v7");
+      if (lpSource) shortcuts.classList.add("mobile-nav-shortcuts-v7");
       shortcuts.append(
         makeShortcut(topLink, "top", topLink.textContent.trim()),
         makeShortcut(productLink, "product", productLink.textContent.trim()),
-        makeShortcut(lpSource, "lp", lpSource.textContent.trim())
+        ...(lpSource ? [makeShortcut(lpSource, "lp", lpSource.textContent.trim())] : [])
       );
     } else {
       shortcuts.append(
@@ -242,7 +242,7 @@
     mobileNav.setAttribute("aria-label", text.menu);
     mobileNav.replaceChildren(handle, sheetHeader, shortcuts, rows, languageBlock);
     // The footer keeps a persistent, native still-icon preference.
-    if (!imsV6) import(new URL("motion-preferences.js", galleryScriptURL).href).then(({ motionPreference }) => {
+    if (!imsV6 || document.body.classList.contains("ims-extended")) import(new URL("motion-preferences.js", galleryScriptURL).href).then(({ motionPreference }) => {
       const style = document.createElement("link"), styleURL = new URL("motion-preferences.css", galleryScriptURL);
       const version = new URL(galleryScriptURL).searchParams.get("v");
       if (version) styleURL.searchParams.set("v", version);

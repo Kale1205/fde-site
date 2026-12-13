@@ -63,11 +63,12 @@
     gl.uniform2f(uni.uMouse,mx,my); gl.uniform1f(uni.uVel,velS); gl.uniform1f(uni.uDisrupt,disrupt);
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
-  function loop(now){ draw(now); rafId=(!document.hidden && now<until)?requestAnimationFrame(loop):null; }
+  const paused=()=>document.documentElement.hasAttribute('data-lp-motion-paused');
+  function loop(now){ if(paused()){rafId=null;return;} draw(now); rafId=(!document.hidden && now<until)?requestAnimationFrame(loop):null; }
   function refresh(){ resize(); draw(performance.now()); }
   window.addEventListener("resize",refresh); refresh();
   if(!reduced) window.addEventListener("pointermove",function(e){
-    if(e.pointerType!=="mouse" || document.hidden) return;
+    if(e.pointerType!=="mouse" || document.hidden || paused()) return;
     var r=hero.getBoundingClientRect();
     var nx=(e.clientX/r.width*2-1), ny=1-e.clientY/r.height*2;
     var dx=nx-tx, dy=ny-ty, sp=Math.hypot(dx,dy);
@@ -82,7 +83,7 @@
     var heroInView=false, orbitT=0;
     if("IntersectionObserver" in window){ new IntersectionObserver(function(es){ heroInView=es[0].isIntersecting; },{threshold:.05}).observe(hero); } else { heroInView=true; }
     setInterval(function(){
-      if(document.hidden||!heroInView) return;
+      if(document.hidden||!heroInView||paused()) return;
       orbitT+=0.55;
       var nx=Math.sin(orbitT*0.9)*0.55, ny=Math.cos(orbitT*0.63)*0.38;
       var dx=nx-tx, dy=ny-ty, sp=Math.hypot(dx,dy);

@@ -19,7 +19,7 @@ for (const prefix of ['', 'ja/']) {
     assert.match(home, /class="v6-footer-brand"/);
   } else {
     assert.match(home, /class="quiet-text-link" href="#motion-demo"/);
-    assert.equal(home.match(/alt="Baked Kale FDE" width="980" height="240"/g)?.length, 1);
+    assert.equal(home.match(/class="v6-footer-brand"/g)?.length, 1);
     assert.match(home, /id="imsDemoRoot"/);
     assert.match(home, /id="demoOperationForm"/);
     assert.match(home, /quiet-form\.js\?v=/);
@@ -132,13 +132,13 @@ assert.match(comparisonCss, /@media \(max-width:\s*760px\)[\s\S]*?\.comparison-t
 assert.doesNotMatch(comparisonCss, /comparison-legend|comparison-notes|source-guides/);
 for (const name of localizedPages) {
   const html = read(`zh/${name}`);
-  assert.match(html, /<html lang="zh-CN">/);
+  assert.match(html, /<html lang="zh-CN"(?: data-ims-chrome="v6" data-v7-shared-nav)?>/);
   assert.match(html, /hreflang="en"/);
   assert.match(html, /hreflang="ja"/);
   assert.match(html, /hreflang="zh-CN"/);
 }
 const zhLicense = read('zh/license.html');
-assert.match(zhLicense, /<html lang="zh-CN">/);
+assert.match(zhLicense, /<html lang="zh-CN"(?: data-ims-chrome="v6" data-v7-shared-nav)?>/);
 assert.ok(zhLicense.includes('您想从哪一种方案开始？'));
 assert.ok(zhLicense.includes('内部使用 ≠ 转售或再分发'));
 assert.doesNotMatch(zhLicense, /选择指南|#guides|license-guide/);
