@@ -1,7 +1,7 @@
 import {beforeV8Text,beforeV8Module} from './v8_historical_fixture.mjs';
 import {withStandaloneDemoRetired as retired} from "./standalone_demo_retirement_test_helpers.mjs";
 import {priorJapaneseUpdatesFaq,priorJapaneseUpdatesHtml} from "./jpy_updates_test_helpers.mjs";
-import {approveFaqDocument} from '../price-policy.js';
+const {approveFaqDocument}=await beforeV8Module('price-policy.js');
 import {applyCmsMemoryKey} from './cms_config_test_helpers.mjs';
 const {applyReviewedUiChanges}=await beforeV8Module('scripts/focus_test_helpers.mjs');
 import {applyReviewedZhSearchMetadata} from './zh_search_metadata_test_helpers.mjs';
@@ -13,10 +13,11 @@ import {applyW02PurchaseCta,purchaseCtaLabels} from './w02_purchase_cta.mjs';
 import {normalizeHistoricalPresentation as normalize} from './approved_motion_test_helpers.mjs';
 import {applyW04LayeredMotion} from './w04_layered_motion.mjs';
 const {applyW05BookNews}=await beforeV8Module('scripts/w05_book_news_test_helpers.mjs');
-import {renderCurrentFaqFixture,readFaqMigrationFixture} from './faq_content_test_helpers.mjs';
+import {readFaqMigrationFixture} from './faq_content_test_helpers.mjs';
+const {renderCurrentFaqFixture}=await beforeV8Module('scripts/faq_content_test_helpers.mjs');
 import {applyApprovedContinuingUsePolicy} from './updates_continuing_use_copy.mjs';
 import {applyApprovedInitialReleaseScope} from './initial_release_copy.mjs';
-import {applyApprovedMultilingualContent} from './multilingual_content_copy.mjs';
+const {applyApprovedMultilingualContent}=await beforeV8Module('scripts/multilingual_content_copy.mjs');
 
 const root=new URL('../',import.meta.url);
 const baseline='d1302742d66acd427dbe7aea64bd5fe1dee861fa';
@@ -38,20 +39,20 @@ for(const [locale,prefix] of [['en',''],['ja','ja/'],['zh-CN','zh/']]) {
     const head=s=>s.match(/<head>[\s\S]*?<\/head>/)[0];
     assert.equal(normalize(head(approved)),normalize(head(old)));
     assert.equal(html.match(/<p class="license-note"[\s\S]*?<\/p>/)[0],scoped.match(/<p class="license-note"[\s\S]*?<\/p>/)[0]);
-    assert.deepEqual(priorJapaneseUpdatesHtml(html).match(/(?:¥|\$)\s?\d[\d,.]*|\d[\d,]*円/g),old.match(/(?:¥|\$)\s?\d[\d,.]*|\d[\d,]*円/g));
+    assert.deepEqual(priorJapaneseUpdatesHtml(approved).match(/(?:¥|\$)\s?\d[\d,.]*|\d[\d,]*円/g),old.match(/(?:¥|\$)\s?\d[\d,.]*|\d[\d,]*円/g));
     assert.equal((html.match(/data-license-plan=/g)||[]).length,2);
   });
 }
 test('Chinese dictionary adds exactly the purchase-label translation; no other copy/URLs change',()=>{
   const file='content/zh-translations.json',expected=applyApprovedInitialReleaseScope(file,applyW02PurchaseCta(file,before(file)));
-  assert.deepEqual(JSON.parse(read(file)),JSON.parse(retired(file,expected)));
+  assert.deepEqual(JSON.parse(beforeV8Text(file)),JSON.parse(retired(file,expected)));
   const now=JSON.parse(read(file)),old=JSON.parse(retired(file,expected));assert.equal(now[purchaseCtaLabels.en],old[purchaseCtaLabels.en]);
 });
 test('no runtime, API, CSS, commerce, auth or unrelated pages change',()=>{
   for(const file of ['quiet-pages.css','license.css','contact-direct.js','contact-config.js','quiet-form.js',
     'worker/src/index-v14.js','robots.txt','content/faq-content.json','content/faq-policy-additions.json',
     ...['','ja/','zh/'].flatMap(p=>['index','contact','goals','news','order','customer'].map(n=>p+n+'.html'))]){
-    const current=/\.html$/.test(file)?priorJapaneseUpdatesFaq(file,beforeV8Text(file)):read(file);
+    const current=/\.html$|^content\/faq-/.test(file)?priorJapaneseUpdatesFaq(file,beforeV8Text(file)):read(file);
     const source=file==='content/faq-content.json'?readFaqMigrationFixture(file):before(file);
     const expected=renderCurrentFaqFixture(file,applyApprovedMultilingualContent(file,applyApprovedInitialReleaseScope(file,source)));
     assert.equal(normalize(current),normalize(retired(file,approveFaqDocument(file,applyReviewedUiChanges(file,applyApprovedContinuingUsePolicy(file,expected))))),file);

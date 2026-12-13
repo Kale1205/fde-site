@@ -1,4 +1,5 @@
 import {withV14Presentation} from './v14_presentation.mjs';
+import {updatesDetails} from './campaign_prices.mjs';
 import {priceBook,money} from '../price-policy.js';
 import {withPublicPresentation,pathFor} from './public_presentation.mjs';
 export async function renderQuietPreview(locale, {productPage=false}={}){return withPublicPresentation(`${locale==='en'?'':locale+'/'}quiet-form.html`,await renderQuietPreviewContent(locale,productPage));}
@@ -17,12 +18,10 @@ const copy = {
     release: releaseCopy.ja.date, hero: '自社開発は、<br>ゼロからじゃなくていい。',
     lead: '在庫管理システムIMS（Inventory Management System）とソースコードを、自社の業務に合う仕組みの出発点に。',
     primary: 'ソースコード付きプランを見る', secondary: 'デモを見る',
-    license: 'Updatesで、最新版へ。', plus: '自分で変えて、自社だけのアプリへ。',
+    license: '月額制で、更新もおまかせ。', plus: '自分で変えて、自社だけのアプリへ。',
     comparison: '出発点は2つ', licenseIntro: 'はじめる、整える、使い続ける。', plusIntro: '見える、変えられる、育てていける。',
     terms: '条件を確認', features: '製品の比較',
-    rows: [['買い切り', '買い切り'], ['ソースコードなし', 'ソースコード一式'], ['社内向け改変なし', '社内向け改変'], ['当社Updates<br>任意の月額契約', '当社Updates対象外<br>購入者が更新・管理']],
-    fees: ['購入後3か月は含む', '4か月目以降 <strong>¥4,900/月（税込）</strong>'],
-    retained: 'Updatesは任意契約です。未契約でも購入時のバージョンを利用でき、有料契約へ自動移行しません。',
+    rows: [['月額制', '買い切り'], ['ソースコードなし', 'ソースコード一式'], ['社内向け改変なし', '社内向け改変'], ['Updates込み<br>当社が更新・管理', '当社Updates対象外<br>購入者が更新・管理']],
     demoTitle: '触ってわかる、IMS。', sample: '公開デモ・サンプルデータ',
     fullDemo: 'デモを広く使う',
     step: ['商品を選ぶ', '入庫を記録', '在庫に反映'],
@@ -36,12 +35,10 @@ const copy = {
     release: releaseCopy.en.date, hero: 'Your own system.<br>Not from scratch.',
     lead: 'IMS (Inventory Management System) and its source code. A starting point for the way your company works.',
     primary: 'Explore the source-code plan', secondary: 'Try the demo',
-    license: 'Stay current with optional Updates.', plus: 'Make it yours. Make it your company’s app.',
+    license: 'Monthly access with Updates included.', plus: 'Make it yours. Make it your company’s app.',
     comparison: 'Two starting points.', licenseIntro: 'Start. Organize. Keep working.', plusIntro: 'See it. Change it. Build on it.',
     terms: 'Review terms', features: 'Compare products',
-    rows: [['One-time purchase', 'One-time purchase'], ['No source code', 'Complete source code'], ['No internal modification', 'Internal modification'], ['Our Updates<br>Optional monthly subscription', 'Not eligible for our Updates<br>Purchaser updates and manages']],
-    fees: ['First 3 months included', 'Months 4–6 <strong>$31/mo</strong>', 'Month 7 onward <strong>$62/mo</strong>'],
-    retained: 'Updates is optional. You can use the version purchased without a subscription. Paid Updates never starts automatically.',
+    rows: [['Monthly subscription', 'One-time purchase'], ['No source code', 'Complete source code'], ['No internal modification', 'Internal modification'], ['Updates included<br>Managed by FDE', 'Not eligible for our Updates<br>Purchaser updates and manages']],
     demoTitle: 'Get a feel for IMS.', sample: 'Public demo · Sample data',
     fullDemo: 'Open the full demo',
     step: ['Choose a product', 'Record receive', 'Stock updated'],
@@ -55,12 +52,10 @@ const copy = {
     release: releaseCopy.zh.date, hero: '开发自己的系统，<br>不必从零开始。',
     lead: '以库存管理系统 IMS（Inventory Management System）及其源代码为起点，打造适合自己业务的工作方式。',
     primary: '查看含源代码的方案', secondary: '体验演示',
-    license: '按需订阅 Updates，使用最新版 IMS。', plus: '亲手改造，成为自己公司的应用。',
+    license: '按月订阅，包含 Updates。', plus: '亲手改造，成为自己公司的应用。',
     comparison: '两种起点。', licenseIntro: '开始使用，理顺流程，持续运作。', plusIntro: '看得见，改得了，用着不断完善。',
     terms: '查看条件', features: '产品对比',
-    rows: [['一次性购买', '一次性购买'], ['不含源代码', '完整源代码'], ['不允许内部修改', '允许内部修改'], ['官方 Updates<br>可选月度订阅', '不适用官方 Updates<br>由购买方更新和管理']],
-    fees: ['含最初3个月', '第4–6个月 <strong>$31/月</strong>', '第7个月起 <strong>$62/月</strong>'],
-    retained: 'Updates 为可选订阅。未订阅时仍可使用购买时的版本，不会自动转为付费订阅。',
+    rows: [['按月订阅', '一次性购买'], ['不含源代码', '完整源代码'], ['不允许内部修改', '允许内部修改'], ['包含 Updates<br>由 FDE 更新和管理', '不适用官方 Updates<br>由购买方更新和管理']],
     demoTitle: '亲手体验 IMS。', sample: '公开演示 · 示例数据',
     fullDemo: '打开完整演示',
     step: ['选择商品', '记录入库', '更新库存'],
@@ -115,11 +110,10 @@ ${alternates}
 <section class="quiet-plans section-frame" id="plans" aria-labelledby="plan-title">
 <h2 class="quiet-heading" id="plan-title">${c.comparison}</h2>
 <table class="quiet-comparison"><caption class="visually-hidden">${c.features}</caption>
-<thead><tr><th scope="col"><div class="plan-top">${productImage()}<h3><span>IMS</span> <span>License</span></h3><p>${c.licenseIntro}</p><strong class="plan-price">${money(priceBook(locale).license.launch,locale)}</strong><a href="license.html#comparison">${c.terms} <span aria-hidden="true">→</span></a></div></th>
+<thead><tr><th scope="col"><div class="plan-top">${productImage()}<h3><span>IMS</span> <span>License</span></h3><p>${c.licenseIntro}</p><strong class="plan-price">${money(priceBook(locale).license.monthly,locale)}</strong><a href="license.html?plan=license#comparison">${c.terms} <span aria-hidden="true">→</span></a></div></th>
 <th scope="col" id="license-plus"><div class="plan-top">${productImage(true)}<h3><span>IMS</span> <span>License Plus</span></h3><p>${c.plusIntro}</p><strong class="plan-price">${money(priceBook(locale).plus.launch,locale)}</strong><a href="license.html#comparison">${c.terms} <span aria-hidden="true">→</span></a></div></th></tr></thead>
 <tbody>${featureRows}</tbody></table>
-<div class="updates-strip"><strong>License Updates</strong>${c.fees.map(fee => `<span>${fee}</span>`).join('')}</div>
-<p class="updates-note">${c.retained}</p>
+${updatesDetails(locale)}
 </section>
 <section class="quiet-demo section-frame" id="motion-demo" aria-labelledby="demo-title">
 <header class="demo-section-heading"><div><h2 class="quiet-heading" id="demo-title">${c.demoTitle}</h2><p>${c.sample}</p></div></header>

@@ -512,14 +512,14 @@
   const planSummary = document.querySelector("[data-license-summary]");
   if (planButtons.length && planSummary) {
     const planData = locale === "ja" ? {
-      license: { name: "License", price: "49,800円", points: ["ソースコードの提供：なし", "社内での改変：不可", "更新：3か月含む・以降は任意"] },
-      plus: { name: "License Plus", price: "99,800円", points: ["ソースコードの提供：あり", "社内での改変：可能", "更新・セキュリティ：購入者が管理"] }
+      license: { name: "License", points: ["ソースコードの提供：なし", "社内での改変：不可", "月額制・Updates込み"] },
+      plus: { name: "License Plus", points: ["ソースコードの提供：あり", "社内での改変：可能", "更新・セキュリティ：購入者が管理"] }
     } : locale === "zh" ? {
-      license: { name: "License", price: "$349", points: ["不提供源代码", "不允许内部修改", "包含 3 个月更新，之后可选购"] },
-      plus: { name: "License Plus", price: "$699", points: ["包含完整源代码", "允许内部修改", "更新与安全由购买方管理"] }
+      license: { name: "License", points: ["不提供源代码", "不允许内部修改", "按月订阅，包含 Updates"] },
+      plus: { name: "License Plus", points: ["包含完整源代码", "允许内部修改", "更新与安全由购买方管理"] }
     } : {
-      license: { name: "License", price: "$349", points: ["Source code not included", "Internal modification not permitted", "Updates: 3 months included, then optional"] },
-      plus: { name: "License Plus", price: "$699", points: ["Full source code included", "Internal modification permitted", "Updates and security managed by purchaser"] }
+      license: { name: "License", points: ["Source code not included", "Internal modification not permitted", "Monthly subscription with Updates"] },
+      plus: { name: "License Plus", points: ["Full source code included", "Internal modification permitted", "Updates and security managed by purchaser"] }
     };
     const selectPlan = (key) => {
       const plan = planData[key];
@@ -527,7 +527,9 @@
       document.body.dataset.selectedPlan = key;
       planButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.licensePlan === key)));
       planSummary.querySelector("[data-license-name]").textContent = plan.name;
-      planSummary.querySelector("[data-license-price]").textContent = plan.price;
+      planSummary.querySelectorAll("[data-plan-price]").forEach((price) => {
+        price.hidden = price.dataset.planPrice !== key;
+      });
       const list = planSummary.querySelector("[data-license-points]");
       list.replaceChildren(...plan.points.map((point) => {
         const item = document.createElement("li");

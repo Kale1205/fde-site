@@ -1,4 +1,6 @@
-import {approveUsdCopy} from '../price-policy.js';
+// Historical migration only. Keep its USD conversion tied to the original catalog.
+import {beforeV8Module} from './v8_historical_fixture.mjs';
+const {approveUsdCopy}=await beforeV8Module('price-policy.js');
 // Approved Updates continuing-use policy. Historical copy migrations stay unchanged.
 // Only the three License Updates regions and four FAQ answers are in scope.
 export const continuingUseCopy = Object.freeze({

@@ -31,3 +31,8 @@ body .handdrawn-price .hp-number>strong { display: block; position: relative; z-
  .hp-annotation>span { font-size: 12px; }.hp-annotation>strong { font-size: 18px; }.hp-arrow { right: -8px; top: 26px; width: 46px; height: 80px; transform: rotate(15deg); }
  .hp-swash { left: -5%; width: 110%; height: 61%; bottom: 5px; }.campaign-terms { margin-top: 16px; }
 }
+.handdrawn-price[hidden] { display: none; }
+.handdrawn-price .hp-free { font-weight: 650; color: inherit; }
+@media (max-width: 760px) {
+  .license-decision-price .handdrawn-price { margin-inline: auto; }
+}

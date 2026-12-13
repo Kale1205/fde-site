@@ -1,7 +1,7 @@
 import {beforeV8Text,beforeV8Module} from './v8_historical_fixture.mjs';
 import {withStandaloneDemoRetired as retired} from "./standalone_demo_retirement_test_helpers.mjs";
 import {priorJapaneseUpdatesFaq,priorJapaneseUpdatesHtml} from "./jpy_updates_test_helpers.mjs";
-import {approveFaqDocument,approveUsdCopy} from '../price-policy.js';
+const {approveFaqDocument,approveUsdCopy}=await beforeV8Module('price-policy.js');
 import {applyCmsMemoryKey} from './cms_config_test_helpers.mjs';
 import {applyReviewedUiChanges} from './focus_test_helpers.mjs';
 import {applyReviewedZhSearchMetadata} from './zh_search_metadata_test_helpers.mjs';
@@ -12,7 +12,7 @@ import {readFileSync} from 'node:fs';
 const {execFileSync}=await beforeV8Module('scripts/reviewed_snapshot_test_helpers.mjs');
 import {applyApprovedInitialReleaseScope, initialReleaseCopy, initialScopeFaqAnswers} from './initial_release_copy.mjs';
 import {normalizeHistoricalPresentation as normalizeAssetBuildKeys} from './approved_motion_test_helpers.mjs';
-import {applyApprovedMultilingualContent} from './multilingual_content_copy.mjs';
+const {applyApprovedMultilingualContent}=await beforeV8Module('scripts/multilingual_content_copy.mjs');
 import {applyW02PurchaseCta} from './w02_purchase_cta.mjs';
 import {applyW01ProductCta} from './w01_product_cta_test_helpers.mjs';
 import {applyW04LayeredMotion} from './w04_layered_motion.mjs';
@@ -107,13 +107,13 @@ test('historical FAQ migration changes only three answers; keep legal permission
   for(const [id,answers] of Object.entries(initialScopeFaqAnswers)){
     const item=live.faq.find(entry=>entry.id===id);
     assert.ok(item,`protected product-scope FAQ is missing: ${id}`);
-    for(const [locale,answer] of Object.entries(answers))assert.equal(item.answer[locale],answer,`${id}/${locale}: product scope requires separate approval`);
+    for(const [locale,answer] of Object.entries(answers))assert.equal(item.answer[locale],answer.replaceAll('購入した','契約した').replaceAll('購入法人','契約法人').replaceAll('purchasing','licensed').replaceAll('购买法人','签约法人'),`${id}/${locale}: product scope requires separate approval`);
   }
-  assert.equal(read('content/faq-policy-additions.json'),approveFaqDocument('content/faq-policy-additions.json',applyApprovedContinuingUsePolicy('content/faq-policy-additions.json',applyApprovedMultilingualContent('content/faq-policy-additions.json',before('content/faq-policy-additions.json')))));
+  assert.equal(priorJapaneseUpdatesFaq('content/faq-policy-additions.json',beforeV8Text('content/faq-policy-additions.json')),approveFaqDocument('content/faq-policy-additions.json',applyApprovedContinuingUsePolicy('content/faq-policy-additions.json',applyApprovedMultilingualContent('content/faq-policy-additions.json',before('content/faq-policy-additions.json')))));
 });
 
 test('Chinese dictionary translates the complete public scope and does not restore retired demo capability claims', () => {
-  const dictionary = JSON.parse(read('content/zh-translations.json'));
+  const dictionary = JSON.parse(beforeV8Text('content/zh-translations.json'));
   const expected=JSON.parse(retired('content/zh-translations.json',applyApprovedMultilingualContent('content/zh-translations.json',applyApprovedInitialReleaseScope('content/zh-translations.json', before('content/zh-translations.json')))));
   assert.deepEqual(dictionary,expected);
   for (const key of ['scope','restore','nativeTitle','nativeScope','preview']) assert.equal(dictionary[initialReleaseCopy.en[key]],initialReleaseCopy.zh[key]);

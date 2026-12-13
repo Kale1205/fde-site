@@ -16,7 +16,7 @@ const original=name=>withV12Subpage(name,normalizeAssetBuildKeys(beforeV8Text(na
 for(const prefix of ['', 'ja/', 'zh/']){
   test(`${prefix}contact: approved FAQ-first composition preserves content and functionality`,()=>{
     const name=`${prefix}contact.html`,before=original(name),html=read(name);
-    assert.equal(renderQuietContact(before),before);
+    assert.equal(renderQuietContact(before),renderCurrentFaqFixture(name,before));
     assert.equal(renderQuietContact(html),html);
     assert.ok(html.indexOf('contact-faq-section')<html.indexOf('contact-form-section'));
     assert.match(html,/<p>01 \/ FAQ<\/p>/);
@@ -28,7 +28,7 @@ for(const prefix of ['', 'ja/', 'zh/']){
     const form=s=>s.match(/<form id="contactForm"[\s\S]*?<\/form>/)[0];
     assert.equal(form(html),form(before),'Fields, validation, options and button copy are preserved');
     assert.equal((form(html).match(/ required/g)||[]).length,6);
-    const approvedCopy=before;
+    const approvedCopy=renderCurrentFaqFixture(name,before);
     for(const article of approvedCopy.match(/<article class="faq-item"[\s\S]*?<\/article>/g))assert.ok(html.includes(article),'Other static localized FAQs are unchanged');
     for(const state of before.match(/<section id="inquiry(?:Confirm|Complete)"[\s\S]*?<\/section>/g))assert.ok(html.includes(state),'Confirm/complete contract is unchanged');
     const head=s=>s.match(/<head>[\s\S]*?<\/head>/)[0];

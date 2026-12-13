@@ -24,7 +24,7 @@ export const beforeV8Text = file => beforeV8Bytes(file).toString('utf8');
 // those from the same reviewed revision, not from v8's empty live feed.
 let fixtureDirectory;
 export function beforeV8Module(file) {
- if(!/^scripts\/[\w.-]+\.mjs$/.test(file))throw new TypeError('Invalid historical module path');
+ if(!['price-policy.js','news-renderer.js'].includes(file) && !/^scripts\/[\w.-]+\.mjs$/.test(file))throw new TypeError('Invalid historical module path');
  if(!fixtureDirectory){
   fixtureDirectory=mkdtempSync(join(tmpdir(),'fde-v8-fixture-'));
   process.once('exit',()=>rmSync(fixtureDirectory,{force:true,recursive:true}));
