@@ -198,9 +198,9 @@
         "zh-CN": "License 与 License Plus 有什么区别？"
       },
       "answer": {
-        "ja": "Licenseは月額制で、契約期間中はIMSの利用とUpdatesが含まれます。ソースコードは含まれません。買い切りのLicense Plusは社内で期限なく利用でき、ソースコードと社内改変権が含まれます。更新とセキュリティは購入者が管理します。",
-        "en": "License is a monthly subscription with IMS access and Updates for the subscription term. It excludes source code. License Plus is a one-time purchase for perpetual internal use with source code and internal modification rights. The purchaser manages updates and security.",
-        "zh-CN": "License 按月订阅，订阅期内可使用 IMS 并获得 Updates 更新服务，不含源代码。License Plus 一次性购买后可永久在内部使用，包含源代码及内部修改权，更新与安全由购买方管理。"
+        "ja": "開発中の予定内容です。LicenseはIMSをそのまま使う月額制で、契約期間中はUpdatesが含まれます。ソースコードは付属しません。License Plusは、自社向けに改修できる買い切りライセンスです。ソースコードと社内改変権が含まれ、社内で期限なく利用できます。更新とセキュリティは購入者が管理します。アプリの操作手順書は両商品で、技術資料はLicense Plusで提供予定です。",
+        "en": "These are the planned terms. License is a monthly subscription for using IMS as supplied. It includes Updates during the subscription but excludes source code. License Plus is a one-time purchase for adapting IMS in-house. It includes source code, internal modification rights and perpetual internal use. The purchaser manages updates and security. We plan to include an app user guide with both products and technical documentation with License Plus.",
+        "zh-CN": "以下为计划中的条款。License 适合直接使用 IMS 的用户，按月订阅，订阅期内包含 Updates 更新服务，不含源代码。License Plus 适合根据自身业务修改 IMS 的企业，一次性购买后可永久在内部使用，包含源代码及内部修改权。更新与安全由购买方管理。两款产品均计划提供应用程序操作手册，License Plus 还计划提供技术资料。"
       },
       "keywords": {
         "ja": [
@@ -231,19 +231,22 @@
         "ja": [
           "どっち",
           "料金プラン",
-          "契約方式"
+          "契約方式",
+          "操作マニュアル"
         ],
         "en": [
           "which one",
           "plan difference",
-          "product model"
+          "product model",
+          "user manual"
         ],
         "zh-CN": [
           "产品区别",
           "一次性购买",
           "源代码",
           "内部修改",
-          "Updates"
+          "Updates",
+          "用户手册"
         ]
       }
     },
@@ -259,9 +262,9 @@
         "zh-CN": "IMS 是用于什么的产品？"
       },
       "answer": {
-        "ja": "小規模企業の在庫管理を支える、デスクトップ中心・ローカル運用を前提とした業務ソフトとして開発しています。完成時の機能はまだ確定していないため、本FAQでは未確定の機能を保証しません。",
-        "en": "IMS is being developed as desktop-first, local-first business software intended to support inventory-related operations for small companies. The completed feature set is still under development, so this FAQ does not guarantee features that have not been formally finalized.",
-        "zh-CN": "IMS 正在作为面向小型企业的库存管理业务软件开发，以桌面应用和本地运行为主要方向。最终功能仍在开发中，本 FAQ 不保证尚未正式确定的功能。"
+        "ja": "IMSは開発中の在庫管理ソフトです。飲食店や小規模事業者が完成品をそのまま使うには月額制のIMS License、自社の業務フローに合わせて画面や入力項目を改修するにはIMS License Plusを予定しています。初回はWindows向けです。",
+        "en": "IMS is inventory software in development for Windows. IMS License is a monthly subscription for restaurants and small businesses that want ready-to-use software. IMS License Plus is designed for companies that want to adapt the inventory screens and input fields to their own workflows.",
+        "zh-CN": "IMS 是正在开发的库存管理软件，首个版本计划面向 Windows。餐饮店和小型企业可按月订阅 IMS License，直接使用成品。希望根据业务流程调整界面和输入字段的企业可选择 IMS License Plus。"
       },
       "keywords": {
         "ja": [
@@ -269,20 +272,29 @@
           "在庫管理",
           "用途",
           "デスクトップ",
-          "ローカル"
+          "ローカル",
+          "飲食店",
+          "業務フロー",
+          "そのまま使う"
         ],
         "en": [
           "IMS",
           "inventory",
           "purpose",
           "desktop",
-          "local-first"
+          "local-first",
+          "restaurants",
+          "workflows",
+          "ready-to-use"
         ],
         "zh-CN": [
           "库存管理",
           "小型企业",
           "桌面应用",
-          "本地运行"
+          "本地运行",
+          "餐饮店",
+          "业务流程",
+          "直接使用"
         ]
       },
       "synonyms": {
@@ -433,9 +445,9 @@
         "zh-CN": "License Plus 的预定价格与包含权利是什么？"
       },
       "answer": {
-        "ja": "License Plusは買い切りです。発売から6か月間は99,800円、その後は149,800円の予定です（いずれも税込）。契約した法人内で期限なく利用でき、ソースコード一式、社内改変権、技術資料、顧客管理サーバーでの自社運用を含む予定です。Updatesは対象外で、更新・セキュリティは購入者が管理します。",
-        "en": "License Plus is a one-time purchase. The planned USD price is $699 for the first six months after launch and $1,043 afterward. Tax treatment is not yet confirmed. It includes perpetual internal use, full source code, internal modification rights, technical documentation and self-hosting on a customer-managed server. The purchaser manages updates and security. Updates is not included.",
-        "zh-CN": "License Plus 为一次性购买，上市后前6个月的计划价格为 699 美元，之后为 1,043 美元，税务处理尚未确定。签约法人可永久在内部使用，包含完整源代码、内部修改权、技术文档及在自有服务器上自行托管的权限。不包含 Updates，更新与安全由购买方管理。"
+        "ja": "開発中の予定内容です。License Plusは買い切りです。発売から6か月間は99,800円、その後は149,800円の予定です（いずれも税込）。契約した法人内で期限なく利用でき、アプリの操作手順書、ソースコード一式、社内改変権、技術資料、顧客管理サーバーでの自社運用を含む予定です。Updatesは対象外で、更新・セキュリティは購入者が管理します。",
+        "en": "These are the planned terms. License Plus is a one-time purchase. The planned USD price is $699 for the first six months after launch and $1,043 afterward. Tax treatment is not yet confirmed. It includes perpetual internal use, an app user guide, full source code, internal modification rights, technical documentation and self-hosting on a customer-managed server. The purchaser manages updates and security. Updates is not included.",
+        "zh-CN": "以下为计划中的条款。License Plus 为一次性购买，上市后前6个月的计划价格为 699 美元，之后为 1,043 美元，税务处理尚未确定。签约法人可永久在内部使用，包含应用程序操作手册、完整源代码、内部修改权、技术资料及在自有服务器上自行托管的权限。不包含 Updates，更新与安全由购买方管理。"
       },
       "keywords": {
         "ja": [
@@ -652,9 +664,9 @@
         "zh-CN": "哪种产品允许修改源代码以适应内部业务？"
       },
       "answer": {
-        "ja": "License Plusなら、社内業務に使う範囲でソースコードを確認・編集・改変できます。機能追加、自社システムとの連携、改変版の社内利用も可能です。Licenseにソースコードは含まれません。また、改変できる範囲に販売・再配布・サブライセンスは含まれません。",
-        "en": "License Plus is planned to allow source-code inspection, editing, modification, internal feature development, integration with internal systems, and internal use of modified versions by the licensed legal entity. License does not include source code. Modification rights do not include resale, redistribution, or sublicensing rights.",
-        "zh-CN": "License Plus 计划允许签约法人为内部业务查看、编辑和修改源代码，增加功能、与内部系统集成，并在内部使用修改后的版本。License 不包含源代码。修改权不包含销售、再分发或再许可的权利。"
+        "ja": "IMS License Plusでは、ソースコードをもとに、在庫一覧の画面や入出庫の入力項目を自社向けに改修できる予定です。Baked Kaleによる受託改修・保守は別途検討中です。IMS Licenseにソースコードは含まれません。",
+        "en": "IMS License Plus is planned to include the source code and the right to adapt screens and stock entry fields for internal use. Any custom development or maintenance by Baked Kale is separate and still under consideration. IMS License excludes source code.",
+        "zh-CN": "IMS License Plus 计划提供源代码和内部修改权，企业可按自身业务流程调整库存界面和出入库字段。Baked Kale 是否另行提供委托开发或维护服务尚未确定。IMS License 不含源代码。"
       },
       "keywords": {
         "ja": [
@@ -709,9 +721,9 @@
         "zh-CN": "可以委托外部开发公司或工程师修改 License Plus 吗？"
       },
       "answer": {
-        "ja": "License Plusでは、社内向けの開発・改修・保守に必要な範囲で、外部開発者にソースコードを開示できます。委託先にも、秘密保持、他案件への流用禁止、販売・再配布禁止などの条件が適用されます。Licenseにはソースコードが含まれないため、この取り扱いは適用されません。",
-        "en": "License Plus is planned to permit necessary source-code disclosure to external developers working on the licensed entity’s internal development, modification, or maintenance. The customer must enforce confidentiality, no reuse in other projects, and no resale or redistribution. License does not include source code and is not covered by this permission.",
-        "zh-CN": "License Plus 允许在签约法人的内部开发、修改或维护所必需的范围内，向外部开发者披露源代码。委托方须确保对方遵守保密、不得用于其他项目、不得销售或再分发等条件。License 不包含源代码，不适用这项许可。"
+        "ja": "外部の開発会社やエンジニアに改修を委託できるか、委託先にソースコードを開示できるかは未定です。販売開始前に正式な利用条件をご確認ください。",
+        "en": "The conditions for outsourcing development or sharing source code with a contractor are undecided. Please review the final license terms before purchasing.",
+        "zh-CN": "能否委托外部开发者修改软件、能否向受托方披露源代码，均尚未确定。请在购买前查看正式许可条款。"
       },
       "keywords": {
         "ja": [
@@ -1004,9 +1016,9 @@
         "zh-CN": "谁负责更新与安全管理？"
       },
       "answer": {
-        "ja": "Licenseでは、契約期間中にFDEが機能・セキュリティ・互換性の更新と不具合修正を提供します。License Plusでは購入者が更新・セキュリティを管理します。",
-        "en": "During the License subscription, FDE provides feature, security and compatibility updates and bug fixes. License Plus purchasers manage their own updates and security.",
-        "zh-CN": "License 订阅期间，FDE 提供功能、安全和兼容性更新及缺陷修复。License Plus 的更新与安全由购买方管理。"
+        "ja": "IMS Licenseでは契約期間中のUpdatesにセキュリティ対応を含める予定です。IMS License Plusでは購入者が管理する想定です。保守・更新の具体的な範囲は未定です。",
+        "en": "We plan to cover security fixes through Updates during an IMS License subscription. IMS License Plus customers are expected to manage security themselves. The exact scope of maintenance and updates is undecided.",
+        "zh-CN": "IMS License 计划在订阅期内通过 Updates 提供安全更新。IMS License Plus 预计由购买方自行管理安全。维护与更新的具体范围尚未确定。"
       },
       "keywords": {
         "ja": [
@@ -1169,9 +1181,9 @@
         "zh-CN": "可以向第三方再分发源代码或安装程序吗？"
       },
       "answer": {
-        "ja": "できません。License Plusで提供するソースコード、インストーラー、IMSを構成するファイルは、第三者へ再配布できません。ただし、社内向けの改修に必要な範囲で、別途定める条件を守る外部委託先に開示できます。",
-        "en": "No. Redistribution of installers, product files, or the source code supplied with License Plus is planned to be prohibited. License Plus source code may be disclosed to external contractors only as needed for internal modification and subject to the applicable license conditions.",
-        "zh-CN": "不可以。License Plus 提供的源代码、安装程序及 IMS 产品文件不得向第三方再分发。但可在内部修改所必需的范围内，向遵守适用许可条件的外部委托方披露源代码。"
+        "ja": "社内利用を前提としています。第三者へのソースコードやインストーラーの再配布に関する条件は未定です。正式な利用条件は販売開始前にご案内します。",
+        "en": "IMS is intended for internal use. The conditions for redistributing source code or installers to third parties are undecided. We will publish the final terms before sales begin.",
+        "zh-CN": "IMS 以企业内部使用为前提。向第三方再分发源代码或安装程序的条件尚未确定，正式条款将在开售前公布。"
       },
       "keywords": {
         "ja": [
@@ -1657,9 +1669,9 @@
         "zh-CN": "Updates 期间 FDE 负责什么？"
       },
       "answer": {
-        "ja": "契約期間中は、FDEが機能・セキュリティ・互換性の更新を担当します。更新頻度、バージョン管理、SLAなどの詳細はまだ確定していません。",
-        "en": "Updates is being designed so FDE manages ongoing functionality, security and compatibility updates during the subscription term. Specific update frequency, versioning, SLA and track record are not yet established.",
-        "zh-CN": "Updates 的设计方向是在订阅期间由 FDE 提供功能、安全和兼容性更新。更新频率、版本管理、SLA 等具体内容尚未确定。"
+        "ja": "IMS Licenseの月額料金にはUpdatesが含まれます。機能・セキュリティ・互換性に関する更新の範囲や頻度、保守条件は未定です。",
+        "en": "Updates are included in the monthly IMS License subscription. The scope and frequency of feature, security and compatibility updates and the maintenance terms are undecided.",
+        "zh-CN": "IMS License 月费包含 Updates。功能、安全和兼容性更新的范围、频率及维护条件尚未确定。"
       },
       "keywords": {
         "ja": [
@@ -2045,14 +2057,14 @@
       "subcategory": "adoption",
       "translationStatus": "seeded",
       "question": {
-        "ja": "紙・Excel・既存システムからIMSへ移行できますか？",
-        "en": "Can IMS replace paper, spreadsheets, or an existing inventory system?",
-        "zh-CN": "IMS 可以替代纸张、电子表格或现有库存系统吗？"
+        "ja": "Excelの在庫表を直接取り込めますか？",
+        "en": "Can I import an Excel inventory spreadsheet directly into IMS?",
+        "zh-CN": "能将 Excel 库存表直接导入 IMS 吗？"
       },
       "answer": {
-        "ja": "IMSは、紙やExcelでの在庫管理を分かりやすい仕組みへ移したい場合や、既存システムを見直したい小規模企業向けに開発しています。製品が自社に合うかはご相談いただけますが、データ移行、対応ファイル形式、導入支援の範囲は現在検討中です。",
-        "en": "IMS is being designed for small businesses moving from paper or spreadsheets, or reviewing an existing inventory system. Product fit can be discussed now, but data-import formats, migration services, and final deployment support are not yet confirmed.",
-        "zh-CN": "IMS 面向希望从纸张或电子表格迁移，或正在重新评估现有库存系统的小型企业。现在可以讨论产品适配性，但数据导入格式、迁移服务与最终部署支持范围尚未确定。"
+        "ja": "IMSの初回版では、商品情報と現在の在庫数をCSVから取り込める予定です。Excelの在庫表はCSV形式で保存してから取り込みます。過去の入出庫履歴は対象外です。移行支援や代行は行いません。アプリの操作手順書に沿って、ご自身で移行してください。",
+        "en": "We plan to support CSV imports of product details and current stock levels in the first release of IMS. Save Excel spreadsheets as CSV files before importing them. Imports will exclude stock movement history. We do not provide migration assistance or migrate data on your behalf. Follow the app’s user guide to import your data yourself.",
+        "zh-CN": "IMS 首个版本计划支持从 CSV 文件导入商品信息和当前库存数量。如使用 Excel，请先将库存表另存为 CSV 文件再导入。不支持导入历史出入库记录。我们不提供数据迁移协助或代办服务。请参照应用程序的操作手册自行迁移数据。"
       },
       "keywords": {
         "ja": [
@@ -2061,7 +2073,10 @@
           "Excel",
           "既存システム",
           "移行",
-          "データ取り込み"
+          "データ取り込み",
+          "CSV",
+          "インポート",
+          "xlsx"
         ],
         "en": [
           "inventory management",
@@ -2069,7 +2084,10 @@
           "spreadsheets",
           "existing system",
           "migration",
-          "data import"
+          "data import",
+          "Excel",
+          "CSV",
+          "xlsx"
         ],
         "zh-CN": [
           "库存管理",
@@ -2077,19 +2095,29 @@
           "Excel",
           "电子表格",
           "迁移",
-          "数据导入"
+          "数据导入",
+          "CSV",
+          "现有系统",
+          "xlsx"
         ]
       },
       "synonyms": {
         "ja": [
           "在庫管理を変えたい",
           "Excelから移したい",
-          "システム入れ替え"
+          "システム入れ替え",
+          "移行代行",
+          "データ移行",
+          "現在庫数",
+          "マニュアル"
         ],
         "en": [
           "replace inventory system",
           "move from Excel",
-          "inventory software adoption"
+          "inventory software adoption",
+          "migration support",
+          "manual",
+          "stock quantities"
         ],
         "zh-CN": [
           "库存管理",
@@ -2097,7 +2125,10 @@
           "Excel",
           "电子表格",
           "迁移",
-          "数据导入"
+          "数据导入",
+          "CSV",
+          "现有系统",
+          "xlsx"
         ]
       }
     }

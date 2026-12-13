@@ -40,12 +40,12 @@ for (const file of pages) {
 for (const prefix of ['', 'ja/', 'zh/']) {
   test(`${prefix || 'en/'}: distinguish the operator, product names and abbreviation`, () => {
     const home = read(prefix + 'ims.html');
-    const lead = home.match(/<p class="quiet-lead">([^<]+)<\/p>/)[1];
+    const lead = home.match(/<p class="ims-availability">([^<]+)/)[1];
     assert.match(lead, /IMS[（ (]+Inventory Management System[）)]/);
     assert.equal((home.slice(home.indexOf('<body')).match(/Inventory Management System/g) || []).length, 1);
-    assert.ok(home.indexOf(lead) < home.indexOf(prefix === 'ja/' ? '<section class="quiet-plans' : '<span>IMS</span>'));
+    assert.ok(home.indexOf(lead) < home.indexOf('<section class="quiet-plans'));
     for (const plan of ['License', 'License Plus']) {
-      assert.ok(home.includes(`<h2><span>IMS</span> <span>${plan}</span></h2>`));
+      assert.ok(home.includes(`<p class="ims-name">IMS ${plan}</p>`));
       assert.match(read(prefix + 'order.html'), new RegExp(`<h2 id="order-product-[01]">IMS ${plan}</h2>`));
       assert.ok(read(prefix + 'contact.html').includes(`value="IMS ${plan}">IMS ${plan}</option>`));
     }

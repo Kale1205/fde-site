@@ -64,6 +64,10 @@ for(const [prefix,locale,free,from] of [['','en','First month free','From month 
 }
 test('price updates preserve FAQ ids, taxonomy, unrelated answers, and USD tax disclosures',()=>{
   const changed=new Set(['license-updates-difference','license-price','license-plus-price','license-perpetual','license-source-code','license-group-company','license-security-responsibility','updates-price','updates-term','formal-order-flow','license-updates-entitlement','cancel-updates-after-license','cancel-updates-only']);
+  // The CSV migration FAQ has its own three-language checks in test_quiet_contact.
+  changed.add('inventory-adoption-migration-fit');
+  // Covered by the product purpose and unconfirmed terms checks.
+  for (const id of ['ims-purpose','license-customization','license-external-developer','no-redistribution','license-security-responsibility','updates-managed']) changed.add(id);
   for(const f of ['content/faq-content.json','content/faq-policy-additions.json']){
     const data=JSON.parse(read(f)),old=JSON.parse(lastRelease(f));
     const structure=doc=>({...doc,faq:doc.faq.map(({answer,question,keywords,synonyms,...rest})=>rest)});

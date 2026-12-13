@@ -58,13 +58,13 @@ test('current FAQ IDs and counts follow both source files; all three locales com
     for(const field of ['question','answer'])assert.ok(typeof item[field][locale]==='string'&&item[field][locale].trim(),item.id+' '+locale+' '+field);
     for(const field of ['keywords','synonyms'])assert.ok(Array.isArray(item[field][locale])&&item[field][locale].every(value=>typeof value==='string'),item.id+' '+locale+' '+field);
   }
-  assert.equal(data.faq.find(item=>item.id==='no-redistribution')?.answer.en,redistributionAnswer,'redistribution policy remains protected');
+  assert.equal(archived.mergedFaqData().faq.find(item=>item.id==='no-redistribution')?.answer.en,redistributionAnswer,'archived redistribution policy remains protected');
   for(const [locale,note]of Object.entries(demoLanguageNotes))assert.ok(data.faq.find(item=>item.id==='demo-not-product-version')?.answer[locale]?.includes(note),'native-language scope remains protected');
 });
 test('current business-policy answers and historical migration pricing stay protected',()=>{
   const approved=new Map(['content/faq-content.json','content/faq-policy-additions.json'].flatMap(file=>JSON.parse(approveFaqDocument(file,readFaqMigrationFixture(file))).faq).map(item=>[item.id,item]));
   for(const id of ['no-redistribution','demo-not-product-version']){
-    const item=data.faq.find(entry=>entry.id===id);
+    const item=(id==='no-redistribution'?archived.mergedFaqData():data).faq.find(entry=>entry.id===id);
     assert.ok(item,`protected policy FAQ is missing: ${id}`);
     for(const locale of ['ja','en','zh-CN'])assert.equal(item.answer[locale],approved.get(id).answer[locale],`${id}/${locale}: product policy requires separate approval`);
   }

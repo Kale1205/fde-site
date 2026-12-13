@@ -16,7 +16,7 @@ for (const locale of ['', 'ja/', 'zh/']) {
     assert.equal((html.match(/data-license-plan=/g) || []).length, 2);
     assert.equal((html.match(/data-license-art=/g) || []).length, 2);
     assert.equal((html.match(/scope="col"/g) || []).length, 3);
-    assert.equal((html.match(/scope="row"/g) || []).length, 5);
+    assert.equal((html.match(/scope="row"/g) || []).length, 6);
     assert.match(html, /<caption id="license-matrix-[a-z]+">/);
     assert.doesNotMatch(html, /<h3>/);
     assert.match(html, /<div><h2>License<\/h2>/);
@@ -41,3 +41,27 @@ test('mobile selected table column is visible and its row headings have an opaqu
   assert.match(css, /license-renewal\[data-selected-plan\] \.license-matrix tr > :first-child \{[^}]*position: sticky[^}]*background: var\(--paper\)/);
   assert.match(css, /license-renewal\[data-selected-plan\] \.license-matrix tr > :nth-child\(3\) \{ display: table-cell; \}/);
 });
+
+for (const [prefix,label,value,guide,tech,common] of [
+  ['ja/','アプリの操作手順書','提供予定',/操作手順書/,/技術資料/,/操作手順書は両商品で、技術資料はLicense Plusで提供予定/],
+  ['','App user guide','Planned',/user guide/i,/technical documentation/i,/plan to include an app user guide with both products and technical documentation with License Plus/],
+  ['zh/','应用程序操作手册','计划提供',/操作手册/,/技术资料/,/两款产品均计划提供应用程序操作手册，License Plus 还计划提供技术资料/]
+]) {
+  test(prefix+'license: both products will include the user guide, with separate technical documents for Plus',()=>{
+    const readPage=name=>readFileSync(new URL('../'+prefix+name+'.html',import.meta.url),'utf8');
+    const license=readPage('license');
+    const row='<tr><th scope="row">'+label+'</th><td>'+value+'</td><td>'+value+'</td></tr>';
+    assert.ok(license.split('<table class="license-matrix">')[1].split('</table>')[0].includes(row));
+    const details=license.split('<details id="deliverables"')[1].split('</details>')[0];
+    const [monthly,plus]=details.split('<h2>License</h2>')[1].split('<h2>License Plus</h2>');
+    assert.match(monthly,guide);
+    assert.doesNotMatch(monthly,tech);
+    assert.match(plus,guide);
+    assert.match(plus,tech);
+    const contact=readPage('contact');
+    const answer=id=>contact.split('id="faq-answer-'+id+'">')[1].split('</div>')[0];
+    assert.match(answer('license-updates-difference'),common);
+    assert.match(answer('license-plus-price'),guide);
+    assert.match(answer('license-plus-price'),tech);
+  });
+}

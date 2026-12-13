@@ -15,8 +15,8 @@
 <!-- End shared official Instagram image -->
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IMS｜小規模事業者向けの在庫管理ソフト | Baked Kale</title>
-<meta name="description" content="IMSは小規模事業者向けに開発中の在庫管理ソフトです。初回はWindows向けを予定。在庫一覧・検索、入出庫記録、在庫不足の確認、月額制と買い切りの2つのプランとブラウザデモを紹介します。">
+<title>在庫管理ソフト IMS｜月額利用と自社向け開発 | Baked Kale</title>
+<meta name="description" content="飲食店などでそのまま使える月額制のIMS Licenseと、ソースコードをもとに社内向けに改修できるIMS License Plusを比較。初回はWindows向けに開発中です。">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#073e2c">
 <link rel="canonical" href="https://kale1205.github.io/fde-site/ja/ims.html">
@@ -26,8 +26,8 @@
 <link rel="alternate" hreflang="x-default" href="https://kale1205.github.io/fde-site/ims.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Baked Kale FDE">
-<meta property="og:title" content="IMS｜小規模事業者向けの在庫管理ソフト | Baked Kale">
-<meta property="og:description" content="IMSは小規模事業者向けに開発中の在庫管理ソフトです。初回はWindows向けを予定。在庫一覧・検索、入出庫記録、在庫不足の確認、月額制と買い切りの2つのプランとブラウザデモを紹介します。">
+<meta property="og:title" content="在庫管理ソフト IMS｜月額利用と自社向け開発 | Baked Kale">
+<meta property="og:description" content="飲食店などでそのまま使える月額制のIMS Licenseと、ソースコードをもとに社内向けに改修できるIMS License Plusを比較。初回はWindows向けに開発中です。">
 <meta property="og:url" content="https://kale1205.github.io/fde-site/ja/ims.html">
 
 
@@ -61,7 +61,7 @@
     {
       "@type": "WebPage",
       "@id": "https://kale1205.github.io/fde-site/ja/ims.html#webpage",
-      "name": "IMS｜小規模事業者向けの在庫管理ソフト | Baked Kale",
+      "name": "在庫管理ソフト IMS｜月額利用と自社向け開発 | Baked Kale",
       "url": "https://kale1205.github.io/fde-site/ja/ims.html",
       "inLanguage": "ja",
       "isPartOf": {
@@ -75,11 +75,11 @@
       "@type": "SoftwareApplication",
       "@id": "https://kale1205.github.io/fde-site/#fde-ims",
       "name": "IMS",
-      "url": "https://kale1205.github.io/fde-site/",
+      "url": "https://kale1205.github.io/fde-site/ja/ims.html",
       "applicationCategory": "BusinessApplication",
       "applicationSubCategory": "在庫管理ソフト",
       "creativeWorkStatus": "開発中",
-      "description": "IMSは小規模事業者向けに開発中の在庫管理ソフトです。初回はWindows向けを予定。在庫一覧・検索、入出庫記録、在庫不足の確認、月額制と買い切りの2つのプランとブラウザデモを紹介します。",
+      "description": "飲食店などでそのまま使える月額制のIMS Licenseと、ソースコードをもとに社内向けに改修できるIMS License Plusを比較。初回はWindows向けに開発中です。",
       "featureList": [
         "在庫一覧と検索",
         "入庫記録",
@@ -88,7 +88,7 @@
       ],
       "audience": {
         "@type": "BusinessAudience",
-        "audienceType": "小規模企業"
+        "audienceType": "在庫管理ソフトの利用または自社向け開発を検討する事業者"
       },
       "provider": {
         "@id": "https://kale1205.github.io/fde-site/#organization"

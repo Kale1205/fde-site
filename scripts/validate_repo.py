@@ -332,9 +332,9 @@ QUIET_HOMEPAGES = {
 }
 # The IMS catalog and order preview must describe the same plans.
 quiet_home_markers = {
-    "ims.html": ("Your own system. Not from scratch.", "Two starting points.", "Monthly subscription", "Purchaser updates and manages", "First month free", "From month 2", "The monthly fee covers IMS access and Updates.", "Target launch: January 1, 2027"),
-    "ja/ims.html": ("自社開発は、 ゼロからじゃなくていい。", "出発点は2つ", "月額制", "購入者が更新・管理", "初月無料", "2か月目から", "月額料金にIMSの利用料とUpdatesが含まれます。", "発売目標：2027年1月1日"),
-    "zh/ims.html": ("开发自己的系统， 不必从零开始。", "两种起点。", "按月订阅", "由购买方更新和管理", "首月免费", "第2个月起", "月费包含 IMS 使用权和 Updates 更新服务。", "目标发布日期：2027年1月1日"),
+    "ims.html": ("Use IMS as it comes", "Build your own app", "Monthly subscription", "One-time purchase", "Ask about adoption and customization", "First month free", "From month 2", "The monthly fee covers IMS access and Updates.", "Target launch: January 2027"),
+    "ja/ims.html": ("そのまま使う", "自社向けに作る", "月額制", "買い切り", "導入・改修について相談する", "初月無料", "2か月目から", "月額料金にIMSの利用料とUpdatesが含まれます。", "発売目標：2027年1月"),
+    "zh/ims.html": ("直接使用", "开发企业自用应用", "按月订阅", "一次性购买", "咨询引入与定制开发", "首月免费", "第2个月起", "月费包含 IMS 使用权和 Updates 更新服务。", "目标发布月份：2027年1月"),
 }
 for rel in sorted(QUIET_HOMEPAGES):
     visible = public_visible_text[rel]
@@ -342,7 +342,7 @@ for rel in sorted(QUIET_HOMEPAGES):
     for marker in quiet_home_markers[rel] + (("¥99,800", "¥4,900") if rel.startswith("ja/") else ("$699", "$31")) + ("IMS", "License", "License Plus"):
         if marker not in visible:
             fail(f"{rel}: approved Quiet Form content missing: {marker}")
-    common = ('id="product"', 'id="plans"', 'id="license-plus"', 'class="quiet-comparison"', 'scope="col"', 'quiet-form.css', 'license.html#comparison', 'goals.html', 'contact.html')
+    common = ('id="product"', 'id="plans"', 'id="license-plus"', 'class="ims-choices"', 'id="license"', 'class="ims-options"', 'href="contact.html#contactForm"', 'href="license.html?plan=license#comparison"', 'quiet-form.css', 'license.html#comparison', 'goals.html', 'contact.html')
     if rel == "ja/ims.html":
         experience = ('<ims-pc-demo', 'ims-cm-embed-v9.js', 'ims-cm-v9.js', 'id="ims-faq"', "water/entrance.js", 'class="water-enter"')
     else:
@@ -378,8 +378,8 @@ for rel, markers in search_markers.items():
             fail(f"{rel}: inventory adoption / entity marker missing: {marker}")
 
 seo_page_markers = {
-    "contact.html": ("Inventory Software Adoption & Migration Questions", "Ask about adopting or moving to IMS"),
-    "ja/contact.html": ("在庫管理ソフトの導入・移行相談", "IMSの導入・移行を相談する"),
+    "contact.html": ("Inventory Software Adoption Questions", "Ask about adopting IMS"),
+    "ja/contact.html": ("在庫管理ソフトの導入相談", "IMSの導入を相談する"),
     "license.html": ("IMS License & License Plus | Plan Policy", "Where do you want to start?"),
     "ja/license.html": ("IMS LicenseとLicense Plus | 料金・利用条件", "どちらから始めますか？"),
     "zh/license.html": ("IMS License 与 License Plus｜价格与使用条件", "您想从哪一种方案开始？"),

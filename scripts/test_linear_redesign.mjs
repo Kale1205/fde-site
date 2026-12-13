@@ -7,7 +7,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => readFileSync(path.join(root, p), 'utf8');
 for (const prefix of ['', 'ja/']) {
   const home = read(prefix + 'ims.html');
-  assert.match(home, /class="button" href="#license-plus"/);
+  assert.match(home, /class="ims-jump" href="#license-plus"/);
 
   assert.doesNotMatch(home, /href="#preview-panel"/);
   assert.doesNotMatch(home, /gallery-pages\.css\?v=/);
@@ -18,7 +18,7 @@ for (const prefix of ['', 'ja/']) {
     assert.match(home, /ims-cm-embed-v9\.js/);
     assert.match(home, /class="v6-footer-brand"/);
   } else {
-    assert.match(home, /class="quiet-text-link" href="#motion-demo"/);
+    assert.match(home, /class="ims-jump" href="#motion-demo"/);
     assert.equal(home.match(/class="v6-footer-brand"/g)?.length, 1);
     assert.match(home, /id="imsDemoRoot"/);
     assert.match(home, /id="demoOperationForm"/);
@@ -52,7 +52,7 @@ for (const prefix of ['', 'ja/']) {
   assert.doesNotMatch(license, /Decision guides|判断ガイド|#guides|license-guide/);
 }
 assert.ok(statSync(path.join(root, 'assets/night-lab-20260915.webp')).size < 70000);
-assert.ok(read('ims.html').includes('Your own system.'));
+assert.ok(read('ims.html').includes('Build your own app'));
 assert.ok(read('ja/ims.html').includes('自社開発は、'));
 assert.ok(read('ja/ims.html').includes('ゼロからじゃなくていい。'));
 assert.match(read('gallery-ui.css'), /prefers-reduced-motion:\s*reduce/);
@@ -91,10 +91,12 @@ for (const [name, heading, cloudLabel] of comparisonExpectations) {
   const fit = name === 'ja/ims.html' ? ',viewport-fit=cover' : '';
   assert.match(html, new RegExp('<meta name="viewport" content="width=device-width,\\s*initial-scale=1' + fit + '">'));
   if (/<body\b[^>]*class="gallery-page quiet-home(?:\s|")/.test(html)) {
-    const comparison = html.slice(html.indexOf('<table class="quiet-comparison"'),html.indexOf('</table>')+8);
-    assert.match(comparison, /<caption[^>]*>[^<]+<\/caption>[\s\S]*?<thead>[\s\S]*?<tbody>/);
-    assert.equal(comparison.match(/<th scope="col"/g)?.length,2);
-    assert.equal(comparison.match(/<td>/g)?.length,8);
+    const comparison = html.split('id="plans"')[1].split('</section>')[0];
+    assert.equal(comparison.match(/<article class="ims-plan"/g)?.length,2);
+    assert.equal(comparison.match(/class="ims-action"/g)?.length,2);
+    assert.match(comparison, /href="contact\.html#contactForm"/);
+    assert.match(comparison, /href="license\.html\?plan=license#comparison"/);
+    assert.match(comparison, /href="license\.html#comparison"/);
     assert.match(html,/class="updates-strip"/);
     assert.doesNotMatch(html,/class="workflow-band|class="research-sheet|class="comparison-guides|class="source-guides/);
     continue;
@@ -140,7 +142,7 @@ for (const name of localizedPages) {
 const zhLicense = read('zh/license.html');
 assert.match(zhLicense, /<html lang="zh-CN"(?: data-ims-chrome="v6" data-v7-shared-nav)?>/);
 assert.ok(zhLicense.includes('您想从哪一种方案开始？'));
-assert.ok(zhLicense.includes('内部使用 ≠ 转售或再分发'));
+assert.ok(zhLicense.includes('以企业内部使用为前提的许可'));
 assert.doesNotMatch(zhLicense, /选择指南|#guides|license-guide/);
 assert.match(zhLicense, /hreflang="en"/);
 assert.match(zhLicense, /hreflang="ja"/);
