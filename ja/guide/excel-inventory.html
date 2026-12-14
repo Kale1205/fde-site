@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja" data-ims-chrome="v6" data-v7-shared-nav>
+<head>
+<meta charset="utf-8">
+<!-- Shared official Instagram image -->
+<meta property="og:image" content="https://kale1205.github.io/fde-site/assets/social/baked-kale-instagram-share-36bd831a4bf1.png">
+<meta property="og:image:secure_url" content="https://kale1205.github.io/fde-site/assets/social/baked-kale-instagram-share-36bd831a4bf1.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="緑の背景にBaked Kaleの文字と白い立体アイコン。公式Instagramのプロフィール画像。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kale1205.github.io/fde-site/assets/social/baked-kale-instagram-share-36bd831a4bf1.png">
+<meta name="twitter:image:alt" content="緑の背景にBaked Kaleの文字と白い立体アイコン。公式Instagramのプロフィール画像。">
+<!-- End shared official Instagram image -->
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#073e2c">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://kale1205.github.io/fde-site/ja/guide/excel-inventory.html">
+<meta property="og:url" content="https://kale1205.github.io/fde-site/ja/guide/excel-inventory.html">
+<meta property="og:site_name" content="Baked Kale FDE">
+<title>Excelと在庫管理ソフトの違い｜入庫の記録と引き継ぎを比較 | Baked Kale</title>
+<meta name="description" content="コーヒー豆を6袋仕入れたら、Excelと在庫管理ソフトでは何が残る？ 在庫表の記入例と計算式を見ながら、今の表で続けるか切り替えるかを判断できます。">
+<meta property="og:title" content="Excelと在庫管理ソフトの違い｜入庫の記録と引き継ぎを比較">
+<meta property="og:type" content="article">
+<meta property="og:description" content="コーヒー豆を6袋仕入れたら、Excelと在庫管理ソフトでは何が残る？ 在庫表の記入例と計算式を見ながら、今の表で続けるか切り替えるかを判断できます。">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../../assets/bakedkale-character.svg?v=tab-v1">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/bakedkale-tab-v1-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../../assets/bakedkale-tab-v1-16.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "url": "https://kale1205.github.io/fde-site/ja/guide/excel-inventory.html",
+  "mainEntityOfPage": "https://kale1205.github.io/fde-site/ja/guide/excel-inventory.html",
+  "headline": "Excelと在庫管理ソフトの違い｜入庫の記録と引き継ぎを比較",
+  "description": "コーヒー豆を6袋仕入れたら、Excelと在庫管理ソフトでは何が残る？ 在庫表の記入例と計算式を見ながら、今の表で続けるか切り替えるかを判断できます。",
+  "inLanguage": "ja",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Baked Kale",
+    "@id": "https://kale1205.github.io/fde-site/#organization"
+  }
+}
+</script>
+<!-- Shared site chrome -->
+<link rel="stylesheet" href="../../site-chrome.css?v=20261213-203317">
+<script type="module" src="../../ims-v9/site-chrome.js?v=20261213-203317"></script>
+<!-- End shared site chrome -->
+<link rel="stylesheet" href="../../gallery-ui.css?v=20261213-203317">
+<link rel="stylesheet" href="../../quiet-form.css?v=20261213-203317">
+<link rel="stylesheet" href="../../sculpture-motion.css?v=20261213-203317">
+
+<script defer src="../../ims-v9/gallery-ui.js?v=20261213-203317"></script>
+
+<!-- Campaign assets -->
+<link rel="stylesheet" href="../../campaign-prices.css?v=20261213-203317">
+
+<!-- End campaign assets -->
+<link rel="stylesheet" href="../../v5r.css?v=20261213-203317">
+<link rel="stylesheet" href="../../na5-paint.css?v=20261213-203317"><link rel="stylesheet" href="../../na5-home.css?v=20261213-203317">
+<link rel="stylesheet" href="../../na6-art.css?v=20261213-203317">
+<link rel="stylesheet" href="../../ims-v6-chrome.css?v=20261213-203317">
+<script defer src="../../na5-paint.js?v=20261213-203317"></script>
+<link rel="stylesheet" href="../../ims-guides.css?v=20261213-203317">
+<script defer src="../../ims-guides.js?v=20261213-203317"></script>
+
+</head><body class="gallery-page quiet-home na5 na5-index ims-v9-paint bk-guide">
+<div class="paint-field" aria-hidden="true"><canvas id="spectrumGl"></canvas></div>
+
+<a class="skip-link" href="#main-content">本文へ移動</a>
+<div class="site-shell language-ja">
+<header class="site-header">
+<a class="brand" href="../" aria-label="Baked Kale FDE"><img data-brand-character src="../../assets/bakedkale-character-intact.png" width="48" height="45" alt=""><span class="brand-wordmark" aria-hidden="true">Baked Kale<small>FDE / IT Engineering</small></span></a>
+<nav class="desktop-nav" aria-label="メインナビゲーション"><a href="../">トップ</a><a href="../ims.html" data-ims-destination>IMS・FDE製品</a><a href="../lp/" data-lp-destination>広告・LP制作</a><a href="../goals.html">概要</a><a href="../contact.html">お問い合わせ</a></nav>
+<div class="header-actions"><span class="guide-locale" lang="ja">日本語</span><button class="menu-button" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="mobile-nav"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224 128a8 8 0 0 1-8 8H40a8 8 0 0 1 0-16h176a8 8 0 0 1 8 8ZM40 72h176a8 8 0 0 0 0-16H40a8 8 0 0 0 0 16Zm176 112H40a8 8 0 0 0 0 16h176a8 8 0 0 0 0-16Z"/></svg></button></div>
+<nav class="mobile-nav" id="mobile-nav" aria-label="メニューを開く" hidden><a href="../">トップ</a><a href="../ims.html" data-ims-destination>IMS・FDE製品</a><a href="../lp/" data-lp-destination>広告・LP制作</a><a href="../goals.html">概要</a><a href="../contact.html">お問い合わせ</a></nav>
+</header>
+<main id="main-content" class="section-frame"><article class="bk-story">
+<header class="bk-cover">
+  <div>
+    <p class="bk-overline"><a href="../ims.html#reading">在庫管理の読みもの</a>　/　比較編</p>
+    <h1>Excelと<wbr>在庫管理ソフトの違い<br><span>同じ6袋の入庫を、<wbr>どう記録する？</span></h1>
+    <p class="bk-lead">Excelでは、現場に合わせて表や計算式を作れます。専用ソフトでは、用意された画面から入出庫を記録します。違いが見えてくるのは、別の人が翌日に記録を確かめるときです。</p>
+  </div>
+  <img src="../../assets/guide-ledger.svg" width="430" height="380" alt="" fetchpriority="high">
+</header>
+<div class="bk-cols">
+<nav class="bk-toc" aria-label="この記事の目次"><b>この記事の内容</b><a href="#receipt">01　同じ入庫を比較</a><a href="#sheet">02　Excelの記入例</a><a href="#choice">03　切り替えの目安</a><a href="#migration">04　IMSへの移行</a></nav>
+<div class="bk-copy">
+<section id="receipt">
+  <p class="bk-overline">01　/　同じ入庫を比較</p>
+  <h2>昨日届いた数を、<wbr>今日の担当者が調べるには？</h2>
+  <p>架空のカフェで、朝12袋あったコーヒー豆に6袋が加わり、その後4袋を使いました。どの方法でも、閉店時の残数は14袋です。ここでは、記録の方法を変えて翌日に何が分かるかを比べます。</p>
+  <div class="bk-switch" data-methods>
+    <div class="bk-switches" role="group" aria-label="記録方法を切り替える" hidden>
+      <button type="button" aria-pressed="true" aria-controls="overwrite">残数を上書き</button>
+      <button type="button" aria-pressed="false" aria-controls="ledger">Excelで履歴</button>
+      <button type="button" aria-pressed="false" aria-controls="software">専用ソフト</button>
+    </div>
+    <div class="bk-method" id="overwrite"><h3>Excelの「残数」だけを書き換える</h3>
+      <div class="bk-sample"><span>コーヒー豆</span><b>残数　14袋</b></div>
+      <p>12を18に、次に18を14に上書きします。このセルを見て分かるのは今の数です。昨日の入庫数を聞かれたら、納品書など別の記録を探します。</p></div>
+    <div class="bk-method" id="ledger"><h3>Excelに入出庫の行を追加する</h3>
+      <div class="bk-sample"><span>10:00　入庫</span><b>＋6袋　残り18袋</b></div>
+      <p>入庫と出庫を別々の行に残します。翌日の担当者は入庫行の「6」を確認できます。行を追加したときに計算式が続いているかも確認します。</p></div>
+    <div class="bk-method" id="software"><h3>入出庫の履歴が残るソフトを使う</h3>
+      <div class="bk-sample"><span>入庫履歴　コーヒー豆</span><b>＋6袋</b></div>
+      <p>商品を選び、入庫数に6を入力して確定します。翌日は商品の履歴から入庫を確認します。導入前には、必要な項目が画面にあるか、訂正の手順が合うかを確認します。</p></div>
+  </div>
+  <p class="bk-note">記録の違いを表した例です。Excelの表の作り方や、ソフトの機能によって操作は変わります。</p>
+</section>
+<section id="sheet">
+  <p class="bk-overline">02　/　Excelの記入例</p>
+  <h2>今の表に、入庫と出庫の列を足す。</h2>
+  <p>「何袋届いたか」が分からないときは、まず一品だけで明細を残してみましょう。毎回の作業を1行ずつ記録すると、どの時点で数が変わったのかを追えます。</p>
+  <figure class="bk-paper bk-cells">
+    <figcaption>コーヒー豆の在庫表　<span>単位は袋</span></figcaption>
+    <table aria-label="Excelの入出庫明細と行番号、列の対応">
+      <thead><tr><td></td><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1</th><td>時刻</td><td>入庫</td><td>出庫</td><td>残数</td></tr>
+        <tr><th scope="row">2</th><td>08:00</td><td>0</td><td>0</td><td>12</td></tr>
+        <tr><th scope="row">3</th><td>10:00</td><td>6</td><td>0</td><td class="bk-focus">18</td></tr>
+        <tr><th scope="row">4</th><td>17:00</td><td>0</td><td>4</td><td>14</td></tr>
+      </tbody>
+    </table>
+    <div class="bk-equation"><b>D3</b><code>=D2+B3-C3</code><span>12 ＋ 6 − 0 ＝ 18</span></div>
+  </figure>
+  <p>朝の残数12をD2に入れます。D3には「前の残数＋入庫−出庫」の式を入れ、D4にコピーします。D4は <code>=D3+B4-C4</code> となり、18袋から4袋を引いた14袋が残ります。</p>
+  <p>この表は一日分の見本です。日をまたぐなら日付、交代で入力するなら担当者の列も足しておきます。入力する列と計算する列を色分けしておくと、引き継ぎのときに説明しやすくなります。</p>
+</section>
+<section id="choice">
+  <p class="bk-overline">03　/　切り替えの目安</p>
+  <h2>今の表を続けるか、<wbr>専用ソフトに切り替えるか。</h2>
+  <p>判断するなら、いつもの担当者が休んだ日のことを考えてみてください。次の3つの作業を誰が引き継げるでしょうか。</p>
+  <dl class="bk-facts">
+    <div><dt>入力</dt><dd>入力場所と原本が一つに決まっていれば、今の表を続けやすい状態です。人によって入力先が違うなら、まず原本と手順を揃えます。</dd></div>
+    <div><dt>確認</dt><dd>明細から昨日の入庫をすぐ探せるなら、その表は役に立っています。複数のファイルを毎回開いているなら、商品別に履歴をたどれるソフトを比較してみましょう。</dd></div>
+    <div><dt>保守</dt><dd>品目を追加したとき、式を直せる人が一人しかいない場合は、その作業を手順書に残します。修正が繰り返し必要なら、入力画面が決まったソフトも候補です。</dd></div>
+  </dl>
+  <p>候補を比べるときは、同じ商品で「6袋を入庫する」「誤って7袋と入力した場合の直し方を調べる」「別の人が履歴を探す」の3つを、実際の画面や手順書で確認してください。</p>
+</section>
+<section id="migration">
+  <p class="bk-overline">04　/　IMSへの移行</p>
+  <h2>いまのExcelから、<wbr>何を移せる予定？</h2>
+  <p>IMSの初回版では、Excelの表をCSV形式で保存し、<strong>商品情報と現在の在庫数</strong>を取り込める予定です。先ほどの例なら、移行時点の残数は14袋です。過去の入庫6袋、出庫4袋といった履歴は対象外なので、元の表を保管しておきます。</p>
+  <p>この記事の表は計算の見本です。IMSの取り込み用書式とは異なります。発売後は、アプリの操作手順書に沿ってご自身で移行してください。Baked Kaleによる移行支援・代行はありません。</p>
+  <p class="bk-note">IMSは2027年1月の発売を目標に開発中です。現在は購入・試用できません。体験版の提供予定はありません。</p>
+</section>
+<aside class="bk-more" aria-label="関連ページ">
+  <p class="bk-overline">関連ページ</p><a href="../ims.html#csv-import">IMSの取り込み範囲をFAQで確認する <span>→</span></a><a href="../ims.html#receiving">開発画面で入庫と履歴を確認する <span>→</span></a><a href="inventory-basics.html">カフェの棚で1袋足りなかった理由を読む <span>→</span></a>
+</aside>
+</div></div>
+</article></main><footer class="site-footer section-frame"><a class="v6-footer-brand" href="../" aria-label="Baked Kale ホーム"><img src="../../assets/bakedkale-character-intact.png" width="48" height="48" alt=""><span aria-hidden="true">Baked Kale</span></a><nav class="footer-nav" aria-label="フッターナビゲーション"><a href="../">トップ</a><a href="../ims.html" data-ims-destination>IMS・FDE製品</a><a href="../lp/" data-lp-destination>広告・LP制作</a><a href="../goals.html">概要</a><a href="../contact.html">お問い合わせ</a></nav><small>© 2026 Baked Kale FDE</small></footer>
+</div>
+</body></html>

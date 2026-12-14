@@ -78,3 +78,34 @@ for (const [dir, locale, daily, custom, audience, scope] of [
     assert.match(contact.split('id="faq-answer-license-customization">')[1].split('</div>')[0], /Baked Kale/);
   });
 }
+
+test('Japanese IMS guides use real receiving frames, standalone canonical URLs and the existing import FAQ', async () => {
+  const readPage = file => readFile(path.join(root, file), 'utf8');
+  const product = await readPage('ja/ims.html');
+  const sitemap = await readPage('sitemap.xml');
+  assert.ok(product.includes('id="receiving"'));
+  assert.equal(product.match(/class="bk-shot /g)?.length, 3);
+  for (const step of ['select', 'receive', 'history']) {
+    const file = 'assets/ims-stock-' + step + '.png';
+    assert.ok(product.includes('src="../' + file + '"'));
+    await readFile(path.join(root, file));
+  }
+  assert.ok(product.includes('href="../assets/ims-v1-operation-ja.mp4"'));
+  assert.ok(product.includes('<details id="csv-import">'));
+  for (const [page, target] of [['inventory-basics', 'receiving'], ['excel-inventory', 'csv-import']]) {
+    const file = 'guide/' + page + '.html';
+    const guide = await readPage('ja/' + file);
+    const url = 'https://kale1205.github.io/fde-site/ja/' + file;
+    assert.ok(product.includes('href="' + file + '"'));
+    assert.ok(guide.includes('href="../ims.html#' + target + '"'));
+    assert.ok(guide.includes('<link rel="canonical" href="' + url + '">'));
+    assert.ok(guide.includes('content="index,follow,max-image-preview:large"'));
+    assert.ok(sitemap.includes('<loc>' + url + '</loc>'));
+    assert.doesNotMatch(guide, /noindex|<link rel="alternate"|data-buy|stripe\.com|<form\b/);
+    assert.equal(guide.match(/<h1\b/g)?.length, 1);
+    const article = JSON.parse(guide.match(/application\/ld\+json">\s*([\s\S]*?)<\/script>/)[1]);
+    assert.equal(article['@type'], 'Article');
+    assert.equal(article.url, url);
+    assert.equal(article.inLanguage, 'ja');
+  }
+});

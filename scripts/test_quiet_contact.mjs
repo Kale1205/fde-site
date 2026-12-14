@@ -86,8 +86,8 @@ test('The first IMS release plans CSV import of product details and current stoc
     assert.doesNotMatch(html.match(/<head>[\s\S]*?<\/head>/)[0]+html.match(/<h1>.*?<\/span>/)[0]+importFAQ.answer[locale],obsolete);
   }
   const product=read('ja/ims.html').split('id="ims-faq"')[1].split('</section>')[0];
-  const entry=product.split('<details>').find(detail=>detail.startsWith('<summary>'+importFAQ.question.ja+'</summary>'));
-  assert.ok(entry);
+  const entry=product.split('<details id="csv-import">')[1];
+  assert.ok(entry?.startsWith('<summary>'+importFAQ.question.ja+'</summary>'));
   const answer=entry.split('</details>')[0];
   assert.ok(answer.replaceAll('<br>','').includes(importFAQ.answer.ja));
   assert.match(answer,/<a href="contact\.html">製品について問い合わせる<\/a>/);
