@@ -142,6 +142,8 @@
 <script defer src="../ims-cm-embed-v9.js?v={{build}}"></script>
 <script defer src="../na5-paint.js?v={{build}}"></script>
 <script defer src="../ims-cm-v9.js?v={{build}}"></script>
+<link rel="stylesheet" href="../ims-guides.css?v={{build}}">
+<script defer src="../ims-guides.js?v={{build}}"></script>
 </head>
 <body class="gallery-page quiet-home na5 na5-index ims-v9-paint">
 <script>
@@ -192,8 +194,42 @@
 <main id="main-content">
 <section class="quiet-hero" id="product" aria-labelledby="hero-title">
 <div class="section-frame">
-<p class="release-line" data-release-notice><span aria-hidden="true">—</span><span>{{releaseTarget}}<span class="release-availability">現在は購入できません。</span></span></p>
+<p class="release-line" data-release-notice><span aria-hidden="true">—</span><span>{{releaseTarget}}<span class="release-availability">現在は購入・試用できません。</span></span></p>
 {{productIntro}}
+<section id="receiving" class="bk-walk" aria-labelledby="receiving-title">
+  <p class="bk-overline">IMS 開発版　/　操作例</p>
+  <h2 id="receiving-title">入庫を記録する、3つの場面</h2>
+  <p class="bk-deck">ボールペンの在庫は2本。<wbr>そこに18本届きました。<wbr>在庫が20本に変わるまでを、開発版の画面で追います。</p>
+  <ol class="bk-frames">
+    <li>
+      <a class="bk-shot bk-select" href="../assets/ims-stock-select.png" aria-label="1枚目、入庫前の在庫を拡大">
+        <img src="../assets/ims-stock-select.png" width="900" height="700" loading="lazy" alt="商品一覧のデモ用ボールペン DEMO-011 は在庫2本で「在庫少」と表示。">
+        <span class="bk-ring" aria-hidden="true"></span>
+      </a>
+      <h3><b>01</b> 商品を探す</h3>
+      <p>「DEMO-011」で検索し、デモ用のボールペンを選びます。商品名の右にある「2」が、入庫前の在庫数です。</p>
+    </li>
+    <li>
+      <a class="bk-shot bk-receive" href="../assets/ims-stock-receive.png" aria-label="2枚目、数量の入力欄を拡大">
+        <img src="../assets/ims-stock-receive.png" width="900" height="700" loading="lazy" alt="在庫操作は「入荷」。数量／実棚数の欄に18と入力し、在庫変更を確定する画面。">
+        <span class="bk-ring" aria-hidden="true"></span>
+      </a>
+      <h3><b>02</b> 届いた数を入力する</h3>
+      <p>在庫操作で「入荷」を選びます。数量欄には今回届いた「18」を入力し、「在庫変更を確定」を押します。</p>
+    </li>
+    <li>
+      <a class="bk-shot bk-history" href="../assets/ims-stock-history.png" aria-label="3枚目、更新後の在庫と移動履歴を拡大">
+        <img src="../assets/ims-stock-history.png" width="900" height="700" loading="lazy" alt="商品行は20本で「正常」と表示。最近の在庫移動履歴の入荷行にはプラス18と記録。">
+        <span class="bk-ring" aria-hidden="true"></span>
+      </a>
+      <h3><b>03</b> 在庫と履歴を確かめる</h3>
+      <p>在庫は「20」に変わりました。「最近の在庫移動履歴」には、今回増えた数が「+18」と残っています。</p>
+    </li>
+  </ol>
+  <p class="bk-hint">各画像を選ぶと全体を拡大できます。開発版のサンプルデータを使用しています。</p>
+  <div class="bk-clip"><a href="../assets/ims-v1-operation-ja.mp4" class="bk-play"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3 2Q3 1 4 1.5L14 7.5Q15 8 14 8.5L4 14.5Q3 15 3 14Z" fill="currentColor"/></svg>操作映像を見る<span>12秒</span></a>
+  <a class="bk-next" href="#reading">在庫管理の入門・Excelとの比較を読む<span aria-hidden="true"> ↓</span></a></div>
+</section>
 <section class="ims-cm-v9 ims-cm-v9-product" aria-labelledby="own-title"><h2 id="own-title">自社開発は、ゼロからじゃなくていい。</h2><figure><ims-pc-demo class="ims-cm-v9-embed" aria-hidden="true"></ims-pc-demo><figcaption>IMS 紹介CM（画面イメージ）。 据え置きPCでホーム、購買・在庫分析、在庫マップ、編集を紹介。架空データです。</figcaption></figure></section>
 
 </div>
@@ -201,8 +237,15 @@
 <section class="quiet-plans section-frame" id="plans" aria-labelledby="plan-title">
 {{productPlans}}
 </section>
+<section class="section-frame" id="reading" aria-labelledby="reading-title">
+  <h2 id="reading-title">在庫管理の読みもの</h2>
+  <div class="bk-reading">
+    <a href="guide/inventory-basics.html"><img src="../assets/guide-coffee.svg" width="130" height="116" loading="lazy" alt=""><div><span>在庫管理の基本</span><h3>帳簿に14袋、棚に13袋。<wbr>残りの1袋はどこへ？</h3><span class="bk-next">カフェの一日を読む →</span></div></a>
+    <a href="guide/excel-inventory.html"><img src="../assets/guide-ledger.svg" width="130" height="116" loading="lazy" alt=""><div><span>管理方法の選び方</span><h3>Excelのまま？<br>専用ソフトに移る？</h3><span class="bk-next">同じ入庫を比べる →</span></div></a>
+  </div>
+</section>
 <section class="section-frame" id="ims-faq" aria-labelledby="ims-faq-title">
-<h2 id="ims-faq-title">IMSのよくある質問</h2><div class="na4-faq"><details><summary>どちらの商品が自社に合いますか？</summary><p>飲食店などで完成した在庫管理ソフトをそのまま使いたい方にはIMS License、ソースコードをもとに自社向けのアプリを開発したい方にはIMS License Plusが向いています。どちらにもアプリの操作手順書を提供する予定です。</p></details><details><summary>Excelの在庫表を直接取り込めますか？</summary><p>IMSの初回版では、商品情報と現在の在庫数をCSVから取り込める予定です。Excelの在庫表はCSV形式で保存してから取り込みます。過去の入出庫履歴は対象外です。<br>移行支援や代行は行いません。<br>アプリの操作手順書に沿って、ご自身で移行してください。<br><a href="contact.html">製品について問い合わせる</a></p></details><details><summary>どの端末で使えますか？</summary><p>初回はWindows向けのインストール型アプリを予定しています。対応するWindowsのバージョンと動作要件は、販売開始前にご案内します。</p></details><details><summary>自社の業務に合わせて改修できますか？</summary><p>IMS License Plusでは、社内向けに画面や入力項目、入出庫の流れを変更できる予定です。Baked Kaleによる受託改修や保守の提供範囲は未定です。</p></details><details><summary>月額制と買い切りの違いは何ですか？</summary><p>Licenseは初月無料、2か月目から月額4,900円（税込）です。契約期間中はIMSを利用でき、Updatesも含まれます。買い切りのLicense Plusにはソースコードが含まれ、購入者が更新・管理を行う予定です。詳しくは<a href="license.html">ライセンスと利用条件</a>をご確認ください。</p></details><details><summary>今すぐ購入や試用はできますか？</summary><p>現在、IMSの購入や試用はできません。{{launchMonth}}の発売を目標に開発中で、体験版の提供予定はありません。月額制のIMS Licenseは、発売後の契約初月を無料とする予定です。</p></details></div></section>
+<h2 id="ims-faq-title">IMSのよくある質問</h2><div class="na4-faq"><details><summary>どちらの商品が自社に合いますか？</summary><p>飲食店などで完成した在庫管理ソフトをそのまま使いたい方にはIMS License、ソースコードをもとに自社向けのアプリを開発したい方にはIMS License Plusが向いています。どちらにもアプリの操作手順書を提供する予定です。</p></details><details id="csv-import"><summary>Excelの在庫表を直接取り込めますか？</summary><p>IMSの初回版では、商品情報と現在の在庫数をCSVから取り込める予定です。Excelの在庫表はCSV形式で保存してから取り込みます。過去の入出庫履歴は対象外です。<br>移行支援や代行は行いません。<br>アプリの操作手順書に沿って、ご自身で移行してください。<br><a href="contact.html">製品について問い合わせる</a></p></details><details><summary>どの端末で使えますか？</summary><p>初回はWindows向けのインストール型アプリを予定しています。対応するWindowsのバージョンと動作要件は、販売開始前にご案内します。</p></details><details><summary>自社の業務に合わせて改修できますか？</summary><p>IMS License Plusでは、社内向けに画面や入力項目、入出庫の流れを変更できる予定です。Baked Kaleによる受託改修や保守の提供範囲は未定です。</p></details><details><summary>月額制と買い切りの違いは何ですか？</summary><p>Licenseは初月無料、2か月目から月額4,900円（税込）です。契約期間中はIMSを利用でき、Updatesも含まれます。買い切りのLicense Plusにはソースコードが含まれ、購入者が更新・管理を行う予定です。詳しくは<a href="license.html">ライセンスと利用条件</a>をご確認ください。</p></details><details><summary>今すぐ購入や試用はできますか？</summary><p>現在、IMSの購入や試用はできません。{{launchMonth}}の発売を目標に開発中で、体験版の提供予定はありません。月額制のIMS Licenseは、発売後の契約初月を無料とする予定です。</p></details></div></section>
 </main>
 <footer class="site-footer section-frame"><a class="v6-footer-brand" href="./" aria-label="Baked Kale ホーム"><img src="../assets/bakedkale-character-intact.png" width="48" height="48" alt=""><span aria-hidden="true">Baked Kale</span></a><nav class="footer-nav" aria-label="フッターナビゲーション"><a href="./">トップ</a><a href="ims.html" data-ims-destination aria-current="page">IMS・FDE製品</a><a href="lp/" data-lp-destination>広告・LP制作</a><a href="goals.html">概要</a><a href="contact.html">お問い合わせ</a></nav><small>© 2026 Baked Kale FDE</small></footer>
 </div>

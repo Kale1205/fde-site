@@ -95,11 +95,13 @@ SITEMAP_PAIRS = (
     _pair("contact.html", "monthly", "0.7", include_zh=True),
     _pair("ims.html", "monthly", "0.9", include_zh=True),
 )
-# Japanese-only LP entries have no translated public equivalents. Do not
+# Japanese-only LP and guide entries have no translated public equivalents. Do not
 # advertise review tools or fictional case pages as search destinations.
 SITEMAP_STANDALONE = (
     SitemapSingle(SitemapPage("ja/lp/index.html", f"{BASE_URL}/ja/lp/"), "weekly", "0.8"),
     SitemapSingle(SitemapPage("ja/lp/service.html", f"{BASE_URL}/ja/lp/service.html"), "monthly", "0.9"),
+    SitemapSingle(SitemapPage("ja/guide/inventory-basics.html", f"{BASE_URL}/ja/guide/inventory-basics.html"), "monthly", "0.7"),
+    SitemapSingle(SitemapPage("ja/guide/excel-inventory.html", f"{BASE_URL}/ja/guide/excel-inventory.html"), "monthly", "0.7"),
 )
 SITEMAP_GROUPS = SITEMAP_PAIRS + SITEMAP_STANDALONE
 SITEMAP_PAGES = tuple(page for group in SITEMAP_GROUPS for page in group.pages)

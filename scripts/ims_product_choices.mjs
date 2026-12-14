@@ -5,13 +5,13 @@ import {pricePanel, planTerms, updatesDetails} from './campaign_prices.mjs';
 const copy = {
   ja: {
     title: '在庫管理ソフト IMS',
-    intro: 'そのまま使う。自社向けに作る。',
+    intro: 'IMSは、入庫と出庫を記録し、<wbr>商品の残数や不足を<wbr>確認できる在庫管理システムです。',
     plans: '使い方に合わせて選ぶ',
     availability: 'IMS（Inventory Management System）は開発中です。初回はWindows向けです。どちらの商品にもアプリの操作手順書を提供する予定です。',
     license: {
       purpose: 'そのまま使う',
-      audience: '飲食店や小規模事業者の方へ。完成したソフトで、日々の入出庫や在庫を管理。',
-      label: '月額制・Updates込み', link: '機能と料金を見る',
+      audience: '飲食店などで、入出庫を記録し、閉店前に不足する商品を確認したい方へ。',
+      label: '完成品を月額で利用・Updates込み', link: '機能と料金を見る',
       heading: '日々の在庫管理を、<wbr>もっとシンプルに',
       body: '在庫一覧から商品を検索し、入庫・出庫を記録。在庫が不足している商品も確認できる予定です。',
       scope: '契約期間中はUpdatesを含む月額料金で利用できます。ソースコードの提供はありません。',
@@ -19,8 +19,8 @@ const copy = {
     },
     plus: {
       purpose: '自社向けに作る',
-      audience: '自社の在庫管理アプリを作りたい企業へ。IMSのソースコードを土台に、業務フローに合わせて改修。',
-      label: 'ソースコード・社内改修権付き（予定）', link: '自社向けの開発について見る',
+      audience: '検品など自社の業務フローに合わせて、IMSの入庫画面や入力項目を変えたい方へ。',
+      label: 'ソースコード・社内改修権付き（予定）', link: '改修の例と料金を見る',
       heading: '自社開発は、<wbr>ゼロからじゃなくていい',
       body: '在庫一覧の画面や入出庫の入力項目を、自社の業務フローに合わせて改修できるよう、ソースコードと技術資料を提供する予定です。',
       scope: '社内向けの改修権を含む買い切りのライセンスです。Baked Kaleによる受託改修・保守の提供範囲は未定です。',

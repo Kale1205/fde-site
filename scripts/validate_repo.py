@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from faq_validation import validate_faq_documents
 
 from sitemap_config import (
+    SITEMAP_HTML_PATHS,
     SitemapStateError,
     resolve_base_ref,
     validate_sitemap_state,
@@ -149,7 +150,8 @@ JA_PAGES = {f"ja/{name}" for name in EN_PAGES}
 ZH_PAGES = {f"zh/{name}" for name in EN_PAGES}
 ROOT_ONLY_PUBLIC = set()
 LP_PAGES = {f"ja/lp/{name}.html" for name in ("index", "examples", "service", "diagnosis")}
-ALL_PUBLIC = EN_PAGES | JA_PAGES | ZH_PAGES | ROOT_ONLY_PUBLIC | LP_PAGES
+GUIDE_PAGES = {path for path in SITEMAP_HTML_PATHS if path.startswith("ja/guide/")}
+ALL_PUBLIC = GUIDE_PAGES | EN_PAGES | JA_PAGES | ZH_PAGES | ROOT_ONLY_PUBLIC | LP_PAGES
 
 for prefix in ("", "ja/", "zh/"):
     for name in REMOVED_DECISION_PAGE_NAMES:

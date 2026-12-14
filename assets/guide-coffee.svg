@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 380" width="430" height="380">
+<defs>
+ <linearGradient id="cream" x1="0" y1=".08" x2=".73" y2="1"><stop stop-color="#fffff7"/><stop offset=".25" stop-color="#f6f5e9"/><stop offset=".6" stop-color="#e3e3d6"/><stop offset="1" stop-color="#c7c7b9"/></linearGradient>
+ <linearGradient id="face" x1=".05" y1=".2" x2="1" y2=".4"><stop stop-color="#d6d4c3"/><stop offset=".045" stop-color="#fbf7eb"/><stop offset=".2" stop-color="#f9f7ea"/><stop offset=".65" stop-color="#e4e2d1"/><stop offset=".92" stop-color="#dbd8c4"/><stop offset="1" stop-color="#b3b19c"/></linearGradient>
+ <linearGradient id="side"><stop stop-color="#636f56"/><stop offset=".24" stop-color="#a4ac95"/><stop offset=".6" stop-color="#c3c9b4"/><stop offset="1" stop-color="#8a917a"/></linearGradient>
+ <linearGradient id="green" x2=".8" y2="1"><stop stop-color="#3e9777"/><stop offset=".25" stop-color="#187756"/><stop offset=".68" stop-color="#07513b"/><stop offset="1" stop-color="#023426"/></linearGradient>
+ <linearGradient id="bean" x2=".85" y2=".88"><stop stop-color="#aed3a5"/><stop offset=".16" stop-color="#509069"/><stop offset=".45" stop-color="#196449"/><stop offset=".84" stop-color="#073e29"/><stop offset="1" stop-color="#05271c"/></linearGradient>
+ <linearGradient id="seal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fdfef6"/><stop offset=".23" stop-color="#ddded0"/><stop offset=".43" stop-color="#cbcbbe"/><stop offset=".72" stop-color="#fdfff3"/><stop offset="1" stop-color="#bfbeaf"/></linearGradient>
+ <filter id="lift" x="-50%" y="-50%" width="200%" height="210%"><feDropShadow dx="1" dy="8" stdDeviation="6" flood-color="#06160b" flood-opacity=".46"/></filter>
+ <filter id="plate" x="-60%" y="-60%" width="220%" height="240%"><feDropShadow dx="1" dy="3" stdDeviation="2" flood-color="#051d0e" flood-opacity=".55"/></filter>
+ <filter id="fog" x="-65%" y="-150%" width="230%" height="410%"><feGaussianBlur stdDeviation="13"/></filter>
+ <g id="seed"><ellipse rx="28" ry="19" fill="url(#bean)"/><path d="M-26 -3Q-17 -7 -2 0T27 2" stroke="#052e21" stroke-width="4.6" fill="none" stroke-linecap="round"/><path d="M-26 -1Q-18 -4 -2 3T23 6" fill="none" stroke="#a4cb97" opacity=".46" stroke-width="2" stroke-linecap="round"/></g>
+</defs>
+<ellipse cx="210" cy="327" rx="152" ry="18" fill="#010c06" filter="url(#fog)" opacity=".66"/>
+<g transform="rotate(-7 215 193)" filter="url(#lift)">
+<path d="M292 48 Q323 47 323 59 L316 97 Q345 128 341 170 L339 291 Q339 307 307 316 L260 321Z" fill="url(#side)"/>
+<path d="M314 105Q329 147 323 184L319 274L338 294L303 311L294 211Z" fill="#415241" opacity=".28"/>
+<path d="M108 44Q105 34 118 34H307Q326 34 320 51L313 84Q307 109 312 128Q320 169 310 260L314 302Q315 319 296 322Q214 328 105 317Q84 314 89 294L93 255Q82 161 105 108Q115 86 108 44" fill="url(#face)" stroke="#c6c7ae" stroke-width="1.5"/>
+<path d="M102 302Q160 315 286 310" stroke="#b0ac97" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>
+<path d="M106 108Q149 126 307 108Q270 95 256 95Z" fill="#837b5c" opacity=".09"/>
+<rect x="103" y="34" width="217" height="36" rx="12" fill="url(#seal)" stroke="#eceee1" stroke-width="1.4" />
+<path d="M112 46H306M112 53H303" stroke="#a4a78f" stroke-width="2" opacity=".5" stroke-linecap="round"/>
+<path d="M119 72L116 88Q146 94 300 81L309 71Z" fill="#9b9b83" opacity=".22"/>
+<g transform="translate(199 198) rotate(5)" filter="url(#plate)">
+ <rect x="-75" y="-72" width="150" height="148" rx="36" fill="#043a28"/>
+ <rect x="-76" y="-76" width="150" height="148" rx="36" fill="url(#green)" stroke="#76ab86" stroke-width="1.5"/>
+ <g transform="rotate(-45 0 -3)" filter="url(#plate)">
+  <ellipse cx="0" cy="-4" rx="49" ry="34" fill="url(#cream)"/>
+  <path d="M-47 -7 Q-26 -17 0 -3T47 0" fill="none" stroke="#0d5039" stroke-width="7" stroke-linecap="round"/>
+ </g>
+</g>
+<path d="M151 285Q199 289 246 286" stroke="#8d9580" stroke-width="5" stroke-linecap="round" opacity=".52" fill="none"/>
+</g>
+<g filter="url(#plate)">
+ <use href="#seed" transform="translate(318 297) rotate(31) scale(1.1)"/>
+ <use href="#seed" transform="translate(364 272) rotate(-47) scale(.94)"/>
+ <use href="#seed" transform="translate(343 324) rotate(-22) scale(.93)"/>
+ <use href="#seed" transform="translate(81 333) rotate(22) scale(.8)"/>
+</g>
+</svg>

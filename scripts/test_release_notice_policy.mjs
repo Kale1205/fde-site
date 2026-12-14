@@ -18,8 +18,9 @@ for(const [locale,prefix] of [['en',''],['ja','ja/'],['zh','zh/']]) {
     for(const page of ['ims','license','order']) {
       const html=read(`${prefix}${page}.html`),body=html.slice(html.indexOf('<body'));
       assert.ok(body.includes(releaseCopy[locale].date));
-      assert.ok(body.includes(releaseCopy[locale].unavailable));
-      assert.equal((body.match(new RegExp(releaseCopy[locale].unavailable.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'))||[]).length,1);
+      const unavailable = locale === 'ja' && page === 'ims' ? '現在は購入・試用できません。' : releaseCopy[locale].unavailable;
+      assert.ok(body.includes(unavailable));
+      assert.equal((body.match(new RegExp(unavailable.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'))||[]).length,1);
     }
     for(const page of ['index','goals','contact']) {
       const html=read(`${prefix}${page}.html`);
