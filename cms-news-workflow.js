@@ -1,4 +1,4 @@
-import {renderNewsPage} from './news-renderer.js?v=20261215-171724';
+import {renderNewsPage} from './news-renderer.js?v=20261215-175529';
 
 export const REPO='Kale1205/fde-site', API=`https://api.github.com/repos/${REPO}`;
 export const LANGS=['ja','en','zh-CN'];
