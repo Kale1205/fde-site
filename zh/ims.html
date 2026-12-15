@@ -166,29 +166,27 @@
  state.frame=requestAnimationFrame(observeDisplay);
  state.deadline=setTimeout(()=>release('timeout'),4000);
 })();</script>
-<link rel="stylesheet" href="../page-loading.css?v=20261215-162408">
-<script defer src="../page-loading.js?v=20261215-162408" data-page-loading-runtime></script>
+<link rel="stylesheet" href="../page-loading.css?v=20261215-171724">
+<script defer src="../page-loading.js?v=20261215-171724" data-page-loading-runtime></script>
 <!-- End FDE page loading -->
 <!-- Shared site chrome -->
-<link rel="stylesheet" href="../site-chrome.css?v=20261215-162408">
-<script type="module" src="../site-chrome.js?v=20261215-162408"></script>
+<link rel="stylesheet" href="../site-chrome.css?v=20261215-171724">
+<script type="module" src="../site-chrome.js?v=20261215-171724"></script>
 <!-- End shared site chrome -->
-<link rel="stylesheet" href="../gallery-ui.css?v=20261215-162408">
-<link rel="stylesheet" href="../quiet-form.css?v=20261215-162408">
-<link rel="stylesheet" href="../sculpture-motion.css?v=20261215-162408">
-<script type="module" src="../ims-v9/sculpture-motion.js?v=20261215-162408"></script>
-<script defer src="../ims-v9/gallery-ui.js?v=20261215-162408"></script>
-<script defer src="../demo-v1.js?v=20261215-162408"></script>
-<script defer src="../quiet-form.js?v=20261215-162408"></script>
+<link rel="stylesheet" href="../gallery-ui.css?v=20261215-171724">
+<link rel="stylesheet" href="../quiet-form.css?v=20261215-171724">
+<link rel="stylesheet" href="../sculpture-motion.css?v=20261215-171724">
+<script type="module" src="../ims-v9/sculpture-motion.js?v=20261215-171724"></script>
+<script defer src="../ims-v9/gallery-ui.js?v=20261215-171724"></script>
 <!-- Campaign assets -->
-<link rel="stylesheet" href="../campaign-prices.css?v=20261215-162408">
-<script defer src="../campaign-prices.js?v=20261215-162408"></script>
+<link rel="stylesheet" href="../campaign-prices.css?v=20261215-171724">
+<script defer src="../campaign-prices.js?v=20261215-171724"></script>
 <!-- End campaign assets -->
-<link rel="stylesheet" href="../na5-paint.css?v=20261215-162408">
-<link rel="stylesheet" href="../ims-v6-chrome.css?v=20261215-162408">
-<link rel="stylesheet" href="../ims-subpages-na3.css?v=20261215-162408">
-<link rel="stylesheet" href="../ims-pages.css?v=20261215-162408">
-<script defer src="../na5-paint.js?v=20261215-162408"></script>
+<link rel="stylesheet" href="../na5-paint.css?v=20261215-171724">
+<link rel="stylesheet" href="../ims-v6-chrome.css?v=20261215-171724">
+<link rel="stylesheet" href="../ims-subpages-na3.css?v=20261215-171724">
+<link rel="stylesheet" href="../ims-pages.css?v=20261215-171724">
+<script defer src="../na5-paint.js?v=20261215-171724"></script>
 </head>
 <body class="gallery-page quiet-home na5 ims-extended ims-na3">
 <div class="paint-field" aria-hidden="true"><canvas id="spectrumGl"></canvas></div>
@@ -222,7 +220,7 @@
 <p>适合希望自行开发库存管理应用的企业。以 IMS 源代码为基础，按自己的业务流程进行修改。</p><p class="ims-label">计划提供源代码和企业内部修改权</p>
 <a class="ims-jump" href="#license-plus">了解企业内部开发<span aria-hidden="true"> →</span></a>
 </article></div>
-<p class="ims-availability">IMS（Inventory Management System）正在开发中，首个版本计划面向 Windows。两款产品均计划提供应用操作手册。 <a class="ims-jump" href="#motion-demo">查看示例操作流程<span aria-hidden="true"> →</span></a></p>
+<p class="ims-availability">IMS（Inventory Management System）正在开发中，首个版本计划面向 Windows。两款产品均计划提供应用操作手册。暂无提供试用版的计划。 <a class="ims-jump" href="goals.html#layered-desk">观看开发版操作视频<span aria-hidden="true"> →</span></a></p>
 </div>
 </section>
 <section class="quiet-plans section-frame" id="plans" aria-labelledby="plan-title">
@@ -252,63 +250,7 @@
 <!-- End planned campaign terms -->
 <div class="updates-strip"><strong>License Updates</strong><span>首月免费</span><span>第2个月起 <strong>$31/月</strong></span></div>
 <p class="updates-note">月费包含 IMS 使用权和 Updates 更新服务。订阅期满后，IMS License 使用权和更新服务同时终止。</p>
-</section>
-<section class="quiet-demo section-frame" id="motion-demo" aria-labelledby="demo-title">
-<header class="demo-section-heading"><div><h2 class="quiet-heading" id="demo-title">亲手体验 IMS。</h2><p>公开演示 · 示例数据</p></div></header>
-<div class="motion-toolbar"><ol class="motion-steps"><li data-motion-step="0"><span aria-hidden="true">01</span>选择商品</li><li data-motion-step="1"><span aria-hidden="true">02</span>记录入库</li><li data-motion-step="2"><span aria-hidden="true">03</span>更新库存</li></ol></div>
-<section class="demo-workspace" id="imsDemoRoot" aria-label="IMS v1.0 样本库存工作空间">
-      <div class="demo-kpis">
-        <div class="demo-kpi"><small>有效商品</small><strong id="kpiItems">6</strong></div>
-        <div class="demo-kpi"><small>库存偏低</small><strong id="kpiLow">1</strong></div>
-        <div class="demo-kpi"><small>缺货</small><strong id="kpiOut">1</strong></div>
-        <div class="demo-kpi"><small>演示操作</small><strong id="kpiActions">0</strong></div>
-      </div>
-      <div class="demo-app-grid">
-        <div class="demo-inventory-panel">
-          <div class="demo-panel-head"><div><p class="eyebrow">当前库存</p><h2>各位置库存</h2></div><button id="demoReset" class="button button-secondary light" type="button">重置演示</button></div>
-          <label class="demo-search-label" for="demoSearch">搜索商品</label>
-          <input id="demoSearch" class="faq-search" type="search" placeholder="SKU或条码产品" autocomplete="off">
-          <div class="demo-table-wrap">
-            <table class="demo-table">
-              <thead><tr><th>产品</th><th>主机 / A-01</th><th>大阪 / B-02</th><th>共计</th><th>库存状态</th><th></th></tr></thead>
-              <tbody id="inventoryBody"></tbody>
-            </table>
-          </div>
-          <p class="demo-empty" id="demoEmpty" hidden>没有匹配的产品。</p>
-        </div>
-        <form class="demo-operation-panel" id="demoOperationForm">
-          <p class="eyebrow">模拟库存操作</p>
-          <h2>记录操作</h2>
-          <label for="demoOperation">操作</label>
-          <select id="demoOperation" name="operation">
-            <option value="receive">入库</option>
-            <option value="transfer">调拨</option>
-            <option value="count">盘点</option>
-            <option value="ship">出库</option>
-          </select>
-          <label for="demoProduct">产品</label>
-          <select id="demoProduct" name="product"></select>
-          <div id="demoSourceField"><label for="demoSource">来源位置</label><select id="demoSource" name="source"></select></div>
-          <div id="demoDestinationField"><label for="demoDestination">目标位置</label><select id="demoDestination" name="destination"></select></div>
-          <label for="demoQuantity" id="demoQuantityLabel">实收数量</label>
-          <input id="demoQuantity" name="quantity" type="number" min="1" step="1" value="5" inputmode="numeric" required>
-          <p class="demo-field-help" id="demoOperationHelp">向所选目标位置添加库存。</p>
-          <button class="button button-primary" id="demoApply" type="submit">收到记录</button>
-          <p class="demo-result" id="demoResult" role="status" aria-live="polite">选择更新临时样本清单的操作 。</p>
-        </form>
-      </div>
-      <section class="demo-history" aria-labelledby="demoHistoryTitle">
-        <div class="demo-panel-head"><div><p class="eyebrow">追加式记录预览</p><h2 id="demoHistoryTitle">最近库存变动记录</h2></div><small>首次提交</small></div>
-        <div class="demo-table-wrap"><table class="demo-table demo-history-table"><thead><tr><th>时间</th><th>操作</th><th>产品</th><th>地点</th><th>变动</th><th>参考</th></tr></thead><tbody id="demoHistoryBody"></tbody></table></div>
-      </section>
-      <div class="demo-scope-grid">
-        <div><strong>包括在模拟中</strong><p>SKU/条码搜索、入库、调拨、盘点、出库、非负库存数量、三种库存状态及操作记录。</p></div>
-        <div><strong>原生应用仍在开发中</strong><p>计划在发布时仅支持 Windows。支持的 Windows 版本与系统要求将在开放购买前公布。iOS 与 iPadOS 版本计划在后续提供，发布日期尚未确定。macOS 不受支持。当前开发版本尚不提供升级、还原与恢复功能。</p></div>
-      </div>
-      <p class="demo-note">本演示仅在当前页面内存中使用合成示例数据。重新加载或重置页面会清除所有更改，不能据此认定原生应用已完成、通过安全验证或正式发布。</p>
-    </section>
-<div class="mobile-stock" aria-label="所选商品库存"><strong data-mobile-product>PC-1204</strong><dl><div><dt>总部 / A-01</dt><dd data-mobile-main>326</dd></div><div><dt>大阪 / B-02</dt><dd data-mobile-osaka>20</dd></div><div><dt>合计</dt><dd data-mobile-total>346</dd></div></dl></div>
-<p class="sample-note">示例数据仅在当前页面中运行。重置后，所有更改都会消失。</p>
+<div class="sample-note"><strong>原生应用仍在开发中</strong><p>计划在发布时仅支持 Windows。支持的 Windows 版本与系统要求将在开放购买前公布。iOS 与 iPadOS 版本计划在后续提供，发布日期尚未确定。macOS 不受支持。当前开发版本尚不提供升级、还原与恢复功能。</p></div>
 </section>
 
 </main>

@@ -20,20 +20,20 @@
 <link rel="alternate" hreflang="zh-CN" href="../zh/quiet-form.html">
 <link rel="icon" type="image/svg+xml" href="../assets/baked-kale-mark.svg">
 <!-- Shared site chrome -->
-<link rel="stylesheet" href="../site-chrome.css?v=20261215-162408">
-<script type="module" src="../site-chrome.js?v=20261215-162408"></script>
+<link rel="stylesheet" href="../site-chrome.css?v=20261215-171724">
+<script type="module" src="../site-chrome.js?v=20261215-171724"></script>
 <!-- End shared site chrome -->
-<link rel="stylesheet" href="../gallery-ui.css?v=20261215-162408"><link rel="stylesheet" href="../quiet-form.css?v=20261215-162408">
-<script defer src="../ims-v9/gallery-ui.js?v=20261215-162408"></script><script defer src="../demo-v1.js?v=20261215-162408"></script><script defer src="../quiet-form.js?v=20261215-162408"></script>
+<link rel="stylesheet" href="../gallery-ui.css?v=20261215-171724"><link rel="stylesheet" href="../quiet-form.css?v=20261215-171724">
+<script defer src="../ims-v9/gallery-ui.js?v=20261215-171724"></script>
 <!-- Campaign assets -->
-<link rel="stylesheet" href="../campaign-prices.css?v=20261215-162408">
-<script defer src="../campaign-prices.js?v=20261215-162408"></script>
+<link rel="stylesheet" href="../campaign-prices.css?v=20261215-171724">
+<script defer src="../campaign-prices.js?v=20261215-171724"></script>
 <!-- End campaign assets -->
-<link rel="stylesheet" href="../na5-paint.css?v=20261215-162408">
-<link rel="stylesheet" href="../ims-v6-chrome.css?v=20261215-162408">
-<link rel="stylesheet" href="../ims-subpages-na3.css?v=20261215-162408">
-<link rel="stylesheet" href="../ims-pages.css?v=20261215-162408">
-<script defer src="../na5-paint.js?v=20261215-162408"></script>
+<link rel="stylesheet" href="../na5-paint.css?v=20261215-171724">
+<link rel="stylesheet" href="../ims-v6-chrome.css?v=20261215-171724">
+<link rel="stylesheet" href="../ims-subpages-na3.css?v=20261215-171724">
+<link rel="stylesheet" href="../ims-pages.css?v=20261215-171724">
+<script defer src="../na5-paint.js?v=20261215-171724"></script>
 </head>
 <body class="gallery-page quiet-home na5 ims-extended ims-na3">
 <div class="paint-field" aria-hidden="true"><canvas id="spectrumGl"></canvas></div>
@@ -51,7 +51,7 @@
 <div class="section-frame">
 <p class="release-line" data-release-notice><span aria-hidden="true">—</span><span>発売目標：2027年1月<span class="release-availability">現在は購入できません。</span></span></p>
 <h1 id="hero-title"><span>自社開発は、</span><span>ゼロからじゃなくていい。</span></h1><p class="quiet-lead">在庫管理システムIMS（Inventory Management System）とソースコードを、自社の業務に合う仕組みの出発点に。</p>
-<div class="quiet-actions"><a class="button" href="#license-plus">ソースコード付きプランを見る <span aria-hidden="true">→</span></a><a class="quiet-text-link" href="#motion-demo">デモを見る <span aria-hidden="true">→</span></a></div>
+<div class="quiet-actions"><a class="button" href="#license-plus">ソースコード付きプランを見る <span aria-hidden="true">→</span></a><a class="quiet-text-link" href="goals.html#layered-desk">開発版の操作映像を見る <span aria-hidden="true">→</span></a></div>
 <div class="sculpture-pair">
 <figure><img class="sculpture" src="../assets/ims-license-update.webp" alt="" width="960" height="960" fetchpriority="high"><figcaption><h2><span>IMS</span> <span>License</span></h2><p>月額制で、更新もおまかせ。</p></figcaption></figure>
 <figure><img class="sculpture" src="../assets/ims-license-plus-customize.webp" alt="" width="960" height="960" fetchpriority="high"><figcaption><h2><span>IMS</span> <span>License Plus</span></h2><p>自分で変えて、自社だけのアプリへ。</p></figcaption></figure>
@@ -75,63 +75,7 @@
 <!-- End planned campaign terms -->
 <div class="updates-strip"><strong>License Updates</strong><span>初月無料</span><span>2か月目から <strong>¥4,900/月（税込）</strong></span></div>
 <p class="updates-note">月額料金にIMSの利用料とUpdatesが含まれます。契約期間が終了すると、IMS Licenseの利用と更新の提供も終了します。</p>
-</section>
-<section class="quiet-demo section-frame" id="motion-demo" aria-labelledby="demo-title">
-<header class="demo-section-heading"><div><h2 class="quiet-heading" id="demo-title">触ってわかる、IMS。</h2><p>公開デモ・サンプルデータ</p></div></header>
-<div class="motion-toolbar"><ol class="motion-steps"><li data-motion-step="0"><span aria-hidden="true">01</span>商品を選ぶ</li><li data-motion-step="1"><span aria-hidden="true">02</span>入庫を記録</li><li data-motion-step="2"><span aria-hidden="true">03</span>在庫に反映</li></ol></div>
-<section class="demo-workspace" id="imsDemoRoot" aria-label="IMS v1.0サンプル在庫画面">
-      <div class="demo-kpis">
-        <div class="demo-kpi"><small>有効商品</small><strong id="kpiItems">6</strong></div>
-        <div class="demo-kpi"><small>要補充</small><strong id="kpiLow">1</strong></div>
-        <div class="demo-kpi"><small>在庫切れ</small><strong id="kpiOut">1</strong></div>
-        <div class="demo-kpi"><small>デモ操作</small><strong id="kpiActions">0</strong></div>
-      </div>
-      <div class="demo-app-grid">
-        <div class="demo-inventory-panel">
-          <div class="demo-panel-head"><div><p class="eyebrow">CURRENT INVENTORY</p><h2>保管場所別の在庫</h2></div><button id="demoReset" class="button button-secondary light" type="button">デモをリセット</button></div>
-          <label class="demo-search-label" for="demoSearch">商品を検索</label>
-          <input id="demoSearch" class="faq-search" type="search" placeholder="商品名・SKU・バーコード" autocomplete="off">
-          <div class="demo-table-wrap">
-            <table class="demo-table">
-              <thead><tr><th>商品</th><th>本社 / A-01</th><th>大阪 / B-02</th><th>合計</th><th>在庫状態</th><th></th></tr></thead>
-              <tbody id="inventoryBody"></tbody>
-            </table>
-          </div>
-          <p class="demo-empty" id="demoEmpty" hidden>該当する商品はありません</p>
-        </div>
-        <form class="demo-operation-panel" id="demoOperationForm">
-          <p class="eyebrow">SIMULATED STOCK COMMAND</p>
-          <h2>在庫操作を記録</h2>
-          <label for="demoOperation">操作</label>
-          <select id="demoOperation" name="operation">
-            <option value="receive">入庫</option>
-            <option value="transfer">移動</option>
-            <option value="count">棚卸</option>
-            <option value="ship">出庫</option>
-          </select>
-          <label for="demoProduct">商品</label>
-          <select id="demoProduct" name="product"></select>
-          <div id="demoSourceField"><label for="demoSource">移動元</label><select id="demoSource" name="source"></select></div>
-          <div id="demoDestinationField"><label for="demoDestination">移動先</label><select id="demoDestination" name="destination"></select></div>
-          <label for="demoQuantity" id="demoQuantityLabel">入庫数量</label>
-          <input id="demoQuantity" name="quantity" type="number" min="1" step="1" value="5" inputmode="numeric" required>
-          <p class="demo-field-help" id="demoOperationHelp">選択した移動先へ在庫を追加します</p>
-          <button class="button button-primary" id="demoApply" type="submit">入庫を記録</button>
-          <p class="demo-result" id="demoResult" role="status" aria-live="polite">操作を選び、一時的なサンプル在庫を更新できます</p>
-        </form>
-      </div>
-      <section class="demo-history" aria-labelledby="demoHistoryTitle">
-        <div class="demo-panel-head"><div><p class="eyebrow">APPEND-ONLY PREVIEW</p><h2 id="demoHistoryTitle">最近の移動履歴</h2></div><small>新しい順</small></div>
-        <div class="demo-table-wrap"><table class="demo-table demo-history-table"><thead><tr><th>時刻</th><th>操作</th><th>商品</th><th>保管場所</th><th>増減</th><th>参照</th></tr></thead><tbody id="demoHistoryBody"></tbody></table></div>
-      </section>
-      <div class="demo-scope-grid">
-        <div><strong>このシミュレーションで試せること</strong><p>SKU・バーコード検索、入庫、移動、棚卸、出庫、マイナス在庫の防止、3段階の在庫状態、移動履歴</p></div>
-        <div><strong>開発中のネイティブ版について</strong><p>発売時の対応環境はWindowsのみを予定しています。対応するWindowsのバージョンと動作要件は、販売開始前に提示します。iOS版・iPadOS版は今後対応予定ですが、提供時期は未定です。macOSには対応していません。現開発版ではアップグレード・復元・リカバリーを提供していません。</p></div>
-      </div>
-      <p class="demo-note">このデモでは合成サンプルデータをページ内メモリだけで使用します。再読み込みまたはリセットですべての変更が消えます。ネイティブ版の完成・セキュリティ検証・正式リリースを示すものではありません。</p>
-    </section>
-<div class="mobile-stock" aria-label="選択商品の在庫"><strong data-mobile-product>PC-1204</strong><dl><div><dt>本社 / A-01</dt><dd data-mobile-main>326</dd></div><div><dt>大阪 / B-02</dt><dd data-mobile-osaka>20</dd></div><div><dt>合計</dt><dd data-mobile-total>346</dd></div></dl></div>
-<p class="sample-note">サンプルデータはページ内だけで動きます。リセットすると変更は消えます。</p>
+<div class="sample-note"><strong>開発中のネイティブ版について</strong><p>発売時の対応環境はWindowsのみを予定しています。対応するWindowsのバージョンと動作要件は、販売開始前に提示します。iOS版・iPadOS版は今後対応予定ですが、提供時期は未定です。macOSには対応していません。現開発版ではアップグレード・復元・リカバリーを提供していません。</p></div>
 </section>
 <section class="quiet-news section-frame"><div><h2 class="quiet-heading">Baked Kaleの現在地。</h2><p>Baked Kaleの開発について、<br>お知らせをご覧いただけます。</p></div></section>
 </main>

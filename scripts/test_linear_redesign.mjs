@@ -18,11 +18,10 @@ for (const prefix of ['', 'ja/']) {
     assert.match(home, /ims-cm-embed-v9\.js/);
     assert.match(home, /class="v6-footer-brand"/);
   } else {
-    assert.match(home, /class="ims-jump" href="#motion-demo"/);
+    assert.match(home, /class="ims-jump" href="goals\.html#layered-desk"/);
     assert.equal(home.match(/class="v6-footer-brand"/g)?.length, 1);
-    assert.match(home, /id="imsDemoRoot"/);
-    assert.match(home, /id="demoOperationForm"/);
-    assert.match(home, /quiet-form\.js\?v=/);
+    assert.doesNotMatch(home, /imsDemoRoot|demoOperationForm|motion-demo|demo-v1\.js|quiet-form\.js/);
+    assert.match(home, /No trial version is planned/);
   }
   assert.doesNotMatch(home, /Explore freely|触って確認|Real interface/);
   for (const name of ['ims.html', 'goals.html', 'license.html', 'contact.html']) {

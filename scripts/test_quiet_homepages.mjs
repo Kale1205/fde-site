@@ -35,7 +35,7 @@ for (const [locale, directory] of Object.entries({en:'', ja:'ja/', zh:'zh/'})) {
     assert.match(liveProduct,/id="plans"/);
     assert.equal(liveProduct.match(/<article class="ims-choice">/g)?.length,2);
     assert.equal(liveProduct.match(/<article class="ims-plan" id="(?:license|license-plus)">/g)?.length,2);
-    assert.match(liveProduct,locale === 'ja' ? /<ims-pc-demo\b/ : /id="imsDemoRoot"/);
+    assert.match(liveProduct,locale === 'ja' ? /<ims-pc-demo\b/ : /href="goals\.html#layered-desk"/);
     assert.doesNotMatch(liveProduct,/<form[^>]+stripe|data-buy/);
     assert.doesNotMatch(html,/demo\.html|buy-button|stripe|checkout\.html|data-buy/);
   });

@@ -348,7 +348,10 @@ for rel in sorted(QUIET_HOMEPAGES):
     if rel == "ja/ims.html":
         experience = ('<ims-pc-demo', 'ims-cm-embed-v9.js', 'ims-cm-v9.js', 'id="ims-faq"', "water/entrance.js", 'class="water-enter"')
     else:
-        experience = ('id="motion-demo"', 'id="imsDemoRoot"', 'quiet-form.js', 'demo-v1.js')
+        experience = ('href="goals.html#layered-desk"', 'Windows', 'macOS')
+    for retired in ('motion-demo', 'imsDemoRoot', 'demoOperationForm', 'quiet-form.js', 'demo-v1.js'):
+        if retired in source:
+            fail(f"{rel}: interactive demo marker must not return: {retired}")
     for marker in common + experience:
         if marker not in source:
             fail(f"{rel}: approved Quiet Form structure/runtime missing: {marker}")
@@ -715,11 +718,11 @@ for prefix in ("", "ja/", "zh/"):
             fail(f"{rel}: home identity graph must not advertise offers or hidden FAQs")
     except (KeyError, TypeError, ValueError, StopIteration):
         fail(f"{rel}: malformed home identity graph")
-    experience = ('<body data-water-entry>', "location.replace('./ims.html?entrance=water')") if prefix == "ja/" else ('class="top-links"', 'class="film-app"', 'src="./ims-operations.html"')
+    experience = ('<body data-water-entry>', "location.replace('./ims.html?entrance=water')") if prefix == "ja/" else ('class="top-links"', 'class="top-demo-video" controls', 'assets/ims-v1-operation-en.mp4"')
     for marker in ('href="./ims.html"', 'asset') + experience:
         if marker not in source:
-            fail(f"{rel}: missing landing navigation or demo surface: {marker}")
-    for forbidden in ('id="plans"', 'class="ims-hand-motion"', '<form', 'stripe.com'):
+            fail(f"{rel}: missing landing navigation or recording: {marker}")
+    for forbidden in ('id="plans"', 'class="ims-hand-motion"', '<form', 'stripe.com', 'ims-operations.html', 'class="film-app"', 'top-preview-mode'):
         if forbidden in source:
             fail(f"{rel}: unexpected checkout, stale motion or product markup: {forbidden}")
 

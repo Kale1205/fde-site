@@ -27,8 +27,8 @@ for(const [prefix,locale] of groups){
     for (const asset of ['dv01.glb.gz','dv01.glb','ims-v20.webp']) assert.ok(exists('water/'+asset));
     assert.match(product, /class="water-enter"[^>]*>skip<\/button>/);
   } else {
-    assert.ok(source.includes('src="./ims-operations.html"'));
-    assert.ok(source.includes('data-proof="'));
+    assert.match(source,/<video class="top-demo-video" controls playsinline preload="none"[^>]*src="(?:\.\.\/)?assets\/ims-v1-operation-en\.mp4"/);
+    assert.doesNotMatch(source,/<iframe|top-preview-mode|ims-operations\.html|interactive (?:demo|preview)|交互(?:演示|预览)|<video[^>]*\b(?:hidden|autoplay)\b/i);
   }
   assert.doesNotMatch(source,/http-equiv="refresh"|id="plans"|<form\b|stripe\.com|ims-hand-motion/);
   const product=get(prefix+'ims.html');
@@ -37,8 +37,10 @@ for(const [prefix,locale] of groups){
   const frame=get(prefix+'ims-operations.html');
   assert.ok(frame.includes(`lang="${locale}"`));
   assert.match(frame,/content="noindex,follow"/);
-  assert.match(frame,/src="(?:\.\.\/)?assets\/ims-room\.js\?v=/);
-  assert.doesNotMatch(frame,/<form\b|stripe\.com/);
+  const version=locale==='ja'?'ja':'en';
+  assert.ok(frame.includes('src="'+(prefix?'../':'')+'assets/ims-v1-operation-'+version+'.mp4"'));
+  assert.ok(frame.includes('href="goals.html#layered-desk"'));
+  assert.doesNotMatch(frame,/<form\b|stripe\.com|<iframe|<input|<button|data-room-|ims-room(?:-motion)?\.js|autoplay/);
  });
  test(locale+' News endpoints and links stay retired and the three SNS links end About content',()=>{
   assert.equal(exists(prefix+'news.html'),false);
@@ -61,5 +63,6 @@ test('retired News is absent from both sitemap and public data; mock operations 
  assert.doesNotMatch(get('sitemap.xml'),/\/news\.html[<"']/);
  const code=['assets/ims-room.js','assets/ims-room-motion.js','bakedkale-top-v7.css'].map(get).join('\n');
  assert.doesNotMatch(code,/ims-hand-motion|phoneAction|\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage)\b/);
- assert.match(get('bakedkale-top-v7.css'),/\.film-hand img/);
+ assert.match(get('bakedkale-top-v7.css'),/\.top-demo-video/);
+ assert.doesNotMatch(get('bakedkale-top-v7.js'),/film-app|ims-playback|interactive preview/);
 });

@@ -31,8 +31,8 @@ const copy = {
     title: 'IMS inventory software',
     intro: 'Use IMS as it comes or build your own inventory app.',
     plans: 'Choose how you’ll use IMS',
-    availability: 'IMS (Inventory Management System) is in development for Windows. We plan to include an app user guide with both products.',
-    demo: 'Explore the sample workflow',
+    availability: 'IMS (Inventory Management System) is in development for Windows. We plan to include an app user guide with both products. No trial version is planned.',
+    recording: 'Watch the development build in action',
     license: {
       purpose: 'Use IMS as it comes',
       audience: 'For restaurants and small businesses that want ready-to-use software to track stock and record daily movements.',
@@ -56,8 +56,8 @@ const copy = {
     title: 'IMS 库存管理软件',
     intro: '直接使用成品，或开发适合自己企业的应用。',
     plans: '根据使用目的选择产品',
-    availability: 'IMS（Inventory Management System）正在开发中，首个版本计划面向 Windows。两款产品均计划提供应用操作手册。',
-    demo: '查看示例操作流程',
+    availability: 'IMS（Inventory Management System）正在开发中，首个版本计划面向 Windows。两款产品均计划提供应用操作手册。暂无提供试用版的计划。',
+    recording: '观看开发版操作视频',
     license: {
       purpose: '直接使用',
       audience: '适合餐饮店和小型企业。使用现成的软件管理日常库存，记录入库和出库。',
@@ -105,7 +105,7 @@ ${link('#'+target(key),item.link,'jump')}
   });
   return `<div class="ims-intro"><h1 id="hero-title">${c.title}</h1><p>${c.intro}</p></div>
 <div class="ims-choices">${cards.join('\n')}</div>
-<p class="ims-availability">${c.availability}${c.demo ? ' '+link('#motion-demo',c.demo,'jump') : ''}</p>`;
+<p class="ims-availability">${c.availability}${c.recording ? ' '+link('goals.html#layered-desk',c.recording,'jump') : ''}</p>`;
 }
 
 export function productPlans(locale) {

@@ -45,30 +45,22 @@
   </header>
   <main id="main-content" class="top-main" tabindex="-1">
     <section class="top-core" aria-labelledby="top-title">
-      <figure class="top-demo" aria-describedby="top-demo-caption" data-view="device">
+      <figure class="top-demo" aria-describedby="top-demo-caption">
         <div class="top-stage" id="top-preview-window">
           <div class="top-film">
             <div class="film-rig">
               <div class="film-frame">
-              <div class="film-glass">
-                <iframe class="film-app" src="./ims-operations.html" title="{{frameTitle}}" width="1328" height="760"></iframe>
-                <video class="top-demo-video" controls playsinline preload="none" width="900" height="700" disablepictureinpicture disableremoteplayback
-            aria-label="{{proofLabel}}" poster="{{prefix}}assets/ims-v1-operation-ja-poster.jpg"
-            data-proof="{{prefix}}assets/ims-v1-operation-ja.mp4" hidden></video>
-              </div>
-              </div>
-              <div class="film-hand">
-                <img src="{{prefix}}assets/ims-hand-silhouette.webp" width="1024" height="1536" alt="" fetchpriority="high">
-                <div class="film-phone"></div>
+                <video class="top-demo-video" controls playsinline preload="none" width="900" height="700"
+                  aria-label="{{proofLabel}}" poster="{{prefix}}assets/ims-v1-operation-en-poster.jpg"
+                  src="{{prefix}}assets/ims-v1-operation-en.mp4">
+                  <a href="goals.html#layered-desk">{{caption}}</a>
+                </video>
               </div>
             </div>
           </div>
         </div>
         <figcaption class="top-demo-meta">
           <p id="top-demo-caption"><span class="top-demo-dot" aria-hidden="true"></span><span class="top-caption-copy">{{caption}}</span><span class="top-sr">{{captionDetail}}</span></p>
-          <div class="top-demo-tools" role="group" aria-label="{{preview}}">
-            <button type="button" class="top-preview-mode" aria-controls="top-preview-window" aria-pressed="false" hidden>{{proofButton}}</button>
-          </div>
         </figcaption>
       </figure>
       <h1 id="top-title" lang="en">Baked Kale</h1>

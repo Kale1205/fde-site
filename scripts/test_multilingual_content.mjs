@@ -64,7 +64,7 @@ test('current FAQ IDs and counts follow both source files; all three locales com
 test('current business-policy answers and historical migration pricing stay protected',()=>{
   const approved=new Map(['content/faq-content.json','content/faq-policy-additions.json'].flatMap(file=>JSON.parse(approveFaqDocument(file,readFaqMigrationFixture(file))).faq).map(item=>[item.id,item]));
   for(const id of ['no-redistribution','demo-not-product-version']){
-    const item=(id==='no-redistribution'?archived.mergedFaqData():data).faq.find(entry=>entry.id===id);
+    const item=archived.mergedFaqData().faq.find(entry=>entry.id===id);
     assert.ok(item,`protected policy FAQ is missing: ${id}`);
     for(const locale of ['ja','en','zh-CN'])assert.equal(item.answer[locale],approved.get(id).answer[locale],`${id}/${locale}: product policy requires separate approval`);
   }
@@ -100,7 +100,7 @@ for(const [locale,prefix] of [['en',''],['ja','ja/'],['zh-CN','zh/']])test(local
   assert.match(html,/faq-cms\.js/);
   assert.doesNotMatch(html,/<span>product<\/span>|<span>adoption<\/span>/);
 });
-test('Chinese stock terms agree with the running demo and do not imply real server/backup support',()=>{
+test('Chinese stock terms describe the native app and do not imply a running demo or backup support',()=>{
   const dict=JSON.parse(beforeV8Text('content/zh-translations.json'));
   const expected=JSON.parse(retired('content/zh-translations.json',apply('content/zh-translations.json',applyApprovedInitialReleaseScope('content/zh-translations.json',before('content/zh-translations.json')))));
   assert.deepEqual(dict,expected);
@@ -108,8 +108,10 @@ test('Chinese stock terms agree with the running demo and do not imply real serv
   for(const prefix of ['zh/'])for(const page of ['ims','quiet-form']){
     const html=read(prefix+page+'.html');
     assert.doesNotMatch(html,/船舶|飞船|股票|卫生和历史|备份\/备份/);
-    assert.match(html,/入库、调拨、盘点、出库/);
-    assert.match(html,/合成示例数据/);
+    assert.match(html,/原生应用仍在开发中/);
+    assert.match(html,/当前开发版本尚不提供升级、还原与恢复功能/);
+    assert.doesNotMatch(html,/公开演示|重置演示|合成示例数据|demoOperationForm/);
+    assert.match(html,/href="goals\.html#layered-desk"/);
   }
   for(const id of ['updates-term','license-updates-entitlement','cancel-updates-after-license','cancel-updates-only']){
     assert.match(data.faq.find(x=>x.id===id).answer['zh-CN'],/订阅|月费|续订/);
@@ -149,4 +151,22 @@ test('visual design except approved W01 CTA, native demo operations, CMS editing
     'demo-v1.js','quiet-form.js','site.js','contact-direct.js','contact-config.js','quiet-customer.js',
     'cms-content.js','cms-content-ja.js',
     'worker/src/index-v14.js','robots.txt'])assert.equal(normalized(file.startsWith('cms-content')?withoutW05CmsBridge(read(file)):read(file)),normalized(retired(file,applyReviewedUiChanges(file,applyW01ProductCta(file,before(file))))),file);
+});
+
+test('the current FAQ explains the recording, rules out trials and retains all scope caveats',()=>{
+  const item=data.faq.find(entry=>entry.id==='demo-not-product-version');
+  assert.ok(item);
+  assert.deepEqual([item.category,item.subcategory,item.highFrequency],['status','development',false]);
+  const cases=[
+    ['ja','ja/',/デモや体験版はありません。体験版の提供予定もありません。.*概要.*映像.*正式版の機能.*更新履歴.*セキュリティ対応実績.*提供実績/,/現在のIMSデモ|現在のデモは/],
+    ['en','',/no interactive IMS demo or trial.*no plans to offer a trial.*Our Goals.*recording.*released product version.*update history.*security track record.*delivery record/i,/the current (?:IMS )?demo/i],
+    ['zh-CN','zh/',/没有可操作的在线演示或试用版.*没有提供试用版的计划.*概览.*视频.*正式产品版本.*更新历史.*安全维护记录.*交付记录.*不代表原生应用支持中文/,/目前的(?: IMS )?演示/]
+  ];
+  for(const [lang,prefix,policy,stale] of cases) {
+    const html=readFileSync(new URL(prefix+'contact.html',root),'utf8');
+    assert.match(item.answer[lang],policy);
+    assert.ok(html.includes(item.question[lang]) && html.includes(item.answer[lang]));
+    assert.doesNotMatch(html,stale);
+    assert.ok(item.keywords[lang].includes('IMS Starter Demo'));
+  }
 });
