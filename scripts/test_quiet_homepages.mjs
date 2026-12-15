@@ -41,6 +41,20 @@ for (const [locale, directory] of Object.entries({en:'', ja:'ja/', zh:'zh/'})) {
   });
 }
 
+test('IMS keeps both product links available together on narrow screens', async () => {
+  const [css, script] = await Promise.all(['campaign-prices.css', 'campaign-prices.js']
+    .map(file => readFile(path.join(root, file), 'utf8')));
+  assert.doesNotMatch(script, /ims-picker|\.inert\s*=|enableProductPicker/);
+  assert.doesNotMatch(css, /\.ims-picker|scroll-snap-type/);
+  for (const dir of ['ja', '', 'zh']) {
+    const html = await readFile(path.join(root, dir, 'ims.html'), 'utf8');
+    const lineup = html.split('<div class="ims-choices">')[1].split('<p class="ims-availability">')[0];
+    assert.doesNotMatch(lineup, /<button|\s(?:inert|hidden)(?=[\s=>])/);
+    assert.deepEqual([...lineup.matchAll(/class="ims-jump" href="([^"]+)"/g)].map(m => m[1]),
+      ['#license', '#license-plus']);
+  }
+});
+
 for (const [dir, locale, daily, custom, audience, scope] of [
   ['ja/', 'ja', 'そのまま使う', '自社向けに作る', '飲食店', '業務フロー'],
   ['', 'en', 'Use IMS as it comes', 'Build your own app', 'restaurants', 'workflows'],

@@ -222,7 +222,6 @@ body:has(.bk-zoom[open]){overflow:hidden}
 #reading h3{text-wrap:pretty}
 #reading .bk-reading>a:first-child h3{max-width:11.7em}
 @media(max-width:650px){
- #product .ims-choice{padding-block:17px;row-gap:10px}
  .bk-cover h1 span{font-size:.665em;letter-spacing:-.055em}
  .bk-guide .bk-cover h1{margin-top:clamp(47px,13vw,82px)}
  .bk-copy .bk-switches button{word-break:keep-all}
