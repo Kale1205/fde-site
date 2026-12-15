@@ -4,6 +4,13 @@ const arrow='<svg class="hp-arrow" viewBox="0 0 92 80" preserveAspectRatio="none
 const marker='<svg class="hp-swash" viewBox="0 0 280 30" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13Q43 8 83 11T164 10T274 7L277 23Q230 24 186 25T102 24T5 28Z" fill="currentColor"/><path d="M7 10Q75 6 130 9T270 4L272 20Q204 21 157 20T10 24Z" fill="currentColor" opacity=".42"/></svg>';
 const localeOf=file=>file.startsWith('ja/')?'ja':file.startsWith('zh/')?'zh':'en';
 
+function comparisonUnit(locale, key) {
+  const tax = campaignCopy[locale].tax;
+  if (locale === 'ja') return (key === 'license' ? '月額' : '買い切り') + '（' + tax + '）';
+  if (key === 'license') return locale === 'en' ? 'Monthly' : '按月订阅';
+  return (locale === 'en' ? 'One-time purchase' : '一次性购买') + ' · ' + tax;
+}
+
 export function pricePanel(key, locale, context) {
   const c = campaignCopy[locale], sub = subscriptionCopy[locale], book = priceBook(locale);
   const monthly = key === 'license', order = context === 'order', live = context === 'license';
@@ -13,9 +20,11 @@ export function pricePanel(key, locale, context) {
   const label = monthly
     ? `<div class="hp-was hp-free">${sub.free}</div>`
     : `<div class="hp-annotation" aria-hidden="true"><span>${c.launch}</span><strong>${c.off}</strong>${arrow}</div><div class="hp-was"><span>${c.standard}</span><s>${money(book.plus.standard,locale,{word:live})}</s></div>`;
-  const unit = monthly ? sub.unit : c.tax;
+  // The IMS comparison places the billing type on its own line below each amount.
+  const unit = context === 'ims' ? comparisonUnit(locale, key) : monthly ? sub.unit : c.tax;
   const detail = monthly ? `${sub.from} · ${{ja:'Updates込み',en:'Updates included',zh:'包含 Updates'}[locale]}` : c.duration;
-  return `<!-- Plan price ${key} -->\n<div class="handdrawn-price hp-combined" data-plan-price="${key}"${live && monthly ? ' hidden' : ''}>${label}<div class="hp-current"><span class="hp-number">${marker}${price}</span><small>${unit}</small></div><span class="hp-duration">${detail}</span></div>\n<!-- End plan price ${key} -->`;
+  const duration = context === 'ims' ? detail.replace('・', '・<wbr>') : detail;
+  return `<!-- Plan price ${key} -->\n<div class="handdrawn-price hp-combined" data-plan-price="${key}"${live && monthly ? ' hidden' : ''}>${label}<div class="hp-current"><span class="hp-number">${marker}${price}</span><small>${unit}</small></div><span class="hp-duration">${duration}</span></div>\n<!-- End plan price ${key} -->`;
 }
 
 export function planTerms(locale) {

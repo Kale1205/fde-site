@@ -1,18 +1,19 @@
 import * as T from './vendor/three.module.min.js';
-import { buildCamcorder } from './camcorder.js?v=13';
-import { makeLake } from './lake.js?v=13';
-import { createWavePane } from './wave-pane.js?v=13';
+import { loadCamera } from './dv01.js?v=21';
+import { makeLake } from './lake.js?v=21';
+import { createWavePane } from './wave-pane.js?v=21';
 import { makeDust } from './dust.js?v=13';
 
 import { createImpact } from './impact.js?v=13';
-import { riverLight } from './optics.js?v=13';
+import { createFinder } from './finder.js?v=21';
+import { riverLight } from './optics.js?v=21';
 
 const smooth = T.MathUtils.smoothstep;
 const eyeHeight = .048, startZ = 1.4, signZ = -.38;
 const vec = (x,y,z) => new T.Vector3(x,y,z);
 
 export async function createWorld(stage,title) {
-  const riverPhoto = await new T.TextureLoader().loadAsync(new URL('./willow-river.jpg',import.meta.url).href);
+  const [riverPhoto,buildCamcorder] = await Promise.all([new T.TextureLoader().loadAsync(new URL('./willow-river.jpg',import.meta.url).href),loadCamera()]);
   const renderer = new T.WebGLRenderer({ alpha:true, antialias:true, powerPreference:'high-performance' });
   renderer.setClearColor(0x000000,0);
   renderer.autoClear=false;
@@ -27,12 +28,19 @@ export async function createWorld(stage,title) {
 
   const lighting=riverLight(renderer);
   scene.environment=lighting.texture;
-  const {body,lens,emitter,drops,display}=buildCamcorder(riverPhoto.image);
+  const finder=createFinder(riverPhoto,texture);
+  const {body,lens,emitter,drops,display}=buildCamcorder(finder.material);
+  const dv=body.name==='DV-01';
   scene.add(body);
+  renderer.domElement.dataset.model=body.name || 'v20';
+  // A low-intensity bounce on the wet metal. Both lamps inherit the
+  // original ignition curve. Their reflected positions follow the water plane.
+  const spill=new T.PointLight(0xaccfff,0,0,2);
+  if(dv)scene.add(spill);
   scene.add(new T.HemisphereLight(0xa4b6cf,0x354e6e,.26));
-  const rim=new T.DirectionalLight(0xffefdc,1.09);
+  const rim=new T.DirectionalLight(0xffefdc,dv ? .65 : 1.09);
   rim.position.set(-2,3,-4); scene.add(rim);
-  const fill=new T.DirectionalLight(0xb1c3d7,.52);
+  const fill=new T.DirectionalLight(0xb1c3d7,dv ? .47 : .52);
   fill.position.set(1,2,3); scene.add(fill);
 
   const sign=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({
@@ -87,6 +95,7 @@ export async function createWorld(stage,title) {
   }
   inverted.add(reflectedBody);
   for(const light of scene.children.filter(item=>item.isLight))mirror.add(light.clone());
+  const reflectedSpill=mirror.children.find(item=>item.isPointLight);
   uniforms.uBodyReflection={value:reflection.texture};
   uniforms.uBufferSize={value:new T.Vector2()};
   const {skyScene,water,grain}=makeLake(uniforms); scene.add(water);
@@ -139,7 +148,7 @@ export async function createWorld(stage,title) {
     pane.scale.set(paneWidth*metresPerPixel,paneHeight*metresPerPixel,1);
     pane.position.set((midX-width/2)*metresPerPixel,
       eyeHeight+(horizon-midY)*metresPerPixel,paneZ);
-    wavePane.resize(paneWidth,paneHeight);
+    wavePane.resize(paneWidth,paneHeight,midX,midY,width,height,uniforms.uBufferSize.value);
     const wordY=midY-10-.035*paneHeight;
     restingWord.set(midX,wordY);
     const titleScale=(startZ-signZ)/fy;
@@ -165,7 +174,7 @@ export async function createWorld(stage,title) {
     target.copy(sign.position);
     baseYaw=-Math.atan2(target.x-contact.x,contact.y-target.z);
     basePitch=.64*Math.atan2(target.y-.327*scale,Math.hypot(target.x-contact.x,contact.y-target.z));
-    glow.scale.setScalar(scale*.90);
+    glow.scale.setScalar(scale*(dv?1.01:.90));
   }
   function layoutControls() {
     const b=title.bounds;
@@ -205,6 +214,8 @@ export async function createWorld(stage,title) {
       document.body.style.setProperty('--water-page-transform',transform);
       lastPageTransform=transform;
     }
+    // Keep a pixel of safety at antialiased edges.
+    return cx-halfW < -1 && cy-halfH < -1 && cx+halfW > width+1 && cy+halfH > height+1;
   }
 
   function render(t,state,flight,where) {
@@ -226,6 +237,13 @@ export async function createWorld(stage,title) {
     // Continue the optical film just in front of the eye once inside the water.
     // At this distance all four physical edges are already outside the view.
     pane.position.z=Math.min(paneZ,view.position.z-.035);
+    const covered=state.wave>=0 && placeProduct(approach);
+    if(state.wave===1 && covered){
+      // Only the real page is in view. Leave the canvas transparent until arrival.
+      renderer.setClearAlpha(0);
+      renderer.clear();
+      return distanceTravelled>=startDistance;
+    }
     view.updateMatrixWorld();
     const age=state.age;
     const elapsed=Math.max(0,age);
@@ -243,20 +261,30 @@ export async function createWorld(stage,title) {
     lens.getWorldPosition(lensPosition);
     u.uHeading.value.set(Math.cos(yaw),Math.sin(yaw));
     drops.visible=age>=.075;
-    display.emissiveIntensity=.43*state.lamp;
+    display.emissiveIntensity=1.08*state.lamp;
     emitter.color.setRGB(.002+state.lamp*.79,.003+state.lamp*.88,.004+state.lamp);
     glow.visible=dust.visible=projectionPower>.001;
     // Viewed from behind, the glass is hidden. Only scattered light above
     // the far rim should spill into view, never a hotspot on the side panel.
     source.copy(lensPosition);
-    source.y+=scale*.201;
+    source.y+=scale*(dv ? .262+.077*(1-smooth(width/height,.56,1.4)) : .201);
     source.x-=Math.sin(yaw)*scale*.111;
     source.z-=Math.cos(yaw)*scale*.111;
+    if(dv){
+      spill.position.copy(source);spill.position.y+=.093*scale;
+      spill.distance=scale*1.14;
+      spill.intensity=projectionPower*.072*scale*scale;
+      reflectedSpill.position.copy(spill.position);
+      reflectedSpill.position.y*=-1;
+      reflectedSpill.distance=spill.distance;
+      reflectedSpill.intensity=spill.intensity;
+    }
     glow.position.copy(source);
     glow.material.opacity=projectionPower*.85;
     splash.update(contact,yaw,scale,age);
     sign.material.opacity=(1-smooth(flight,.66,.845))*(1-.22*Math.max(0,state.wave));
     body.visible=view.position.z>contact.y-scale*.9;
+    if(body.visible)finder.update(t,state.wave,passageOrigin,width,height);
     reflectedBody.position.copy(body.position);reflectedBody.quaternion.copy(body.quaternion);
     reflectedBody.scale.copy(body.scale);reflectedBody.visible=body.visible;
     renderer.setRenderTarget(reflection);renderer.setClearAlpha(0);renderer.clear();
@@ -266,12 +294,13 @@ export async function createWorld(stage,title) {
     // Opaque night outside the frame keeps the page visible only behind the ripple.
     renderer.setClearAlpha(1);
     renderer.clear(); renderer.render(skyScene,view); renderer.render(scene,view);
-    view.layers.set(1);
-    renderer.render(scene,view);
-    view.layers.set(0);
+    if(state.wave<1){
+      view.layers.set(1);
+      renderer.render(scene,view);
+      view.layers.set(0);
+    }
     // The wave sweeps over the projected letters as well as the night sky.
-    if(state.wave>=0)placeProduct(approach);
-    wavePane.render(renderer,view,u.uBufferSize.value,passageOrigin,state.wave);
+    wavePane.render(renderer,view,passageOrigin,state.wave);
     view.layers.enable(1);
     return distanceTravelled>=startDistance;
   }
@@ -287,8 +316,9 @@ export async function createWorld(stage,title) {
       }
     });
     geometries.forEach(g=>g.dispose()); mats.forEach(m=>m.dispose()); textures.forEach(t=>t.dispose());
-    wavePane.dispose();reflection.dispose();lighting.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
+    finder.dispose();wavePane.dispose();reflection.dispose();lighting.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
   }
   resize();
+  wavePane.prime(renderer,view);
   return {render,layoutControls,resize,dispose,updateTitle:()=>{texture.needsUpdate=true;}};
 }

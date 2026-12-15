@@ -44,7 +44,9 @@ test('CMS hydration cannot restore purchase-unavailable FAQ or suffixes',()=>{
   // independent data boundary against the exact last approved production.
   for (const file of ['content/faq-content.json','content/faq-policy-additions.json']) {
     const ids = source => JSON.parse(source).faq.map(item=>item.id);
-    assert.deepEqual(ids(read(file)),ids(before(file)));
+    const expected=ids(before(file));
+    if (file==='content/faq-content.json') expected.push('license-eligibility');
+    assert.deepEqual(ids(read(file)),expected);
     for (const item of JSON.parse(read(file)).faq) for (const text of Object.values(item.answer))
       assert.equal(removePurchaseStatusCopy(text),text);
   }

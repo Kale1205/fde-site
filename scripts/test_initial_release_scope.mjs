@@ -1,3 +1,4 @@
+import {licenseeLabels,withLicenseeCopy} from './faq_content_test_helpers.mjs';
 import {beforeV8Text,beforeV8Module} from './v8_historical_fixture.mjs';
 import {withStandaloneDemoRetired as retired} from "./standalone_demo_retirement_test_helpers.mjs";
 import {priorJapaneseUpdatesFaq,priorJapaneseUpdatesHtml} from "./jpy_updates_test_helpers.mjs";
@@ -116,11 +117,12 @@ test('historical FAQ migration changes only three answers; keep legal permission
   // These existing product-scope facts remain protected even as ordinary FAQ
   // records are added, edited or deleted through reviewed CMS pull requests.
   const live=JSON.parse(read('content/faq-content.json'));
+  current.subcategories.entity.label=licenseeLabels;
   assert.deepEqual({...live,faq:null},{...current,faq:null},'FAQ editing does not change taxonomy or schema metadata');
   for(const [id,answers] of Object.entries(initialScopeFaqAnswers)){
     const item=live.faq.find(entry=>entry.id===id);
     assert.ok(item,`protected product-scope FAQ is missing: ${id}`);
-    for(const [locale,answer] of Object.entries(answers))assert.equal(item.answer[locale],answer.replaceAll('購入した','契約した').replaceAll('購入法人','契約法人').replaceAll('purchasing','licensed').replaceAll('购买法人','签约法人'),`${id}/${locale}: product scope requires separate approval`);
+    for(const [locale,answer] of Object.entries(answers))assert.equal(item.answer[locale],withLicenseeCopy(id,answer.replaceAll('購入した','契約した').replaceAll('購入法人','契約法人').replaceAll('purchasing','licensed').replaceAll('购买法人','签约法人')),`${id}/${locale}: product scope requires separate approval`);
   }
   assert.equal(priorJapaneseUpdatesFaq('content/faq-policy-additions.json',beforeV8Text('content/faq-policy-additions.json')),approveFaqDocument('content/faq-policy-additions.json',applyApprovedContinuingUsePolicy('content/faq-policy-additions.json',applyApprovedMultilingualContent('content/faq-policy-additions.json',before('content/faq-policy-additions.json')))));
 });

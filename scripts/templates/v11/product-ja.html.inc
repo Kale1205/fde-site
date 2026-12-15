@@ -12,8 +12,24 @@
     document.documentElement.classList.add('water-preparing');
     const sheet = document.createElement('link');
     sheet.rel = 'stylesheet';
-    sheet.href = '../water/entrance.css?v=15';
+    sheet.href = '../water/entrance.css?v=21';
     document.head.append(sheet);
+    // Only the lake route needs these. Start its dependency chain alongside the page.
+    function preload(file, as) {
+      const link = document.createElement('link');
+      link.rel = as ? 'preload' : 'modulepreload';
+      if (as) link.as = as;
+      if (as === 'image') link.crossOrigin = 'anonymous';
+      link.href = '../water/' + file;
+      document.head.append(link);
+    }
+    preload('willow-river.jpg', 'image');
+    preload('vendor/three.core.min.js');
+    preload('vendor/three.module.min.js');
+    preload('entrance.js?v=21');
+    import('../water/dv01-asset.js?v=21').catch(() => {});
+    preload('world.js?v=21');
+    preload('vendor/gsap.min.js', 'script');
   }
 </script>
 <style>html:is(.water-preparing,.water-projecting){background:#111c29;color-scheme:dark}html.water-preparing body{visibility:hidden}html.water-preparing #water-gate{visibility:visible}
@@ -170,7 +186,7 @@
       event.preventDefault();
       location.replace('ims.html');
     });
-    import('../water/entrance.js?v=13').then(module => module.start(gate)).catch(() => {
+    import('../water/entrance.js?v=21').then(module => module.start(gate)).catch(() => {
       gate.classList.add('water-fallback');
       const title = document.createElement('span');
       title.textContent = 'Baked Kale';
@@ -245,7 +261,7 @@
   </div>
 </section>
 <section class="section-frame" id="ims-faq" aria-labelledby="ims-faq-title">
-<h2 id="ims-faq-title">IMSのよくある質問</h2><div class="na4-faq"><details><summary>どちらの商品が自社に合いますか？</summary><p>飲食店などで完成した在庫管理ソフトをそのまま使いたい方にはIMS License、ソースコードをもとに自社向けのアプリを開発したい方にはIMS License Plusが向いています。どちらにもアプリの操作手順書を提供する予定です。</p></details><details id="csv-import"><summary>Excelの在庫表を直接取り込めますか？</summary><p>IMSの初回版では、商品情報と現在の在庫数をCSVから取り込める予定です。Excelの在庫表はCSV形式で保存してから取り込みます。過去の入出庫履歴は対象外です。<br>移行支援や代行は行いません。<br>アプリの操作手順書に沿って、ご自身で移行してください。<br><a href="contact.html">製品について問い合わせる</a></p></details><details><summary>どの端末で使えますか？</summary><p>初回はWindows向けのインストール型アプリを予定しています。対応するWindowsのバージョンと動作要件は、販売開始前にご案内します。</p></details><details><summary>自社の業務に合わせて改修できますか？</summary><p>IMS License Plusでは、社内向けに画面や入力項目、入出庫の流れを変更できる予定です。Baked Kaleによる受託改修や保守の提供範囲は未定です。</p></details><details><summary>月額制と買い切りの違いは何ですか？</summary><p>Licenseは初月無料、2か月目から月額4,900円（税込）です。契約期間中はIMSを利用でき、Updatesも含まれます。買い切りのLicense Plusにはソースコードが含まれ、購入者が更新・管理を行う予定です。詳しくは<a href="license.html">ライセンスと利用条件</a>をご確認ください。</p></details><details><summary>今すぐ購入や試用はできますか？</summary><p>現在、IMSの購入や試用はできません。{{launchMonth}}の発売を目標に開発中で、体験版の提供予定はありません。月額制のIMS Licenseは、発売後の契約初月を無料とする予定です。</p></details></div></section>
+<h2 id="ims-faq-title">IMSのよくある質問</h2><div class="na4-faq"><details><summary>どちらの商品を選べばいいですか？</summary><p>飲食店などで完成した在庫管理ソフトをそのまま使いたい方にはIMS License、ソースコードをもとに自社向けのアプリを開発したい方にはIMS License Plusが向いています。どちらにもアプリの操作手順書を提供する予定です。</p></details><details id="license-eligibility"><summary>個人事業主でもIMSを契約できますか？</summary><p>はい。発売後は、法人・個人を問わず、IMS LicenseとIMS License Plusのどちらも契約できる予定です。個人事業主の方も対象です。</p></details><details id="csv-import"><summary>Excelの在庫表を直接取り込めますか？</summary><p>IMSの初回版では、商品情報と現在の在庫数をCSVから取り込める予定です。Excelの在庫表はCSV形式で保存してから取り込みます。過去の入出庫履歴は対象外です。<br>移行支援や代行は行いません。<br>アプリの操作手順書に沿って、ご自身で移行してください。<br><a href="contact.html">製品について問い合わせる</a></p></details><details><summary>どの端末で使えますか？</summary><p>初回はWindows向けのインストール型アプリを予定しています。対応するWindowsのバージョンと動作要件は、販売開始前にご案内します。</p></details><details><summary>自社の業務に合わせて改修できますか？</summary><p>IMS License Plusでは、社内向けに画面や入力項目、入出庫の流れを変更できる予定です。Baked Kaleによる受託改修や保守の提供範囲は未定です。</p></details><details><summary>月額制と買い切りの違いは何ですか？</summary><p>Licenseは初月無料、2か月目から月額4,900円（税込）です。契約期間中はIMSを利用でき、Updatesも含まれます。買い切りのLicense Plusにはソースコードが含まれ、購入者が更新・管理を行う予定です。詳しくは<a href="license.html">ライセンスと利用条件</a>をご確認ください。</p></details><details><summary>今すぐ購入や試用はできますか？</summary><p>現在、IMSの購入や試用はできません。{{launchMonth}}の発売を目標に開発中で、体験版の提供予定はありません。月額制のIMS Licenseは、発売後の契約初月を無料とする予定です。</p></details></div></section>
 </main>
 <footer class="site-footer section-frame"><a class="v6-footer-brand" href="./" aria-label="Baked Kale ホーム"><img src="../assets/bakedkale-character-intact.png" width="48" height="48" alt=""><span aria-hidden="true">Baked Kale</span></a><nav class="footer-nav" aria-label="フッターナビゲーション"><a href="./">トップ</a><a href="ims.html" data-ims-destination aria-current="page">IMS・FDE製品</a><a href="lp/" data-lp-destination>広告・LP制作</a><a href="goals.html">概要</a><a href="contact.html">お問い合わせ</a></nav><small>© 2026 Baked Kale FDE</small></footer>
 </div>

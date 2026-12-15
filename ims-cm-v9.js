@@ -7,8 +7,25 @@
   const root=host.attachShadow({mode:'open'});
   const frame=document.createElement('div');
   frame.className='film';frame.dataset.scene='0';frame.hidden=true;
-  frame.innerHTML=`<div class="device mac"><img src="${asset('top-v74-imac.png')}" alt="" width="1120" height="630"><div class="screen"></div></div>`;
+  frame.innerHTML=`<div class="device mac"><img alt="" width="1120" height="630"><div class="screen"></div></div>`;
   root.append(frame);
+  const image=frame.querySelector('.mac img');
+  const preparing=()=>document.documentElement.classList.contains('water-preparing');
+  function loadDevice(){
+    image.src=asset('top-v74-imac.png');
+  }
+  // Keep the same device PNG and reserved aspect ratio. It is below the fold
+  // and must not compete with the first lake frame. Handle skip and fallback too.
+  if(preparing() && !performance.getEntriesByName('water:ready').length && !performance.getEntriesByName('water:still').length){
+    const onReady=()=>{
+      observer.disconnect();
+      document.removeEventListener('water-frame-ready',onReady);
+      loadDevice();
+    };
+    const observer=new MutationObserver(()=>{if(!preparing())onReady();});
+    observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+    document.addEventListener('water-frame-ready',onReady);
+  }else loadDevice();
   const styles=['ims-cm-v9.css','ims-cm-v9-na2.css'].map(name=>new Promise((resolve,reject)=>{
     const el=document.createElement('link');el.rel='stylesheet';el.href=new URL(name+'?v=9-4',homeUrl).href;
     el.onload=resolve;el.onerror=reject;root.append(el);
@@ -90,7 +107,7 @@
   const sizeMac=()=>mac.style.setProperty('--mac-scale',mac.clientWidth/1120);
   sizeMac();
   new ResizeObserver(sizeMac).observe(mac);
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)'); let spent=0, last=0, previous=-1, previousStep=-1, running=true;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)'); let spent=0, last=0, previous=-1, previousStep=-1, visible=!('IntersectionObserver' in window), raf=0;
   function show(total){
     const shot=Math.floor(total/3000)%4,n=shot;
     const q=total%3000;
@@ -103,13 +120,23 @@
     if(n>=2) maps(total/620);
   }
   function next(now){
-    if(!reduce.matches&&running&&!document.hidden&&last)spent=(spent+Math.min(now-last,70))%12000;
+    if(last)spent=(spent+Math.min(now-last,70))%12000;
     last=now;
-    if(running&&!document.hidden)show(reduce.matches?0:spent);
-    requestAnimationFrame(next);
+    show(spent);
+    raf=requestAnimationFrame(next);
   }
-  if('IntersectionObserver' in window){const visible=new IntersectionObserver(([e])=>{running=e.isIntersecting;last=0;});visible.observe(host);}
-  show(0);requestAnimationFrame(next);
+  function sync(){
+    if(visible && !document.hidden && !reduce.matches){
+      if(!raf)raf=requestAnimationFrame(next);
+    }else{
+      cancelAnimationFrame(raf);raf=last=0;
+      if(reduce.matches)show(0);
+    }
+  }
+  if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync();}).observe(host);
+  document.addEventListener('visibilitychange',sync);
+  reduce.addEventListener('change',sync);
+  show(0);sync();
   }
   Promise.all(styles).then(start).catch(()=>{host.dataset.unavailable='true';});
 })();

@@ -12,6 +12,11 @@ import {renderCurrentFaqFixture} from './faq_content_test_helpers.mjs';
 
 const root=new URL('../',import.meta.url);
 const read=name=>normalizeAssetBuildKeys(readFileSync(new URL(name,root),'utf8'));
+const companyLabels={
+  "ja/contact.html": ["会社名・法人名", "法人名・屋号（ない方は「個人」と入力）"],
+  "contact.html": ["Company / Legal entity", "Company or trade name (enter “Individual” if none)"],
+  "zh/contact.html": ["公司 / 法人名称", "法人名称或商号（如无，请填写“个人”）"],
+};
 const original=name=>withV12Subpage(name,normalizeAssetBuildKeys(beforeV8Text(name)));
 for(const prefix of ['', 'ja/', 'zh/']){
   test(`${prefix}contact: approved FAQ-first composition preserves content and functionality`,()=>{
@@ -26,7 +31,10 @@ for(const prefix of ['', 'ja/', 'zh/']){
       assert.equal((html.match(new RegExp(`id="${id}"`,'g'))||[]).length,1,id);
     }
     const form=s=>s.match(/<form id="contactForm"[\s\S]*?<\/form>/)[0];
-    assert.equal(form(html),form(before),'Fields, validation, options and button copy are preserved');
+    const [priorLabel, label]=companyLabels[name];
+    const expectedForm=form(before).replace('for="company">'+priorLabel+'<','for="company">'+label+'<');
+    assert.equal(form(html),expectedForm,'Only the company field label changes');
+    assert.ok(form(html).includes('for="company">'+label+'<'));
     assert.equal((form(html).match(/ required/g)||[]).length,6);
     const approvedCopy=renderCurrentFaqFixture(name,before);
     for(const article of approvedCopy.match(/<article class="faq-item"[\s\S]*?<\/article>/g))assert.ok(html.includes(article),'Other static localized FAQs are unchanged');
@@ -103,5 +111,26 @@ test('Users follow the app guide themselves without migration assistance',()=>{
       assert.match(text,guide);
     }
     assert.doesNotMatch(conditions,/返金、移行|refunds, migration|退款、迁移/);
+  }
+});
+
+test('both planned products accept individual and corporate contracts for business use',()=>{
+  const {faq}=JSON.parse(read('content/faq-content.json'));
+  const entries=faq.filter(item=>item.id==='license-eligibility');
+  assert.equal(entries.length,1);
+  const [entry]=entries;
+  for(const [prefix,locale,scope,restriction] of [
+    ['ja/','ja',/法人・個人.*予定.*個人事業主/,/法人契約は1契約につき1法人/],
+    ['','en',/plan to offer.*individuals.*sole proprietors.*organizations/,/Each corporate agreement covers one legal entity/],
+    ['zh/','zh-CN',/计划.*法人和个人.*个体工商户/,/法人签约时，每份合同仅适用于一个法人/]
+  ]){
+    const question=entry.question[locale],answer=entry.answer[locale];
+    assert.match(answer,/IMS License.+IMS License Plus/);
+    assert.match(answer,scope);
+    const contact=read(prefix+'contact.html'),terms=read(prefix+'license.html');
+    assert.ok(contact.includes(question) && contact.includes(answer));
+    assert.match(terms,restriction);
+    assert.match(faq.find(item=>item.id==='license-group-company').answer[locale],restriction);
+    if(locale==='ja')assert.ok(read('ja/ims.html').includes('<details id="license-eligibility"><summary>'+question+'</summary><p>'+answer+'</p></details>'));
   }
 });
