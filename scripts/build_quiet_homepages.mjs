@@ -51,7 +51,11 @@ export async function renderBrandEntrance(locale) {
 export async function renderImsProduct(locale) {
   if (locale === 'ja') return renderJapaneseProduct();
   // Preserve the language-specific header, release notice and sample demo.
-  const page = await renderClassicImsProduct(locale);
+  // Use the same motion controller as the Japanese catalog. Other pages
+  // that reuse the classic template retain their own illustration slots.
+  const prefix = locale === 'en' ? '' : '../';
+  const page = (await renderClassicImsProduct(locale))
+    .replace('src="' + prefix + 'sculpture-motion.js?', 'src="' + prefix + 'ims-v9/sculpture-motion.js?');
   const start = page.indexOf('<h1 id="hero-title">');
   const plans = page.indexOf('<section class="quiet-plans ', start);
   const title = page.indexOf('<h2 class="quiet-heading" id="plan-title">', plans);
