@@ -47,11 +47,13 @@ for (const file of pages) {
 
 test('Japanese IMS FAQ explains the launch target, trial availability and first month pricing together', () => {
   const html = read('ja/ims.html');
-  const answer = html.match(/<summary>今すぐ購入や試用はできますか？<\/summary><p>([^<]+)<\/p>/)?.[1];
+  const answer = html.match(/<summary>今すぐ購入や試用はできますか？<\/summary><p>(.*?)<\/p>/)?.[1];
   assert.ok(answer, 'purchase and trial FAQ must have an answer');
   assert.match(answer, /購入や試用はできません/);
   assert.match(answer, /2027年1月の発売を目標/);
+  assert.match(answer, /発売日は未定/);
   assert.match(answer, /体験版の提供予定はありません/);
+  assert.match(answer, /href="goals\.html#layered-desk"/);
   assert.match(answer, /IMS License.*発売後の契約初月を無料/);
 });
 
@@ -83,7 +85,7 @@ for (const [locale,prefix] of [['en',''],['ja','ja/'],['zh','zh/']]) {
       assert.doesNotMatch(html, /<form|data-buy|stripe\.com|order\.js/);
     }
   });
-  test(locale + ': embedded simulations distinguish simulation evidence from native availability', () => {
+  test(locale + ': catalogs distinguish recordings from native app availability', () => {
     for (const page of ['ims','quiet-form']) {
       const html = read(prefix + page + '.html');
       if (prefix === 'ja/' && page === 'ims') {
@@ -94,7 +96,9 @@ for (const [locale,prefix] of [['en',''],['ja','ja/'],['zh','zh/']]) {
       } else {
         assert.ok(html.includes(`<strong>${copy.nativeTitle}</strong>`));
         assert.ok(html.includes(`<p>${copy.nativeScope}</p>`));
-        assert.ok(html.includes(`<p class="demo-note">${copy.preview}</p>`));
+        assert.ok(!html.includes(copy.preview));
+        assert.match(html,/href="goals\.html#layered-desk"/);
+        assert.doesNotMatch(html,/demoOperationForm|imsDemoRoot|motion-demo/);
       }
       assert.doesNotMatch(html, /Only available in the real product|実製品だけに含まれること|仅供实际产品使用|signed Local\/LAN|署名付きLocal\/LAN/);
     }

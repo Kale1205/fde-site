@@ -9,11 +9,21 @@ test('the three dedicated demo routes and all navigation or sitemap references a
   assert.doesNotThrow(assertStandaloneDemoRetired);
 });
 
-test('each product page includes its approved simulation or recorded-style product demonstration',()=>{
+test('public catalogs link to existing footage without exposing an interactive inventory',()=>{
   for(const prefix of ['','ja/','zh/']){
-    const html=readFileSync(new URL('../'+prefix+'ims.html',import.meta.url),'utf8');
-    const surface = prefix === 'ja/' ? ['<ims-pc-demo', 'ims-cm-embed-v9.js', 'ims-cm-v9.js', '架空データ'] : ['id="imsDemoRoot"','id="demoOperationForm"','demo-v1.js','quiet-form.js'];
-    for(const token of surface) assert.ok(html.includes(token),prefix+token);
+    const read=name=>readFileSync(new URL('../'+prefix+name+'.html',import.meta.url),'utf8');
+    const product=read('ims');
+    assert.match(product,/href="goals\.html#layered-desk"/);
+    assert.match(read('goals'),/id="layered-desk"[\s\S]*?<figure class="mission-recording"><video controls/);
+    if(prefix==='ja/') {
+      for(const token of ['<ims-pc-demo','ims-cm-embed-v9.js','ims-cm-v9.js','架空データ'])assert.ok(product.includes(token));
+    } else {
+      assert.match(product,prefix==='zh/'?/暂无提供试用版的计划/:/No trial version is planned/);
+      assert.match(product,/Windows.*iOS.*iPadOS.*macOS/);
+    }
+    for(const page of ['index','ims','contact','quiet-form','license','order','customer']){
+      assert.doesNotMatch(read(page),/id="imsDemoRoot"|demoOperationForm|motion-demo|demo-v1\.js|quiet-form\.js|公开演示|公開デモ|Public demo|(?:href|src)="[^"]*demo\.html/i,prefix+page);
+    }
   }
 });
 

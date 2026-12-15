@@ -86,6 +86,7 @@ test('price updates preserve FAQ ids, taxonomy, unrelated answers, and USD tax d
   const changed=new Set(['license-updates-difference','license-price','license-plus-price','license-perpetual','license-source-code','license-group-company','license-security-responsibility','updates-price','updates-term','formal-order-flow','license-updates-entitlement','cancel-updates-after-license','cancel-updates-only']);
   // The CSV migration FAQ has its own three-language checks in test_quiet_contact.
   changed.add('inventory-adoption-migration-fit');
+  changed.add('demo-not-product-version'); // Covered by the localized recording / trial policy test.
   // Covered by the product purpose and unconfirmed terms checks.
   for (const id of ['ims-purpose','license-customization','license-external-developer','no-redistribution','license-security-responsibility','updates-managed']) changed.add(id);
   for(const f of ['content/faq-content.json','content/faq-policy-additions.json']){
@@ -129,4 +130,30 @@ test('historical adaptation cannot approve an unknown amount or conceal a change
  const {applyReviewedCampaign}=await beforeV8Module('scripts/campaign_prices.mjs');
  const original=before('index.html').toString(),unknown=original.replace('class="plan-price">¥49,800','class="plan-price">¥50,000');assert.equal(applyReviewedCampaign('index.html',unknown),unknown);
  const route=original.replace('href="license.html#comparison"','href="changed.html"');assert(applyReviewedCampaign('index.html',route).includes('href="changed.html"'));assert.equal(applyReviewedCampaign('unrelated.html',original),original);
+});
+
+test('Japanese entry, metadata and visible product answers agree with the planned price book',()=>{
+  const {license,plus}=JPY_CAMPAIGN;
+  const yen=number=>money(number,'ja',{word:true});
+  const rate=`初月無料、2か月目から月額${yen(license.monthly)}（税込）`;
+  const product=read('ja/ims.html');
+  for (const file of ['ja/index.html','ja/ims.html']) {
+    const html=read(file);
+    const description=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+    assert.ok(description?.includes(rate) && description.includes('2027年1月'),file);
+    assert.ok(html.includes(`<meta property="og:description" content="${description}">`));
+    assert.doesNotMatch(html,/\{\{(?:launchMonth|licenseRate|plusRate)\}\}/);
+    assert.doesNotMatch(html,obsolete);
+    if (file==='ja/ims.html') {
+      const graph=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+      assert.ok(graph['@graph'].some(node=>node.description===description));
+    }
+  }
+  const answer=product.match(/<summary>IMSの月額料金と買い切り価格はいくらですか？<\/summary><p>(.*?)<\/p>/)?.[1];
+  assert.ok(answer?.includes('IMS Licenseは'+rate+'の予定'));
+  assert.ok(answer.includes(`IMS License Plusは買い切りで、発売から${plus.durationMonths}か月間は${yen(plus.launch)}、その後は${yen(plus.standard)}`));
+  const faq=JSON.parse(read('content/faq-content.json')).faq;
+  assert.ok(faq.find(item=>item.id==='license-price').answer.ja.includes(rate));
+  const plusInfo=faq.find(item=>item.id==='license-plus-price').answer.ja;
+  for(const n of [plus.launch,plus.standard])assert.ok(plusInfo.includes(yen(n)));
 });

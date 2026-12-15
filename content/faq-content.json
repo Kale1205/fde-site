@@ -323,27 +323,37 @@
       "subcategory": "development",
       "translationStatus": "seeded",
       "question": {
-        "ja": "現在のIMSデモは正式製品ですか？",
-        "en": "Is the current IMS demo a released product?",
-        "zh-CN": "目前的 IMS 演示是正式发布的产品吗？"
+        "ja": "IMSのデモや体験版を試せますか？",
+        "en": "Can I try an IMS demo or trial version?",
+        "zh-CN": "IMS 有在线演示或试用版吗？"
       },
       "answer": {
-        "ja": "いいえ。現在のデモは、開発中のIMSを想定した操作イメージを確認するためのサンプルです。正式製品のバージョン、完成機能、更新履歴、セキュリティ対応実績、提供実績を示すものではありません。 Webサイトは英語・日本語・簡体字中国語に対応しています。ネイティブ初回版の画面言語は英語・日本語を対象とし、Webサイトの中国語対応がネイティブ版の中国語対応を意味するものではありません。",
-        "en": "No. The current demo is a sample used to review the intended operating experience of the IMS under development. It does not represent a released product version, completed feature set, update history, security track record or delivery record. The website is available in English, Japanese and Simplified Chinese. The initial native app targets English and Japanese UI only; Chinese on the website does not imply Chinese support in the native app.",
-        "zh-CN": "不是。目前的演示是用于了解开发中 IMS 预期操作体验的示例，不代表正式产品版本、已完成功能、更新历史、安全维护记录或交付记录。网站提供英语、日语和简体中文；原生应用首个版本的界面语言仅以英语和日语为目标，网站提供中文不代表原生应用支持中文。"
+        "ja": "現在、IMSを試せるデモや体験版はありません。体験版の提供予定もありません。「概要」ページでは、開発版をサンプルデータで操作した映像をご覧いただけます。映像は開発中のもので、正式版の機能や更新履歴、セキュリティ対応実績、提供実績を示すものではありません。 Webサイトは英語・日本語・簡体字中国語に対応しています。ネイティブ初回版の画面言語は英語・日本語を対象とし、Webサイトの中国語対応がネイティブ版の中国語対応を意味するものではありません。",
+        "en": "There is no interactive IMS demo or trial available. We have no plans to offer a trial. Our Goals shows a recording of the development build using sample data. The recording does not represent a released product version, completed feature set, update history, security track record or delivery record. The website is available in English, Japanese and Simplified Chinese. The initial native app targets English and Japanese UI only; Chinese on the website does not imply Chinese support in the native app.",
+        "zh-CN": "目前没有可操作的在线演示或试用版，也没有提供试用版的计划。您可以在“概览”页面观看使用示例数据录制的 IMS 开发版操作视频。视频不代表正式产品版本、已完成功能、更新历史、安全维护记录或交付记录。网站提供英语、日语和简体中文；原生应用首个版本的界面语言仅以英语和日语为目标，网站提供中文不代表原生应用支持中文。"
       },
       "keywords": {
         "ja": [
           "デモ",
           "正式製品",
           "バージョン",
-          "開発プレビュー"
+          "開発プレビュー",
+          "試用",
+          "無料体験",
+          "開発映像",
+          "操作動画",
+          "IMS Starter Demo"
         ],
         "en": [
           "demo",
           "released product",
           "version",
-          "development preview"
+          "development preview",
+          "free trial",
+          "interactive demo",
+          "development footage",
+          "recording",
+          "IMS Starter Demo"
         ],
         "zh-CN": [
           "演示",
@@ -351,7 +361,12 @@
           "示例数据",
           "开发预览",
           "界面语言",
-          "中文"
+          "中文",
+          "试用版",
+          "在线演示",
+          "开发版视频",
+          "操作视频",
+          "IMS Starter Demo"
         ]
       },
       "synonyms": {

@@ -1,3 +1,4 @@
+import {JPY_CAMPAIGN, money, subscriptionCopy} from '../price-policy.js';
 import {productIntro, productPlans} from './ims_product_choices.mjs';
 import {withV14Presentation} from './v14_presentation.mjs';
 // Canonical brand entrance (index.html) and the independent IMS catalog (ims.html).
@@ -9,7 +10,7 @@ import path from 'node:path';
 import {withPublicPresentation} from './public_presentation.mjs';
 import {withSharedImage} from './social_share_metadata.mjs';
 import {launchMonthJa, releaseCopy} from './release_notice_policy.mjs';
-import {renderQuietPreview} from './build_quiet_form_preview.mjs';
+import {developmentNotice,renderQuietPreview} from './build_quiet_form_preview.mjs';
 import {approvedHeadPrefix} from './approved_head_prefix.mjs';
 import {withSiteTabIcon} from './site_tab_icon.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -21,11 +22,19 @@ const html = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').repla
 function settings(locale) { if (!Object.hasOwn(locales, locale)) throw new Error('Unsupported locale'); return locales[locale]; }
 function graphOf(head) { return JSON.parse(head.match(/<script type="application\/ld\+json">\s*([\s\S]*?)<\/script>/)[1]); }
 const scriptJSON = object => JSON.stringify(object,null,2).replaceAll('<','\\u003c');
+// Search snippets and the visible FAQ use the same Japanese price book as the plan cards.
+function japaneseTerms(source) {
+  const {license,plus}=JPY_CAMPAIGN;
+  const yen=amount=>money(amount,'ja',{word:true});
+  const sub=subscriptionCopy.ja;
+  return source.replaceAll('{{launchMonth}}',launchMonthJa)
+    .replaceAll('{{licenseRate}}',`${sub.free}、${sub.from}月額${yen(license.monthly)}（税込）`)
+    .replaceAll('{{plusRate}}',`発売から${plus.durationMonths}か月間は${yen(plus.launch)}、その後は${yen(plus.standard)}（いずれも税込）`);
+}
 async function renderJapaneseProduct() {
   const source = await readFile(new URL('./templates/v11/product-ja.html.inc', import.meta.url), 'utf8');
-  return withSharedImage(source.replaceAll('{{build}}', await build())
+  return withSharedImage(japaneseTerms(source).replaceAll('{{build}}', await build())
     .replace('{{releaseTarget}}',releaseCopy.ja.date)
-    .replace('{{launchMonth}}',launchMonthJa)
     .replace('{{productIntro}}', productIntro('ja'))
     .replace('{{productPlans}}', productPlans('ja')));
 }
@@ -38,6 +47,7 @@ export async function renderBrandEntrance(locale) {
     entry, template('entry-locales.json'), template(`ims-${locale}.head.inc`), build(),
   ]);
   const copy=JSON.parse(languageCopy)[locale], canonical=site+dir;
+  if(locale==='ja')copy.description=japaneseTerms(copy.description);
   const graph=graphOf(metadata);
   graph['@graph']=graph['@graph'].filter(node=>['Organization','WebSite','WebPage'].includes(node['@type']));
   const page=graph['@graph'].find(node=>node['@type']==='WebPage');
@@ -50,7 +60,7 @@ export async function renderBrandEntrance(locale) {
 }
 export async function renderImsProduct(locale) {
   if (locale === 'ja') return renderJapaneseProduct();
-  // Preserve the language-specific header, release notice and sample demo.
+  // Keep the shared header and release notice. There is no interactive trial.
   // Use the same motion controller as the Japanese catalog. Other pages
   // that reuse the classic template retain their own illustration slots.
   const prefix = locale === 'en' ? '' : '../';
@@ -62,7 +72,7 @@ export async function renderImsProduct(locale) {
   const end = page.indexOf('</section>', title);
   if (start < 0 || plans <= start || title <= plans || end <= title) throw Error('Missing IMS catalog sections');
   const catalog = page.slice(0,start) + productIntro(locale) + '\n</div>\n</section>\n' +
-    page.slice(plans,title) + productPlans(locale) + '\n' + page.slice(end);
+    page.slice(plans,title) + productPlans(locale) + '\n' + developmentNotice(locale) + '\n' + page.slice(end);
   return withV14Presentation(settings(locale).dir+'ims.html', catalog);
 }
 
@@ -78,7 +88,7 @@ export async function renderClassicImsProduct(locale) {
   head += `<link rel="stylesheet" href="${prefix}quiet-form.css?v=${version}">\n`;
   head += `<link rel="stylesheet" href="${prefix}sculpture-motion.css?v=${version}">\n`;
   head += `<script type="module" src="${prefix}sculpture-motion.js?v=${version}"></script>\n`;
-  for(const script of ['gallery-ui.js','demo-v1.js','quiet-form.js']) head += `<script defer src="${prefix}${script}?v=${version}"></script>\n`;
+  head += `<script defer src="${prefix}gallery-ui.js?v=${version}"></script>\n`;
   const preview=await renderQuietPreview(locale,{productPage:true});
   const body=preview.slice(preview.indexOf('<body '))
     .replace(/(<a class="locale-button" data-locale-link href=")([^"]*)quiet-form\.html(" hreflang=)/g,'$1$2ims.html$3')
