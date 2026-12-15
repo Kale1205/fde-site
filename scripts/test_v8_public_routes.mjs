@@ -1,6 +1,8 @@
 import {readdirSync,readFileSync,existsSync} from 'node:fs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {glassFrame} from '../water/closeup.js';
+import {wide,tall} from '../water/glass-track.js?v=23';
 const root=new URL('../',import.meta.url);
 const get=p=>readFileSync(new URL(p,root),'utf8');
 const exists=p=>existsSync(new URL(p,root));
@@ -17,10 +19,12 @@ for(const [prefix,locale] of groups){
   if (locale === 'ja') {
     assert.ok(source.includes("location.replace('./ims.html?entrance=water')"));
     const product = get('ja/ims.html');
-    assert.ok(product.includes("import('../water/entrance.js?v=21')"));
-    assert.ok(product.includes("preload('entrance.js?v=21')"));
+    assert.ok(product.includes("import('../water/entrance.js?v=23')"));
+    assert.ok(product.includes("preload('entrance.js?v=23')"));
     assert.ok(product.includes("import('../water/dv01-asset.js?v=21')"));
-    assert.ok(get('water/entrance.js').includes("import('./world.js?v=21')"));
+    assert.ok(get('water/entrance.js').includes("import('./world.js?v=23')"));
+    assert.ok(product.includes("preload('closeup.js?v=23')"));
+    assert.ok(get('water/entrance.js').includes("from './closeup.js?v=23'"));
     for (const part of ['dv01','finder']) {
       assert.ok(get('water/world.js').includes("from './"+part+".js?v=21'"));
     }
@@ -65,4 +69,45 @@ test('retired News is absent from both sitemap and public data; mock operations 
  assert.doesNotMatch(code,/ims-hand-motion|phoneAction|\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage)\b/);
  assert.match(get('bakedkale-top-v7.css'),/\.top-demo-video/);
  assert.doesNotMatch(get('bakedkale-top-v7.js'),/film-app|ims-playback|interactive preview/);
+});
+
+test('the tracked LCD takes over the viewport without a jump, also after rotation',()=>{
+  for(const [w,h] of [[320,568],[390,715],[390,844],[430,932],[768,1024],[1024,768],[1440,900],[1920,1080],[844,390]]){
+    for(const track of [wide,tall]){
+      let last=0;
+      for(let f=74;f<=148;f++){
+        const {quad,transform,blend,aspect}=glassFrame(track,f,w,h);
+        const m=transform.slice('matrix3d('.length,-1).split(',').map(Number);
+        assert.equal(m.length,16);
+        assert.ok(m.every(Number.isFinite) && aspect>0 && Number.isFinite(aspect));
+        assert.ok(last<=blend && blend<=1);
+        last=blend;
+        for(const [i,[x,y]] of [[0,0],[w,0],[w,h],[0,h]].entries()){
+          const scale=m[3]*x+m[7]*y+m[15];
+          assert.ok(scale>0);
+          assert.ok(Math.abs((m[0]*x+m[4]*y+m[12])/scale-quad[i*2])<1e-5);
+          assert.ok(Math.abs((m[1]*x+m[5]*y+m[13])/scale-quad[i*2+1])<1e-5);
+        }
+        if(f===148){
+          assert.deepEqual(quad,[0,0,w,0,w,h,0,h]);
+          assert.equal(blend,1);
+          assert.ok(Math.abs(aspect-w/h)<1e-8);
+        }
+      }
+    }
+  }
+});
+
+test('both inline edits use the same 96 close-up and 52 push-in frames at 24 fps',()=>{
+  for(const orientation of ['wide','tall']){
+    const media=readFileSync(new URL('water/dv01-through-'+orientation+'.mp4',root));
+    const meta=media.indexOf('moov'),data=media.indexOf('mdat');
+    assert.ok(meta>0 && data>meta,'metadata must precede playback');
+    const header=media.subarray(meta,data);
+    assert.ok(header.includes('avc1') && !header.includes('soun'));
+    const size=header.indexOf('stsz'),clock=header.indexOf('mdhd');
+    assert.ok(size>0 && clock>0);
+    assert.equal(header.readUInt32BE(size+12),96+52);
+    assert.equal(header.readUInt32BE(clock+20)*24,header.readUInt32BE(clock+16)*148);
+  }
 });

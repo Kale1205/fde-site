@@ -12,7 +12,7 @@
     document.documentElement.classList.add('water-preparing');
     const sheet = document.createElement('link');
     sheet.rel = 'stylesheet';
-    sheet.href = '../water/entrance.css?v=21';
+    sheet.href = '../water/entrance.css?v=23';
     document.head.append(sheet);
     // Only the lake route needs these. Start its dependency chain alongside the page.
     function preload(file, as) {
@@ -26,9 +26,10 @@
     preload('willow-river.jpg', 'image');
     preload('vendor/three.core.min.js');
     preload('vendor/three.module.min.js');
-    preload('entrance.js?v=21');
+    preload('entrance.js?v=23');
+    preload('closeup.js?v=23');
     import('../water/dv01-asset.js?v=21').catch(() => {});
-    preload('world.js?v=21');
+    preload('world.js?v=23');
     preload('vendor/gsap.min.js', 'script');
   }
 </script>
@@ -186,7 +187,7 @@
       event.preventDefault();
       location.replace('ims.html');
     });
-    import('../water/entrance.js?v=21').then(module => module.start(gate)).catch(() => {
+    import('../water/entrance.js?v=23').then(module => module.start(gate)).catch(() => {
       gate.classList.add('water-fallback');
       const title = document.createElement('span');
       title.textContent = 'Baked Kale';

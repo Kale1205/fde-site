@@ -1,4 +1,5 @@
 import { createSilverTitle } from './silver.js?v=12';
+import { prepareCloseup } from './closeup.js?v=23';
 
 const WAVE_TIME=1.70, PULL_TIME=2.55, PAGE_HOLD=.68, QUICK_BUILD=.58;
 const motionQuery='(prefers-reduced-motion: reduce)';
@@ -22,18 +23,28 @@ export async function start(gate) {
     performance.mark('water:'+name);
     if(name==='ready' || name==='still') document.dispatchEvent(new Event('water-frame-ready'));
   };
+  let closeup=motion.matches?null:prepareCloseup(stage,mark);
   let world,script,sequence,frame=0, clock=0, previous=null, lastPaint=-1;
   let phase='loading', completeAt=null, flightStart=0, cross={x:0,y:0}, staticMode=false;
   let started=false, projectionTime=0, cameraPath, accelerated=null;
   let firstGlyphSeen=false, pullStarted=false, paneIsPage=false, crossed=false;
   let stillTimer=0, stillSince=null, stillLeft=5000;
   const state={drop:.57,roll:.61,pitch:-.56,yaw:.42,lamp:0,shaft:0,age:-5,wave:-1};
-  function controls(visible) { word.hidden=enter.hidden=!visible; }
+  function controls(visible) {
+    gate.classList.remove('water-preroll');
+    word.hidden=enter.hidden=!visible;
+  }
+  function releaseShot(){
+    if(!closeup)return;
+    closeup.dispose();
+    closeup=null;
+    world?.compose();
+  }
   function finish() {
     if(phase==='product')return;
     phase='product'; mark('product');
     cancelAnimationFrame(frame);clearTimeout(stillTimer);controller.abort();sequence?.kill();
-    gate.close();gate.remove();world?.dispose();
+    releaseShot();gate.close();gate.remove();world?.dispose();
     document.documentElement.classList.remove('water-preparing','water-projecting');
     const theme=document.querySelector('meta[name=theme-color]');
     if(theme?.dataset.productColor)theme.content=theme.dataset.productColor;
@@ -42,7 +53,17 @@ export async function start(gate) {
     const url=new URL(location.href);url.searchParams.delete('entrance');
     history.replaceState(history.state,'',url);
     const heading=document.getElementById('hero-title') || document.querySelector('main');
-    if(heading){ heading.tabIndex=-1; heading.focus({preventScroll:true}); }
+    if(heading){
+      heading.tabIndex=-1;
+      // Reduced-motion styles can keep inherited visibility hidden until the
+      // next paint. Never reclaim focus if the visitor has already tabbed on.
+      function focusProduct(attempts){
+        if(document.activeElement!==document.body || !heading.isConnected)return;
+        if(getComputedStyle(heading).visibility==='visible')heading.focus({preventScroll:true});
+        else if(attempts>0)requestAnimationFrame(()=>focusProduct(attempts-1));
+      }
+      focusProduct(3);
+    }
   }
   function openPassage() {
     phase='passing';
@@ -57,10 +78,12 @@ export async function start(gate) {
     event?.preventDefault();
     if(phase==='passing' || phase==='assembling' || phase==='product')return;
     if(event?.currentTarget===enter || event?.currentTarget===skip || staticMode){ mark('enter'); finish();return; }
-    if(phase==='holding'){openPassage();return;}
+    if(phase==='holding'){releaseShot();openPassage();return;}
     if(phase!=='projecting')return;
     // A tap on the forming title gathers its remaining particles before the wave.
-    accelerated={start:Math.max(clock,sequence.labels.project), from:Math.max(0,projectionTime)};
+    if(!closeup?.hurry()){
+      accelerated={start:Math.max(clock,sequence.labels.project), from:Math.max(0,projectionTime)};
+    }
     phase='assembling'; controls(false); gate.focus({preventScroll:true});
     mark('early-tap');
   }
@@ -80,6 +103,7 @@ export async function start(gate) {
   function calm() {
     if(phase==='product')return;
     if(phase==='passing' || phase==='assembling'){ finish();return; }
+    releaseShot();
     staticMode=true;phase='still';cancelAnimationFrame(frame);sequence?.pause();
     projectionTime=title.completion;
     title.draw(projectionTime);world?.updateTitle();
@@ -95,6 +119,7 @@ export async function start(gate) {
   }
   function resize() {
     if(!world)return;
+    closeup?.resize();
     world.resize();
     if(staticMode)world.render(13,state,0,cross);
     world.layoutControls();
@@ -103,8 +128,19 @@ export async function start(gate) {
   function tick(now) {
     if(staticMode || phase==='product' || document.hidden)return;
     const frameNow=Math.max(now, previous ?? performance.now());
-    if(previous!==null)clock+=(frameNow-previous)/1000;
+    const delta=previous===null?0:(frameNow-previous)/1000;
+    // Keep the drop visible even on a cold GPU after shader compilation.
+    const next=clock+(clock<sequence.labels.cut?Math.min(delta,.12):delta);
     previous=frameNow;
+    const shot=closeup?.advance(next,sequence.labels.cut,world);
+    if(shot?.done){
+      closeup=null;
+      world.layoutControls();
+    }
+    clock=Math.max(clock,shot?.time??next);
+    if(phase==='priming'&&clock>=sequence.labels.cut&&enter.hidden){
+      gate.classList.add('water-preroll');enter.hidden=false;
+    }
     sequence.time(clock,false);
     state.age=clock-sequence.labels.contact;
     projectionTime=clock-sequence.labels.project;
@@ -115,7 +151,7 @@ export async function start(gate) {
     const firstGlyph=!firstGlyphSeen && projectionTime>=title.firstOnset;
     const completed=completeAt===null && projectionTime>=title.completion;
     // After the wave the projection (including its reflection) is fully covered.
-    if(!paneIsPage && projectionTime>=title.firstOnset && (firstGlyph || completed || clock-lastPaint>=1/30)){
+    if(!shot?.covered && !paneIsPage && projectionTime>=title.firstOnset && (firstGlyph || completed || clock-lastPaint>=1/30)){
       title.draw(projectionTime);world.updateTitle();lastPaint=clock;
     }
     if(firstGlyph){
@@ -126,6 +162,8 @@ export async function start(gate) {
       completeAt=clock;mark('last-glyph');
       if(phase==='projecting')phase='holding';
     }
+    // The decoded image covers the whole lake before the camera reaches the LCD.
+    if(shot?.covered){frame=requestAnimationFrame(tick);return;}
     if(phase==='holding' && clock-completeAt>=5)openPassage();
     if(phase==='assembling' && completeAt!==null && clock-completeAt>=.14)openPassage();
 
@@ -144,7 +182,7 @@ export async function start(gate) {
     frame=requestAnimationFrame(tick);
   }
   try {
-    const [gsap,module]=await Promise.all([loadGSAP(),import('./world.js?v=21')]);
+    const [gsap,module]=await Promise.all([loadGSAP(),import('./world.js?v=23')]);
     script=gsap;
     world=await module.createWorld(stage,title);
   } catch {
@@ -155,7 +193,7 @@ export async function start(gate) {
   const canvas=stage.querySelector('canvas');
   canvas.addEventListener('webglcontextlost',event=>{
     event.preventDefault();
-    if(phase==='product')return;
+    if(phase==='product'||!world)return;
     const lost=world;world=null;lost?.dispose();calm();
   },listeners);
   window.addEventListener('resize',resize,listeners);
@@ -171,6 +209,7 @@ export async function start(gate) {
     .addLabel('drop',.72)
     .to(state,{drop:0,roll:-.13,pitch:.09,yaw:-.085,duration:.88,ease:'power1.in'},'drop')
     .addLabel('contact','>')
+    .addLabel('cut','contact+=.15')
     .call(()=>mark('contact'),null,'contact')
     .to(state,{roll:.096,pitch:-.175,yaw:.031,duration:.143,ease:'power1.out'},'contact')
     .to(state,{roll:-.038,pitch:.035,yaw:-.023,duration:.29,ease:'sine.inOut'},'>')

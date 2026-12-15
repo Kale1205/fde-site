@@ -9,7 +9,22 @@ html:has(#water-gate[open]) { overflow: hidden; overscroll-behavior: none; scrol
   isolation:isolate; color-scheme:dark;
 }
 #water-gate::backdrop { background:transparent; }
-#water-gate .water-stage { position:absolute; inset:0; background:#111c29; }
+#water-gate .water-stage { position:absolute; inset:0; background:#111c29; isolation:isolate; overflow:hidden; }
+#water-gate .water-closeup {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  opacity:0; pointer-events:none; background:#111c29;
+}
+#water-gate.water-in-shot .water-closeup { opacity:1; }
+#water-gate.water-in-shot .water-stage canvas { position:relative; transform-origin:0 0; }
+#water-gate.water-in-shot .water-word {
+  left:var(--lcd-left); top:var(--lcd-top); width:var(--lcd-width); height:var(--lcd-height);
+  transform:none; min-width:0;
+}
+#water-gate:is(.water-in-shot,.water-preroll) .water-enter {
+  left:50%; top:auto; bottom:max(4vh,env(safe-area-inset-bottom,0px));
+  color:white; text-shadow:0 1px 3px #050e1c,0 0 8px #05152d;
+  z-index:2;
+}
 #water-gate canvas { display:block; width:100%; height:100%; }
 #water-gate button { cursor:pointer; appearance:none; -webkit-appearance:none; text-transform:none; box-shadow:none; touch-action:manipulation; }
 #water-gate .water-word {
