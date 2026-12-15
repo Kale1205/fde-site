@@ -176,7 +176,7 @@
 <link rel="stylesheet" href="../gallery-ui.css?v=20261215-080257">
 <link rel="stylesheet" href="../quiet-form.css?v=20261215-080257">
 <link rel="stylesheet" href="../sculpture-motion.css?v=20261215-080257">
-<script type="module" src="../sculpture-motion.js?v=20261215-080257"></script>
+<script type="module" src="../ims-v9/sculpture-motion.js?v=20261215-080257"></script>
 <script defer src="../ims-v9/gallery-ui.js?v=20261215-080257"></script>
 <script defer src="../demo-v1.js?v=20261215-080257"></script>
 <script defer src="../quiet-form.js?v=20261215-080257"></script>
@@ -211,13 +211,13 @@
 <p class="release-line" data-release-notice><span aria-hidden="true">—</span><span>目标发布月份：2027年1月<span class="release-availability">目前尚不可购买。</span></span></p>
 <div class="ims-intro"><h1 id="hero-title">IMS 库存管理软件</h1><p>直接使用成品，或开发适合自己企业的应用。</p></div>
 <div class="ims-choices"><article class="ims-choice">
-<img src="../assets/ims-license-update.webp" alt="" width="960" height="960" fetchpriority="high">
+<img class="ims-art" data-ims-icon="hero-license" src="../assets/ims-license-update.webp" alt="" width="960" height="960" fetchpriority="high">
 <div class="ims-caption"><p class="ims-name">IMS License</p><h2>直接使用</h2></div>
 <p>适合餐饮店和小型企业。使用现成的软件管理日常库存，记录入库和出库。</p><p class="ims-label">按月订阅，包含 Updates</p>
 <a class="ims-jump" href="#license">查看功能与价格<span aria-hidden="true"> →</span></a>
 </article>
 <article class="ims-choice">
-<img src="../assets/ims-license-plus-customize.webp" alt="" width="960" height="960" fetchpriority="high">
+<img class="ims-art" data-ims-icon="hero-plus" src="../assets/ims-license-plus-customize.webp" alt="" width="960" height="960" fetchpriority="high">
 <div class="ims-caption"><p class="ims-name">IMS License Plus</p><h2>开发企业自用应用</h2></div>
 <p>适合希望自行开发库存管理应用的企业。以 IMS 源代码为基础，按自己的业务流程进行修改。</p><p class="ims-label">计划提供源代码和企业内部修改权</p>
 <a class="ims-jump" href="#license-plus">了解企业内部开发<span aria-hidden="true"> →</span></a>
@@ -228,7 +228,8 @@
 <section class="quiet-plans section-frame" id="plans" aria-labelledby="plan-title">
 <h2 class="quiet-heading" id="plan-title">根据使用目的选择产品</h2>
 <div class="ims-options"><article class="ims-plan" id="license">
-<header><p class="ims-name">IMS License</p><h3>让日常库存管理更简单</h3></header>
+<header><img class="ims-art" data-ims-icon="plans-license" src="../assets/ims-license-update.webp" alt="" width="960" height="960" loading="lazy">
+<p class="ims-name">IMS License</p><h3>让日常库存管理更简单</h3></header>
 <p>在库存列表中搜索商品，记录入库和出库，并查看哪些商品库存不足。</p><p class="ims-scope">订阅期内可使用 IMS 并获得 Updates 更新服务。不提供源代码。</p>
 <!-- Plan price license -->
 <div class="handdrawn-price hp-combined" data-plan-price="license"><div class="hp-was hp-free">首月免费</div><div class="hp-current"><span class="hp-number"><svg class="hp-swash" viewBox="0 0 280 30" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13Q43 8 83 11T164 10T274 7L277 23Q230 24 186 25T102 24T5 28Z" fill="currentColor"/><path d="M7 10Q75 6 130 9T270 4L272 20Q204 21 157 20T10 24Z" fill="currentColor" opacity=".42"/></svg><strong class="plan-price">$31</strong></span><small>/月</small></div><span class="hp-duration">第2个月起 · 包含 Updates</span></div>
@@ -237,7 +238,8 @@
 
 </article>
 <article class="ims-plan" id="license-plus">
-<header><p class="ims-name">IMS License Plus</p><h3>无需从零开始开发</h3></header>
+<header><img class="ims-art" data-ims-icon="plans-plus" src="../assets/ims-license-plus-customize.webp" alt="" width="960" height="960" loading="lazy">
+<p class="ims-name">IMS License Plus</p><h3>无需从零开始开发</h3></header>
 <p>例如，可根据企业的业务流程调整库存列表界面和出入库的输入字段。计划提供源代码和技术文档。</p><p class="ims-scope">一次性购买，供企业内部修改使用。Baked Kale 是否提供委托开发和维护服务及其服务范围尚未确定。</p>
 <!-- Plan price plus -->
 <div class="handdrawn-price hp-combined" data-plan-price="plus"><div class="hp-annotation" aria-hidden="true"><span>上市优惠</span><strong>约33% OFF</strong><svg class="hp-arrow" viewBox="0 0 92 80" preserveAspectRatio="none" aria-hidden="true"><path d="M80 4C100 44 76 73 12 68M12 68l10-8M12 68l12 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="hp-was"><span>计划常规价格</span><s>$1,043</s></div><div class="hp-current"><span class="hp-number"><svg class="hp-swash" viewBox="0 0 280 30" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13Q43 8 83 11T164 10T274 7L277 23Q230 24 186 25T102 24T5 28Z" fill="currentColor"/><path d="M7 10Q75 6 130 9T270 4L272 20Q204 21 157 20T10 24Z" fill="currentColor" opacity=".42"/></svg><strong class="plan-price">$699</strong></span><small>税务处理未定</small></div><span class="hp-duration">上市后前6个月・计划优惠价格</span></div>

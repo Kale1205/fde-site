@@ -84,13 +84,20 @@ const name = key => key === 'license' ? 'IMS License' : 'IMS License Plus';
 const target = key => key === 'license' ? 'license' : 'license-plus';
 const link = (href, label, style) => `<a class="ims-${style}" href="${href}">${label}<span aria-hidden="true"> →</span></a>`;
 
+// These keys identify the four approved scenes independently of layout or copy.
+function productIcon(locale, key, position) {
+  const prefix = locale === 'en' ? '' : '../';
+  const file = key === 'license' ? 'ims-license-update' : 'ims-license-plus-customize';
+  const loading = position === 'hero' ? 'fetchpriority="high"' : 'loading="lazy"';
+  return `<img class="ims-art" data-ims-icon="${position}-${key}" src="${prefix}assets/${file}.webp" alt="" width="960" height="960" ${loading}>`;
+}
+
 export function productIntro(locale) {
-  const c = copy[locale], prefix = locale === 'en' ? '' : '../';
+  const c = copy[locale];
   const cards = keys.map(key => {
     const item = c[key];
-    const icon = key === 'license' ? 'ims-license-update' : 'ims-license-plus-customize';
     return `<article class="ims-choice">
-<img src="${prefix}assets/${icon}.webp" alt="" width="960" height="960" fetchpriority="high">
+${productIcon(locale, key, 'hero')}
 <div class="ims-caption"><p class="ims-name">${name(key)}</p><h2>${item.purpose}</h2></div>
 <p>${item.audience}</p><p class="ims-label">${item.label}</p>
 ${link('#'+target(key),item.link,'jump')}
@@ -106,7 +113,8 @@ export function productPlans(locale) {
   const cards = keys.map(key => {
     const item = c[key], plus = key === 'plus';
     return `<article class="ims-plan" id="${target(key)}">
-<header><p class="ims-name">${name(key)}</p><h3>${item.heading}</h3></header>
+<header>${productIcon(locale, key, 'plans')}
+<p class="ims-name">${name(key)}</p><h3>${item.heading}</h3></header>
 <p>${item.body}</p><p class="ims-scope">${item.scope}</p>
 ${pricePanel(key,locale,'ims')}
 ${link(plus ? 'contact.html#contactForm' : 'license.html?plan=license#comparison',item.action,'action')}

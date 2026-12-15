@@ -8,7 +8,13 @@ import {motionPreference} from './motion-preferences.js';
 export const MOTION_DURATION=4800,REST_DURATION=1000,CYCLE_DURATION=MOTION_DURATION+REST_DURATION;
 export function motionTargetsForPath(pathname){
  const page=pathname.replace(/\/$/,'').split('/').at(-1)||'index.html';
- if(['ims','ims.html','index.html'].includes(page) || pathname.endsWith('/') && page!=='goals')return [
+ if(page==='ims'||page==='ims.html'){
+  return ['hero','plans'].flatMap(position=>['license','plus'].map(kind=>{
+   const slot=position+'-'+kind;
+   return {kind,slot,selector:`img[data-ims-icon="${slot}"]`};
+  }));
+ }
+ if(page==='index.html' || pathname.endsWith('/') && page!=='goals')return [
   {kind:'license',slot:'hero-license',selector:'.na6-hero-heading img.sculpture[src$="ims-license-update.webp"]'},
   {kind:'plus',slot:'hero-plus',selector:'.na6-hero-heading img.sculpture[src$="ims-license-plus-customize.webp"]'},
   {kind:'license',slot:'plans-license',selector:'body.quiet-home #plans.quiet-plans .quiet-comparison .plan-top > img.comparison-sculpture[src$="ims-license-update.webp"]'},

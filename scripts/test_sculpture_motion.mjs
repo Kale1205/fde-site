@@ -104,3 +104,28 @@ test('the device preference cannot be overridden and live changes retain a user 
 test('a user can still stop and restart icons when browser storage is unavailable',()=>{
  const f=preferenceFixture({blocked:true}),states=[];f.preference.addEventListener('change',e=>states.push(e.matches));f.preference.setReduced(true);assert.equal(f.preference.matches,true);f.events.pageshow();assert.equal(f.preference.matches,true);f.preference.setReduced(false);assert.equal(f.preference.matches,false);assert.deepEqual(states,[true,true,false]);
 });
+
+test('both IMS icons are wired to the approved motion in the intro and prices for every locale', async () => {
+  const controller = await import('../ims-v9/sculpture-motion.js');
+  const kinds = {license:'ims-license-update.webp', plus:'ims-license-plus-customize.webp'};
+  for(const dir of ['ja/', '', 'zh/']){
+    const file = dir+'ims.html';
+    const prefix = dir ? '../' : '';
+    const html = readFileSync(new URL('../'+file, import.meta.url),'utf8');
+    assert.ok(html.includes('src="'+prefix+'ims-v9/sculpture-motion.js?v='),file);
+    const slots = controller.motionTargetsForPath('/fde-site/'+file);
+    assert.deepEqual(slots.map(t=>t.slot),['hero-license','hero-plus','plans-license','plans-plus']);
+    assert.equal((html.match(/data-ims-icon=/g)||[]).length,4);
+    for(const {slot,kind,selector} of slots){
+      const role = slot.startsWith('hero-') ? 'ims-choice' : 'ims-plan';
+      const cards = [...html.matchAll(new RegExp('<article class="'+role+'"[^>]*>([\\s\\S]*?)</article>','g'))];
+      const card = cards[kind==='license'?0:1][1];
+      assert.equal(selector, 'img[data-ims-icon="'+slot+'"]');
+      const tag = card.match(/<img [^>]*data-ims-icon="[^"]+"[^>]*>/)?.[0];
+      assert.ok(tag?.includes('data-ims-icon="'+slot+'"'),file+' '+slot);
+      assert.ok(tag.includes('src="'+prefix+'assets/'+kinds[kind]+'"') && tag.includes('alt=""'));
+      const svg = controller.illustration(kind,slot,prefix+'assets/'+kinds[kind]);
+      assert.match(svg,kind==='license'?/data-license-upgrade/:/data-part="wrench"/);
+    }
+  }
+});
