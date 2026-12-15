@@ -124,38 +124,43 @@ export async function createWorld(stage,title) {
 
   function resize() {
     width=stage.clientWidth; height=stage.clientHeight;
-    const aspect=width/Math.max(1,height);
     renderer.setPixelRatio(Math.min(devicePixelRatio,1.75,Math.sqrt(1600000/(width*height))));
     renderer.setSize(width,height,false);
     dust.material.uniforms.pixelRatio.value=renderer.getPixelRatio();
     renderer.getDrawingBufferSize(uniforms.uBufferSize.value);
     reflection.setSize(Math.max(1,Math.round(width*.68)),Math.max(1,Math.round(height*.68)));
+    compose();
+  }
+  // Keep a single canvas and render target throughout the shot. The visible
+  // part of the LCD changes aspect before it becomes the visitor's viewport.
+  function compose(aspect=width/Math.max(1,height)) {
+    const frameWidth=height*aspect;
     view.aspect=aspect;
     // Off-axis framing leaves the eye parallel to the lake with a slightly low horizon.
-    view.setViewOffset(width,height,0,-height*.035,width,height);
+    view.setViewOffset(frameWidth,height,0,-height*.035,frameWidth,height);
     view.updateProjectionMatrix();
     const vSpan=2*Math.tan(T.MathUtils.degToRad(view.fov/2));
     uniforms.uSpread.value=vSpan*.56*aspect;
     const portrait=smooth(aspect,.5,1.42);
     const fy=height/vSpan;
-    const paneWidth=Math.min(width*T.MathUtils.lerp(.755,.462,portrait),height*1.36);
+    const paneWidth=Math.min(frameWidth*T.MathUtils.lerp(.755,.462,portrait),height*1.36);
     const paneHeight=paneWidth*9/16;
-    const rightInset=width*T.MathUtils.lerp(.045,.055,portrait);
-    const midX=width-rightInset-paneWidth/2;
+    const rightInset=frameWidth*T.MathUtils.lerp(.045,.055,portrait);
+    const midX=frameWidth-rightInset-paneWidth/2;
     const midY=Math.min(height*.395,height*.55-paneHeight/2);
     const horizon=height*.535;
     const metresPerPixel=(startZ-paneZ)/fy;
     pane.scale.set(paneWidth*metresPerPixel,paneHeight*metresPerPixel,1);
-    pane.position.set((midX-width/2)*metresPerPixel,
+    pane.position.set((midX-frameWidth/2)*metresPerPixel,
       eyeHeight+(horizon-midY)*metresPerPixel,paneZ);
-    wavePane.resize(paneWidth,paneHeight,midX,midY,width,height,uniforms.uBufferSize.value);
+    wavePane.resize(paneWidth,paneHeight,midX,midY,frameWidth,height,uniforms.uBufferSize.value);
     const wordY=midY-10-.035*paneHeight;
     restingWord.set(midX,wordY);
     const titleScale=(startZ-signZ)/fy;
     size.x=paneWidth*.846*titleScale;
     size.y=size.x/title.aspect;
     sign.scale.set(size.x,size.y,1);
-    sign.position.set((midX-width/2)*titleScale,eyeHeight+(horizon-wordY)*titleScale,signZ);
+    sign.position.set((midX-frameWidth/2)*titleScale,eyeHeight+(horizon-wordY)*titleScale,signZ);
     // The vanishing point stays on the far channel. A phone looks into the bend
     // with the willow hanging at the right; a wide display includes the trunk.
     uniforms.uPhotoCentre.value=T.MathUtils.lerp(550,640,portrait);
@@ -170,7 +175,7 @@ export async function createWorld(stage,title) {
     dropScale=distance/T.MathUtils.lerp(.71,.65,portrait);
     uniforms.uScale.value=scale;
     body.scale.setScalar(scale);
-    contact.set((landingX-.5)*width*distance/fy,startZ-distance);
+    contact.set((landingX-.5)*frameWidth*distance/fy,startZ-distance);
     target.copy(sign.position);
     baseYaw=-Math.atan2(target.x-contact.x,contact.y-target.z);
     basePitch=.64*Math.atan2(target.y-.327*scale,Math.hypot(target.x-contact.x,contact.y-target.z));
@@ -267,7 +272,7 @@ export async function createWorld(stage,title) {
     // Viewed from behind, the glass is hidden. Only scattered light above
     // the far rim should spill into view, never a hotspot on the side panel.
     source.copy(lensPosition);
-    source.y+=scale*(dv ? .262+.077*(1-smooth(width/height,.56,1.4)) : .201);
+    source.y+=scale*(dv ? .262+.077*(1-smooth(view.aspect,.56,1.4)) : .201);
     source.x-=Math.sin(yaw)*scale*.111;
     source.z-=Math.cos(yaw)*scale*.111;
     if(dv){
@@ -320,5 +325,5 @@ export async function createWorld(stage,title) {
   }
   resize();
   wavePane.prime(renderer,view);
-  return {render,layoutControls,resize,dispose,updateTitle:()=>{texture.needsUpdate=true;}};
+  return {render,layoutControls,resize,compose,dispose,updateTitle:()=>{texture.needsUpdate=true;}};
 }
