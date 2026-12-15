@@ -44,20 +44,23 @@ body .handdrawn-price .hp-number>strong { display: block; position: relative; z-
 .ims-choices, .ims-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px clamp(18px,2.2vw,36px); margin:0 auto; max-width:1120px; }
 .ims-options { margin-top:36px; }
 .ims-choice, .ims-plan {
-  display:grid; min-width:0; margin:0; padding:clamp(24px,3vw,46px);
-  background:rgba(6,38,27,.73); border:1px solid rgba(222,242,206,.28);
-  grid-template-columns:minmax(0,1fr); border-radius:22px; align-items:start; text-align:center; color:#f9fbf4;
+  display:grid; min-width:0; margin:0;
+  grid-template-columns:minmax(0,1fr); align-items:start; text-align:center; color:#f9fbf4;
   line-height:1.75; font-size:clamp(15px,1.25vw,17px); text-wrap:pretty;
 }
+/* One shared row per comparison point, including on phones. */
 .ims-choice {
-  padding-block:clamp(20px,2vw,32px) clamp(26px,2.4vw,38px);
-  background:radial-gradient(ellipse 62% 52% at 50% 16%, rgba(173,219,143,.15), transparent),
-    rgba(6,38,27,.77);
+  grid-row:span 5; grid-template-rows:auto auto 1fr auto auto;
+  grid-template-rows:subgrid;
+  padding-inline:clamp(0px,calc(5vw - 32px),46px);
 }
-.ims-plan { padding-top:24px; scroll-margin-top:108px; }
+.ims-plan {
+  padding:clamp(24px,3vw,46px); padding-top:24px; scroll-margin-top:108px;
+  background:rgba(6,38,27,.73); border:1px solid rgba(222,242,206,.28); border-radius:22px;
+}
 .ims-plan > header { width:100%; }
 .ims-choice > .ims-art, .ims-plan .ims-art {
-  display:block; width:clamp(148px,14vw,196px); height:auto; aspect-ratio:1;
+  display:block; width:clamp(164px,16vw,228px); height:auto; aspect-ratio:1;
   object-fit:contain; margin:0 auto; pointer-events:none;
 }
 .ims-plan .ims-art { width:clamp(108px,10vw,142px); margin-bottom:12px; }
@@ -66,7 +69,6 @@ body .handdrawn-price .hp-number>strong { display: block; position: relative; z-
 .ims-choice .ims-caption { align-self:start; }
 :is(.ims-choice,.ims-plan,.ims-intro):lang(ja) > p { word-break:auto-phrase; line-break:strict; }
 .ims-choice > p, .ims-plan > p { max-width:26em; margin-inline:auto; text-wrap:balance; }
-.ims-picker { display:none; }
 .ims-choice p, .ims-plan p { margin-block:0; }
 #product .ims-name, #plans .ims-name {
   color:#f9fbf4; font-size:clamp(26px,2.4vw,36px); letter-spacing:-.035em;
@@ -105,42 +107,43 @@ body .handdrawn-price .hp-number>strong { display: block; position: relative; z-
   #product .ims-intro #hero-title { font-size:clamp(38px,min(5.1vw,7.5vh),76px); }
   #product .ims-intro > p { margin-top:10px; }
   #product .ims-choices { row-gap:clamp(10px,calc(2.5vh - 8px),16px); }
-  #product .ims-choice { padding-block:clamp(14px,calc(5vh - 22px),28px) clamp(18px,calc(6vh - 25px),34px); }
-  #product .ims-choice > .ims-art { width:clamp(132px,min(14vw,20vh),196px); }
+  #product .ims-choice > .ims-art { width:clamp(150px,min(18vw,24vh),228px); }
 }
 @media(min-width:761px) {
-  .ims-choice { grid-row:span 5; grid-template-rows:subgrid; }
   .ims-plan { grid-row:span 6; grid-template-rows:subgrid; }
 }
 @media(max-width:760px) {
-  .ims-choices,.ims-options { grid-template-columns:minmax(0,1fr); gap:16px; }
-  .ims-choice,.ims-plan { border-radius:16px; padding:20px; row-gap:12px; font-size:15px; }
-  .ims-choice > .ims-art { width:clamp(126px,36vw,156px); }
+  .quiet-home #product.quiet-hero { padding-top:clamp(20px,6vw,34px); }
+  #product .release-line { margin-bottom:0; }
+  #product .ims-intro { margin-block:20px; }
+  #product .ims-intro > p { margin-top:10px; }
+  #product .ims-choices { gap:clamp(10px,2.8vw,16px) clamp(14px,5vw,36px); }
+  .ims-choice { font-size:clamp(14px,3.6vw,16px); line-height:1.6; }
+  #product .ims-choice:lang(ja) > p { word-break:keep-all; overflow-wrap:anywhere; }
+  .ims-choice > .ims-art { width:min(100%,clamp(120px,38vw,190px)); }
+  #product .ims-name { font-size:clamp(16px,5.1vw,26px); }
+  #product .ims-choice h2 { font-size:clamp(15px,4vw,18px); margin-top:6px; }
+  .ims-choice .ims-label { font-size:clamp(13px,3.4vw,14px); }
+  #product .ims-choice > a {
+    align-self:stretch; width:min(100%,12em); padding:8px .55em;
+    line-height:1.35; font-size:clamp(13px,3.45vw,15px); text-wrap:balance;
+  }
+  #product .ims-choice > a span[aria-hidden] { display:none; }
+  .ims-options { grid-template-columns:minmax(0,1fr); gap:16px; margin-top:24px; }
+  .ims-plan { border-radius:16px; padding:20px; row-gap:12px; font-size:15px; scroll-margin-top:86px; }
   .ims-plan .ims-art { width:108px; }
-  #product .ims-name, #plans .ims-name { font-size:clamp(23px,6.4vw,28px); }
-  /* Without scripting both cards remain in the vertical reading order. */
-  .ims-picker {
-    display:flex; width:fit-content; max-width:100%; margin:0 auto 16px; padding:4px;
-    border-radius:40px; background:#0b3026; border:1px solid #cce9aa55;
-  }
-  .ims-picker button {
-    color:#eff7ec; background:transparent; border:0; cursor:pointer; min-height:44px;
-    font:inherit; font-weight:600; font-size:clamp(12px,3.6vw,15px); line-height:1.3;
-    padding:8px clamp(9px,3.5vw,20px); border-radius:30px;
-  }
-  .ims-picker button[aria-pressed="true"] { color:#0b3026; background:#f1f7ec; }
-  .ims-picker button:focus-visible { outline:3px solid #d3efb0; outline-offset:2px; }
-  .ims-picker + .ims-choices {
-    grid-template-columns:repeat(2,100%); gap:16px; overflow-x:auto; scroll-snap-type:x mandatory;
-    overscroll-behavior-x:contain; scrollbar-width:none;
-  }
-  .ims-picker + .ims-choices::-webkit-scrollbar { display:none; }
-  .ims-picker + .ims-choices .ims-choice { scroll-snap-align:start; grid-template-rows:auto auto 1fr auto auto; }
-  .ims-choice > a { font-size:14px; }
+  #plans .ims-name { font-size:clamp(23px,6.4vw,28px); }
   .ims-availability a { margin:8px 0 0; }
-  .ims-options { margin-top:24px; }
-  .ims-plan { scroll-margin-top:86px; }
   .ims-plan .handdrawn-price { margin-top:0; }
 }
 
+@media(min-width:360px) and (max-width:650px) {
+  #product .release-line { gap:8px; }
+  #product .release-availability { display:inline-block; margin:0 0 0 8px; }
+}
+@media(max-width:380px) and (max-height:710px) {
+  .quiet-home #product.quiet-hero { padding-top:14px; }
+  #product .ims-intro { margin-block:12px; }
+  #product .ims-choice > .ims-art { width:min(100%,120px); }
+}
 #plans .ims-plan h3:lang(ja) { word-break:keep-all; overflow-wrap:anywhere; }
