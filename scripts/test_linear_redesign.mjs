@@ -142,7 +142,9 @@ for (const name of localizedPages) {
 const zhLicense = read('zh/license.html');
 assert.match(zhLicense, /<html lang="zh-CN"(?: data-ims-chrome="v6" data-v7-shared-nav)?>/);
 assert.ok(zhLicense.includes('您想从哪一种方案开始？'));
-assert.ok(zhLicense.includes('以企业内部使用为前提的许可'));
+assert.ok(zhLicense.includes('用于签约方自身业务的许可'));
+assert.ok(zhLicense.includes('本产品仅供签约方用于自身业务。'));
+assert.ok(zhLicense.includes('个人（包括个体工商户）和法人'));
 assert.doesNotMatch(zhLicense, /选择指南|#guides|license-guide/);
 assert.match(zhLicense, /hreflang="en"/);
 assert.match(zhLicense, /hreflang="ja"/);

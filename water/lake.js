@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 
-import { waveFront } from './passage.js?v=13';
+import { waveFront } from './passage.js?v=21';
 
 // Register the supplied 1280 × 720 river photograph to the parallel view.
 // Below the distant waterline, foreshorten the banks for an eye at 4.8 cm.
@@ -76,16 +76,18 @@ function surfaceGrain() {
   const harmonics=Array.from({length:21},(_,i)=>{
     const heading=i*2.39996;
     const rate=4+i*i*.147;
-    return {
-      dx:Math.round(rate*Math.sin(heading)*.49)*Math.PI*2/side,
-      dz:Math.round(rate*(.65+.32*Math.cos(heading)))*Math.PI*2/side,
-      weight:1/(1+.065*i),phase:i*3.61
-    };
+    // Integer frequencies wrap after 256 samples in both directions.
+    const sx=Math.round(rate*Math.sin(heading)*.49);
+    const sz=Math.round(rate*(.65+.32*Math.cos(heading)));
+    const weight=1/(1+.065*i), phase=i*3.61;
+    const samples=new Float64Array(side);
+    for(let k=0;k<side;k++)samples[k]=Math.cos(k*Math.PI*2/side+phase)*weight;
+    return {sx,sz,dx:sx*Math.PI*2/side,dz:sz*Math.PI*2/side,samples};
   });
   for(let z=0;z<side;z++) for(let x=0;x<side;x++) {
     let dx=0,dz=0;
     for(const wave of harmonics){
-      const c=Math.cos(x*wave.dx+z*wave.dz+wave.phase)*wave.weight;
+      const c=wave.samples[(x*wave.sx+z*wave.sz)&(side-1)];
       dx+=wave.dx*c;
       dz+=wave.dz*c;
     }
@@ -213,6 +215,11 @@ export function makeLake(uniforms) {
         vec4 bodyReflection=texture2D(uBodyReflection,mirrorUV);
         vec3 reflectedBody=pow(max(bodyReflection.rgb,vec3(0.)),vec3(.455))*.71;
         water=mix(water,reflectedBody,bodyReflection.a*(.28+.40*fresnel)*wet);
+        // The underside masks the skylight in a narrow band. The curved
+        // waterline catches a secondary reflection only on the exposed crests.
+        float keelShadow=impact*exp(-edge*49.)*wet;
+        water*=1.-.24*keelShadow;
+        water+=vec3(.055,.086,.124)*contact*wet*smoothstep(.15,.57,crest);
         // The live title is mirrored in the water tangent plane and broken up by its local slope.
         vec3 ray=normalize(vec3(-eye.x,eye.y,-eye.z));
         float along=(uSign.z-vWorld.z)/min(-.0001,ray.z);

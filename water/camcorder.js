@@ -1,8 +1,7 @@
 import * as T from './vendor/three.module.min.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
-import { viewfinder } from './optics.js?v=13';
 
-export function buildCamcorder(photo) {
+export function buildCamcorder(display) {
   const body = new T.Group();
   const mat = (color, metalness = .4, roughness = .46) =>
     new T.MeshStandardMaterial({ color, metalness, roughness });
@@ -11,7 +10,6 @@ export function buildCamcorder(photo) {
   const charcoal = mat(0x232930,.35,.41), black = mat(0x07090e,.1,.42);
   const glass = mat(0x101a2d,.38,.13), red = mat(0x9f2823,.35,.32);
   const emitter = new T.MeshBasicMaterial({color:0x05090d});
-  const display = viewfinder(photo);
   function mesh(geometry, material, x, y, z, parent=body) {
     const part = new T.Mesh(geometry, material);
     part.position.set(x, y, z);

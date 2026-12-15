@@ -13,18 +13,18 @@ const copy = {
       audience: '飲食店などで、<wbr>入出庫を記録し、<wbr>閉店前に<wbr>不足する<wbr>商品を<wbr>確認したい方へ。',
       label: '完成品を月額で利用・<wbr>Updates込み', link: '機能と料金を見る',
       heading: '日々の在庫管理を、<wbr>もっとシンプルに',
-      body: '在庫一覧から商品を検索し、入庫・出庫を記録。在庫が不足している商品も確認できる予定です。',
-      scope: '契約期間中はUpdatesを含む月額料金で利用できます。ソースコードの提供はありません。',
+      body: '在庫一覧から<wbr>商品を検索し、<wbr>入庫・出庫を<wbr>記録。<wbr>在庫が不足している<wbr>商品も確認できる<wbr>予定です。',
+      scope: '契約期間中は<wbr>Updatesを含む<wbr>月額料金で<wbr>利用できます。<wbr>ソースコードの<wbr>提供はありません。',
       action: '利用条件を確認する',
     },
     plus: {
       purpose: '自社向けに作る',
       audience: '検品など自社の<wbr>業務フローに<wbr>合わせて、<wbr>IMSの<wbr>入庫画面や<wbr>入力項目を<wbr>変えたい方へ。',
       label: 'ソースコード・<wbr>社内改修権付き<wbr>（予定）', link: '改修の例と料金を見る',
-      heading: '自社開発は、<wbr>ゼロからじゃなくていい',
-      body: '在庫一覧の画面や入出庫の入力項目を、自社の業務フローに合わせて改修できるよう、ソースコードと技術資料を提供する予定です。',
-      scope: '社内向けの改修権を含む買い切りのライセンスです。Baked Kaleによる受託改修・保守の提供範囲は未定です。',
-      action: '導入・改修について相談する', terms: 'License Plusの利用条件を見る',
+      heading: '自社開発は、<wbr>ゼロから<wbr class="ims-narrow-break">じゃなくていい',
+      body: '在庫一覧の画面や<wbr>入出庫の入力項目を、<wbr>自社の業務フローに<wbr>合わせて<wbr>改修できるよう、<wbr>ソースコードと<wbr>技術資料を<wbr>提供する予定です。',
+      scope: '社内向けの改修権を<wbr>含む買い切りの<wbr>ライセンスです。<wbr>Baked Kaleによる<wbr>受託改修・保守の<wbr>提供範囲は未定です。',
+      action: '導入・改修について相談する', terms: 'License Plusの<wbr>利用条件を見る',
     },
   },
   en: {
@@ -115,9 +115,9 @@ export function productPlans(locale) {
     return `<article class="ims-plan" id="${target(key)}">
 <header>${productIcon(locale, key, 'plans')}
 <p class="ims-name">${name(key)}</p><h3>${item.heading}</h3></header>
-<p>${item.body}</p><p class="ims-scope">${item.scope}</p>
 ${pricePanel(key,locale,'ims')}
-${link(plus ? 'contact.html#contactForm' : 'license.html?plan=license#comparison',item.action,'action')}
+${link(plus ? 'contact.html#contactForm' : 'license.html?plan=license#comparison','<span class="ims-action-label">'+item.action+'</span>','action')}
+<p>${item.body}</p><p class="ims-scope">${item.scope}</p>
 ${plus ? link('license.html#comparison',item.terms,'terms') : ''}
 </article>`;
   });

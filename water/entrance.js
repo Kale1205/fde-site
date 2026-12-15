@@ -18,7 +18,10 @@ export async function start(gate) {
   const enter=gate.querySelector('.water-enter'), skip=gate.querySelector('.water-skip');
   const title=createSilverTitle(), motion=matchMedia(motionQuery);
   const controller=new AbortController(), listeners={signal:controller.signal};
-  const mark=name=>performance.mark('water:'+name);
+  const mark=name=>{
+    performance.mark('water:'+name);
+    if(name==='ready' || name==='still') document.dispatchEvent(new Event('water-frame-ready'));
+  };
   let world,script,sequence,frame=0, clock=0, previous=null, lastPaint=-1;
   let phase='loading', completeAt=null, flightStart=0, cross={x:0,y:0}, staticMode=false;
   let started=false, projectionTime=0, cameraPath, accelerated=null;
@@ -111,7 +114,8 @@ export async function start(gate) {
     }
     const firstGlyph=!firstGlyphSeen && projectionTime>=title.firstOnset;
     const completed=completeAt===null && projectionTime>=title.completion;
-    if(projectionTime>=title.firstOnset && (firstGlyph || completed || clock-lastPaint>=1/30)){
+    // After the wave the projection (including its reflection) is fully covered.
+    if(!paneIsPage && projectionTime>=title.firstOnset && (firstGlyph || completed || clock-lastPaint>=1/30)){
       title.draw(projectionTime);world.updateTitle();lastPaint=clock;
     }
     if(firstGlyph){
@@ -140,7 +144,7 @@ export async function start(gate) {
     frame=requestAnimationFrame(tick);
   }
   try {
-    const [gsap,module]=await Promise.all([loadGSAP(),import('./world.js?v=13')]);
+    const [gsap,module]=await Promise.all([loadGSAP(),import('./world.js?v=21')]);
     script=gsap;
     world=await module.createWorld(stage,title);
   } catch {

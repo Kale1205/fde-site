@@ -1,3 +1,4 @@
+import {licenseeLabels,withLicenseeCopy} from './faq_content_test_helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -29,7 +30,26 @@ for(const [prefix,locale,free,from] of [['','en','First month free','From month 
       const panel=key=>html.split('<!-- Plan price '+key+' -->')[1].split('<!-- End plan price '+key+' -->')[0];
       const monthly=panel('license'),once=panel('plus');
       const format=amount=>money(amount,locale,{word:name==='license'});
-      for(const text of [free,from,format(license.monthly),subscriptionCopy[locale].unit,'Updates'])assert.ok(monthly.includes(text),file+' '+text);
+      const billing = {
+        ja:['月額（税込）','買い切り（税込）'],
+        en:['Monthly','One-time purchase · tax status pending'],
+        zh:['按月订阅','一次性购买 · 税务处理未定']
+      }[locale];
+      const unit = name === 'ims' ? billing[0] : subscriptionCopy[locale].unit;
+      if (name === 'ims') {
+        assert.ok(monthly.includes('<small>'+unit+'</small>'),file);
+        assert.ok(once.includes('<small>'+billing[1]+'</small>'),file);
+        const cards = html.split('<article class="ims-plan"').slice(1).map(s=>s.split('</article>')[0]);
+        assert.equal(cards.length,2);
+        for (const [i, key] of ['license','plus'].entries()) {
+          const card = cards[i];
+          const price = card.indexOf('data-plan-price="'+key+'"');
+          const action = card.indexOf('class="ims-action"');
+          assert.ok(price > card.indexOf('data-ims-icon="plans-'+key+'"') && price < action, file);
+          assert.ok(action < card.indexOf('class="ims-scope"'), file);
+        }
+      }
+      for(const text of [free,from,format(license.monthly),unit,'Updates'])assert.ok(monthly.includes(text),file+' '+text);
       assert.doesNotMatch(monthly,/<s>|33%|hp-annotation/);
       assert.ok(once.includes('<s>'+format(plus.standard)+'</s>') && once.includes(format(plus.launch)) && once.includes('33%'));
       assert.ok(!once.includes(free) && !once.includes(format(license.monthly)));
@@ -70,12 +90,19 @@ test('price updates preserve FAQ ids, taxonomy, unrelated answers, and USD tax d
   for (const id of ['ims-purpose','license-customization','license-external-developer','no-redistribution','license-security-responsibility','updates-managed']) changed.add(id);
   for(const f of ['content/faq-content.json','content/faq-policy-additions.json']){
     const data=JSON.parse(read(f)),old=JSON.parse(lastRelease(f));
+    if (f==='content/faq-content.json') {
+      old.subcategories.entity.label=licenseeLabels;
+      old.faq.push({id:'license-eligibility', highFrequency:true, category:'license', subcategory:'entity', translationStatus:'seeded'});
+      changed.add('license-eligibility'); // Localized questions and answers are checked in test_quiet_contact.
+    }
     const structure=doc=>({...doc,faq:doc.faq.map(({answer,question,keywords,synonyms,...rest})=>rest)});
     assert.deepEqual(structure(data),structure(old));
     for(const [index,item] of data.faq.entries()){
       if (!changed.has(item.id)) {
         const prior=JSON.stringify(old.faq[index]).replaceAll('購入した1法人','契約した1法人').replaceAll('購入した法人','契約した法人').replaceAll('購入法人','契約法人').replaceAll('購入企業','契約企業').replaceAll('購入したIMS','利用中のIMS').replaceAll('购买法人','签约法人').replaceAll('购买企业','签约企业').replaceAll('purchasing legal entity','licensed legal entity').replaceAll('purchasing entity','licensed entity').replaceAll('purchasing company','licensed company');
-        assert.deepEqual(item,JSON.parse(prior));
+        const expected=JSON.parse(prior);
+        for (const locale of Object.keys(expected.answer)) expected.answer[locale]=withLicenseeCopy(item.id,expected.answer[locale]);
+        assert.deepEqual(item,expected);
       }
       for(const locale of ['en','zh-CN']) if(/\$|美元/.test(item.answer[locale]))assert.match(item.answer[locale],/tax treatment|税务处理/i);
     }

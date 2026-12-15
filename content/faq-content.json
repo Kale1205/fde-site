@@ -91,9 +91,9 @@
     "entity": {
       "category": "license",
       "label": {
-        "ja": "利用法人・端末",
-        "en": "Entity & devices",
-        "zh-CN": "法人及设备"
+        "ja": "契約者・端末",
+        "en": "License holders & devices",
+        "zh-CN": "签约方及设备"
       }
     },
     "contractor": {
@@ -198,9 +198,9 @@
         "zh-CN": "License 与 License Plus 有什么区别？"
       },
       "answer": {
-        "ja": "開発中の予定内容です。LicenseはIMSをそのまま使う月額制で、契約期間中はUpdatesが含まれます。ソースコードは付属しません。License Plusは、自社向けに改修できる買い切りライセンスです。ソースコードと社内改変権が含まれ、社内で期限なく利用できます。更新とセキュリティは購入者が管理します。アプリの操作手順書は両商品で、技術資料はLicense Plusで提供予定です。",
+        "ja": "開発中の予定内容です。LicenseはIMSをそのまま使う月額制で、契約期間中はUpdatesが含まれます。ソースコードは付属しません。License Plusは、自社向けに改修できる買い切りライセンスです。ソースコードと自身の業務向けの改変権が含まれ、期限なく利用できます。更新とセキュリティは購入者が管理します。アプリの操作手順書は両商品で、技術資料はLicense Plusで提供予定です。",
         "en": "These are the planned terms. License is a monthly subscription for using IMS as supplied. It includes Updates during the subscription but excludes source code. License Plus is a one-time purchase for adapting IMS in-house. It includes source code, internal modification rights and perpetual internal use. The purchaser manages updates and security. We plan to include an app user guide with both products and technical documentation with License Plus.",
-        "zh-CN": "以下为计划中的条款。License 适合直接使用 IMS 的用户，按月订阅，订阅期内包含 Updates 更新服务，不含源代码。License Plus 适合根据自身业务修改 IMS 的企业，一次性购买后可永久在内部使用，包含源代码及内部修改权。更新与安全由购买方管理。两款产品均计划提供应用程序操作手册，License Plus 还计划提供技术资料。"
+        "zh-CN": "以下为计划中的条款。License 适合直接使用 IMS 的用户，按月订阅，订阅期内包含 Updates 更新服务，不含源代码。License Plus 适合需要根据自身业务修改 IMS 的用户，一次性购买后可永久在内部使用，包含源代码及内部修改权。更新与安全由购买方管理。两款产品均计划提供应用程序操作手册，License Plus 还计划提供技术资料。"
       },
       "keywords": {
         "ja": [
@@ -445,9 +445,9 @@
         "zh-CN": "License Plus 的预定价格与包含权利是什么？"
       },
       "answer": {
-        "ja": "開発中の予定内容です。License Plusは買い切りです。発売から6か月間は99,800円、その後は149,800円の予定です（いずれも税込）。契約した法人内で期限なく利用でき、アプリの操作手順書、ソースコード一式、社内改変権、技術資料、顧客管理サーバーでの自社運用を含む予定です。Updatesは対象外で、更新・セキュリティは購入者が管理します。",
+        "ja": "開発中の予定内容です。License Plusは買い切りです。発売から6か月間は99,800円、その後は149,800円の予定です（いずれも税込）。契約者は自身の業務で期限なく利用でき、アプリの操作手順書、ソースコード一式、社内改変権、技術資料、顧客管理サーバーでの自社運用を含む予定です。Updatesは対象外で、更新・セキュリティは購入者が管理します。",
         "en": "These are the planned terms. License Plus is a one-time purchase. The planned USD price is $699 for the first six months after launch and $1,043 afterward. Tax treatment is not yet confirmed. It includes perpetual internal use, an app user guide, full source code, internal modification rights, technical documentation and self-hosting on a customer-managed server. The purchaser manages updates and security. Updates is not included.",
-        "zh-CN": "以下为计划中的条款。License Plus 为一次性购买，上市后前6个月的计划价格为 699 美元，之后为 1,043 美元，税务处理尚未确定。签约法人可永久在内部使用，包含应用程序操作手册、完整源代码、内部修改权、技术资料及在自有服务器上自行托管的权限。不包含 Updates，更新与安全由购买方管理。"
+        "zh-CN": "以下为计划中的条款。License Plus 为一次性购买，上市后前6个月的计划价格为 699 美元，之后为 1,043 美元，税务处理尚未确定。签约方可永久用于自身业务，包含应用程序操作手册、完整源代码、内部修改权、技术资料及在自有服务器上自行托管的权限。不包含 Updates，更新与安全由购买方管理。"
       },
       "keywords": {
         "ja": [
@@ -778,9 +778,9 @@
         "zh-CN": "License 或 License Plus 可以安装在多少台设备上？"
       },
       "answer": {
-        "ja": "LicenseとLicense Plusは契約した1法人の内部業務向けです。発売時の対応環境はWindowsのみを予定しています。対応するWindowsのバージョンと動作要件は販売開始前に提示します。iOS版・iPadOS版は今後対応予定ですが、提供時期は未定です。macOSには対応していません。ライセンス上の端末数は正式EULAで定め、接続・同期の技術的な対応範囲とは区別します。",
-        "en": "License and License Plus are for the licensed legal entity’s internal business use. Planned launch support is Windows only. Supported Windows versions and system requirements will be published before sales open. iOS and iPadOS versions are planned for future support, with no confirmed release date. macOS is not supported. Device permissions will be defined in the final EULA and are separate from technical connection and synchronization support.",
-        "zh-CN": "License 和 License Plus 用于签约法人的内部业务。计划在发布时仅支持 Windows。支持的 Windows 版本与系统要求将在开放购买前公布。iOS 与 iPadOS 版本计划在后续提供，发布日期尚未确定。macOS 不受支持。许可允许的设备数量将在最终 EULA 中规定，与连接及同步的技术支持范围分开说明。"
+        "ja": "LicenseとLicense Plusは、法人・個人を問わず、契約者自身の業務向けです。発売時の対応環境はWindowsのみを予定しています。対応するWindowsのバージョンと動作要件は販売開始前に提示します。iOS版・iPadOS版は今後対応予定ですが、提供時期は未定です。macOSには対応していません。ライセンス上の端末数は正式EULAで定め、接続・同期の技術的な対応範囲とは区別します。",
+        "en": "License and License Plus are for the individual or organization’s own business use. Planned launch support is Windows only. Supported Windows versions and system requirements will be published before sales open. iOS and iPadOS versions are planned for future support, with no confirmed release date. macOS is not supported. Device permissions will be defined in the final EULA and are separate from technical connection and synchronization support.",
+        "zh-CN": "License 和 License Plus 用于签约方（个人或法人）自身的业务。计划在发布时仅支持 Windows。支持的 Windows 版本与系统要求将在开放购买前公布。iOS 与 iPadOS 版本计划在后续提供，发布日期尚未确定。macOS 不受支持。许可允许的设备数量将在最终 EULA 中规定，与连接及同步的技术支持范围分开说明。"
       },
       "keywords": {
         "ja": [
@@ -839,9 +839,9 @@
         "zh-CN": "可以为 License 或 License Plus 创建备份吗？"
       },
       "answer": {
-        "ja": "はい。契約した法人が社内利用を続けるために必要なバックアップは作成できます。第三者への配布を目的とした複製はできません。この利用条件は、アプリの復元機能が提供済みという意味ではありません。現開発版では復元・リカバリーを提供していません。顧客向け復元方法を完成・検証してから有料販売を開始します。",
-        "en": "Yes. Backups necessary to support the licensed entity’s internal use are planned to be permitted. Copies made for third-party distribution are not permitted. This permission does not mean an app restore function is already available. Restore and recovery are not available in the current development build. Paid sales will begin only after the customer restore method is completed and verified.",
-        "zh-CN": "可以。签约法人可创建维持内部使用所必需的备份，不得以向第三方分发为目的制作副本。这项许可不代表应用已经提供还原功能。当前开发版本尚不提供还原与恢复功能。只有在面向客户的还原方法完成并通过验证后，才会开始付费销售。"
+        "ja": "はい。契約者が自身の業務での利用を続けるために必要なバックアップは作成できます。第三者への配布を目的とした複製はできません。この利用条件は、アプリの復元機能が提供済みという意味ではありません。現開発版では復元・リカバリーを提供していません。顧客向け復元方法を完成・検証してから有料販売を開始します。",
+        "en": "Yes. Backups necessary to support the license holder’s own business use are planned to be permitted. Copies made for third-party distribution are not permitted. This permission does not mean an app restore function is already available. Restore and recovery are not available in the current development build. Paid sales will begin only after the customer restore method is completed and verified.",
+        "zh-CN": "可以。签约方可创建维持自身业务使用所必需的备份，不得以向第三方分发为目的制作副本。这项许可不代表应用已经提供还原功能。当前开发版本尚不提供还原与恢复功能。只有在面向客户的还原方法完成并通过验证后，才会开始付费销售。"
       },
       "keywords": {
         "ja": [
@@ -894,9 +894,9 @@
         "zh-CN": "一个 License 或 License Plus 可以在集团内共享吗？"
       },
       "answer": {
-        "ja": "1契約につき1法人が対象です。親会社・子会社・関連会社など、法人格が異なる場合はそれぞれ契約が必要です。",
-        "en": "Each plan covers one legal entity. Parent companies, subsidiaries and affiliates that are separate entities need separate agreements.",
-        "zh-CN": "每份合同仅适用于一个法人。母公司、子公司和关联公司等独立法人需分别签约。"
+        "ja": "法人契約は1契約につき1法人が対象です。親会社・子会社・関連会社など、法人格が異なる場合はそれぞれ契約が必要です。",
+        "en": "Each corporate agreement covers one legal entity. Parent companies, subsidiaries and affiliates that are separate entities need separate agreements.",
+        "zh-CN": "法人签约时，每份合同仅适用于一个法人。母公司、子公司和关联公司等独立法人需分别签约。"
       },
       "keywords": {
         "ja": [
@@ -951,9 +951,9 @@
         "zh-CN": "同一法人的总部、分公司和办事处可以使用一个 License 吗？"
       },
       "answer": {
-        "ja": "契約法人内での社内利用を予定しています。発売時の対応環境はWindowsのみを予定しています。複数のWindows端末間や拠点間の接続・同期は、発売時の対応範囲として確定していません。対応環境内で複数倉庫・Location情報を管理することと、複数端末を接続・同期することは別の範囲です。最終的な対応環境・利用条件は販売開始前に提示します。iOS版・iPadOS版の提供時期は未定で、macOSには対応していません。別法人での利用は原則として別途購入が必要です。",
-        "en": "Internal use by the licensed legal entity is planned. Planned launch support is Windows only. Connections or synchronization across multiple Windows devices or sites are not confirmed launch scope. Managing warehouse or location records within a supported environment is separate from connecting and synchronizing multiple devices. Final supported environments and license terms will be presented before sales open. iOS and iPadOS versions have no confirmed release date, and macOS is not supported. Separate legal entities generally require separate purchases.",
-        "zh-CN": "计划允许签约法人内部使用。计划在发布时仅支持 Windows。多台 Windows 设备之间或跨地点的连接与同步尚未确定为发布范围。在受支持的环境中管理多个仓库或 Location 信息，与连接和同步多台设备是不同的范围。最终支持环境和使用条件会在销售前公布。iOS 与 iPadOS 版本的发布日期尚未确定，macOS 不受支持。不同法人原则上需要分别购买。"
+        "ja": "法人契約では、契約した法人内での利用を予定しています。発売時の対応環境はWindowsのみを予定しています。複数のWindows端末間や拠点間の接続・同期は、発売時の対応範囲として確定していません。対応環境内で複数倉庫・Location情報を管理することと、複数端末を接続・同期することは別の範囲です。最終的な対応環境・利用条件は販売開始前に提示します。iOS版・iPadOS版の提供時期は未定で、macOSには対応していません。別法人での利用は原則として別途購入が必要です。",
+        "en": "For corporate contracts, use within the contracting organization is planned. Planned launch support is Windows only. Connections or synchronization across multiple Windows devices or sites are not confirmed launch scope. Managing warehouse or location records within a supported environment is separate from connecting and synchronizing multiple devices. Final supported environments and license terms will be presented before sales open. iOS and iPadOS versions have no confirmed release date, and macOS is not supported. Separate legal entities generally require separate purchases.",
+        "zh-CN": "法人签约时，计划允许在该法人内部使用。计划在发布时仅支持 Windows。多台 Windows 设备之间或跨地点的连接与同步尚未确定为发布范围。在受支持的环境中管理多个仓库或 Location 信息，与连接和同步多台设备是不同的范围。最终支持环境和使用条件会在销售前公布。iOS 与 iPadOS 版本的发布日期尚未确定，macOS 不受支持。不同法人原则上需要分别购买。"
       },
       "keywords": {
         "ja": [
@@ -1071,9 +1071,9 @@
         "zh-CN": "可以把购买的 IMS 转售给第三方吗？"
       },
       "answer": {
-        "ja": "できません。LicenseとLicense Plusのいずれにも、IMSの原版または改変版を第三者へ販売・再販売する権利は含まれません。利用権は契約法人の社内利用に限られます。",
-        "en": "No. Neither License nor License Plus includes the right to sell or resell the original or a modified version of IMS to third parties. Use rights are limited to the licensed legal entity’s internal operations.",
-        "zh-CN": "不可以。License 和 License Plus 均不包含向第三方销售或转售 IMS 原版或修改版的权利，使用权仅限签约法人的内部业务。"
+        "ja": "できません。LicenseとLicense Plusのいずれにも、IMSの原版または改変版を第三者へ販売・再販売する権利は含まれません。利用権は契約者自身の業務での利用に限られます。",
+        "en": "No. Neither License nor License Plus includes the right to sell or resell the original or a modified version of IMS to third parties. Use rights are limited to the license holder’s own operations.",
+        "zh-CN": "不可以。License 和 License Plus 均不包含向第三方销售或转售 IMS 原版或修改版的权利，使用权仅限签约方自身的业务。"
       },
       "keywords": {
         "ja": [
@@ -1181,9 +1181,9 @@
         "zh-CN": "可以向第三方再分发源代码或安装程序吗？"
       },
       "answer": {
-        "ja": "社内利用を前提としています。第三者へのソースコードやインストーラーの再配布に関する条件は未定です。正式な利用条件は販売開始前にご案内します。",
+        "ja": "契約者自身の業務での利用を前提としています。第三者へのソースコードやインストーラーの再配布に関する条件は未定です。正式な利用条件は販売開始前にご案内します。",
         "en": "IMS is intended for internal use. The conditions for redistributing source code or installers to third parties are undecided. We will publish the final terms before sales begin.",
-        "zh-CN": "IMS 以企业内部使用为前提。向第三方再分发源代码或安装程序的条件尚未确定，正式条款将在开售前公布。"
+        "zh-CN": "IMS 仅供签约方用于自身业务。向第三方再分发源代码或安装程序的条件尚未确定，正式条款将在开售前公布。"
       },
       "keywords": {
         "ja": [
@@ -1293,9 +1293,9 @@
         "zh-CN": "可以把 License 或 License Plus 转让给其他法人吗？"
       },
       "answer": {
-        "ja": "無断での譲渡は禁止します。LicenseとLicense Plusの利用権は契約法人に付与されるため、別法人や第三者への移転は最終EULAの条件に従います。",
-        "en": "Unauthorized transfer is prohibited. License and License Plus rights are granted to the licensed legal entity, and any transfer to another entity or third party is subject to the final EULA.",
-        "zh-CN": "禁止未经许可的转让。License 和 License Plus 的使用权授予签约法人，转移给其他法人或第三方须遵守最终 EULA 的条件。"
+        "ja": "無断での譲渡は禁止します。LicenseとLicense Plusの利用権は契約者に付与されるため、別法人や第三者への移転は最終EULAの条件に従います。",
+        "en": "Unauthorized transfer is prohibited. License and License Plus rights are granted to the license holder, and any transfer to another entity or third party is subject to the final EULA.",
+        "zh-CN": "禁止未经许可的转让。License 和 License Plus 的使用权授予签约方，转移给其他法人或第三方须遵守最终 EULA 的条件。"
       },
       "keywords": {
         "ja": [
@@ -1346,9 +1346,9 @@
         "zh-CN": "可以向第三方再许可 IMS 的使用权吗？"
       },
       "answer": {
-        "ja": "できません。LicenseとLicense Plusのいずれにも、契約企業が第三者へIMSの利用権を独自に付与する権利は含まれません。",
-        "en": "No. Neither License nor License Plus allows the licensed company to independently grant third parties the right to use IMS.",
-        "zh-CN": "不可以。License 和 License Plus 均不允许签约企业自行向第三方授予 IMS 使用权。"
+        "ja": "できません。LicenseとLicense Plusのいずれにも、契約者が第三者へIMSの利用権を独自に付与する権利は含まれません。",
+        "en": "No. Neither License nor License Plus allows the license holder to independently grant third parties the right to use IMS.",
+        "zh-CN": "不可以。License 和 License Plus 均不允许签约方自行向第三方授予 IMS 使用权。"
       },
       "keywords": {
         "ja": [
@@ -1458,7 +1458,7 @@
         "zh-CN": "可以在内部使用 IMS，同时向客户销售自己的产品或服务吗？"
       },
       "answer": {
-        "ja": "はい。IMSを社内の在庫管理などに使い、自社の商品・サービスを顧客へ販売できます。できないのは、IMSそのものを第三者に使わせる事業です。",
+        "ja": "はい。IMSを自身の業務での在庫管理などに使い、商品・サービスを顧客へ販売できます。できないのは、IMSそのものを第三者に使わせる事業です。",
         "en": "Yes. Using IMS internally for operations such as inventory management while selling your own ordinary products or services to customers is planned to be permitted. The restriction concerns providing the IMS itself for third-party use.",
         "zh-CN": "可以。可以把 IMS 用于内部库存管理等业务，同时向客户销售自身的一般产品或服务。限制针对的是让第三方使用 IMS 本身的业务。"
       },
@@ -1782,8 +1782,8 @@
       },
       "answer": {
         "ja": "できません。UIなどを変更しても、IMSの原版を「自社が独自に開発した製品」と表示することはできません。",
-        "en": "No. Even when UI or other modifications are made under License Plus, the licensed company may not falsely claim that the original IMS was independently developed by it.",
-        "zh-CN": "不可以。即使在 License Plus 下修改界面等内容，也不得虚假声称 IMS 原版由签约企业独立开发。"
+        "en": "No. Even when UI or other modifications are made under License Plus, the license holder may not falsely claim that the original IMS was independently developed by it.",
+        "zh-CN": "不可以。即使在 License Plus 下修改界面等内容，也不得虚假声称 IMS 原版由签约方独立开发。"
       },
       "keywords": {
         "ja": [
@@ -1950,9 +1950,9 @@
         "zh-CN": "正式销售时的订单会显示哪些信息？"
       },
       "answer": {
-        "ja": "お申し込み時には、選択したプラン、価格、契約法人、製品バージョン、利用期間、ソースコードの有無、License Agreement / EULAを表示する予定です。LicenseはUpdates込みの月額制、License Plusはソースコード付きの買い切りです。",
-        "en": "The order page will show the plan, price, legal entity, product version, term, source code availability and License Agreement / EULA. License is monthly with Updates included. License Plus is a one-time purchase with source code.",
-        "zh-CN": "订单页面计划显示所选方案、价格、签约法人、产品版本、使用期限、是否包含源代码及 License Agreement / EULA。License 按月订阅，包含 Updates。License Plus 为一次性购买，包含源代码。"
+        "ja": "お申し込み時には、選択したプラン、価格、契約者情報、製品バージョン、利用期間、ソースコードの有無、License Agreement / EULAを表示する予定です。LicenseはUpdates込みの月額制、License Plusはソースコード付きの買い切りです。",
+        "en": "The order page will show the plan, price, license holder details, product version, term, source code availability and License Agreement / EULA. License is monthly with Updates included. License Plus is a one-time purchase with source code.",
+        "zh-CN": "订单页面计划显示所选方案、价格、签约方信息、产品版本、使用期限、是否包含源代码及 License Agreement / EULA。License 按月订阅，包含 Updates。License Plus 为一次性购买，包含源代码。"
       },
       "keywords": {
         "ja": [
@@ -2129,6 +2129,65 @@
           "CSV",
           "现有系统",
           "xlsx"
+        ]
+      }
+    },
+    {
+      "id": "license-eligibility",
+      "highFrequency": true,
+      "category": "license",
+      "subcategory": "entity",
+      "translationStatus": "seeded",
+      "question": {
+        "ja": "個人事業主でもIMSを契約できますか？",
+        "en": "Can I sign up for IMS as an individual or sole proprietor?",
+        "zh-CN": "个人或个体工商户可以签约使用 IMS 吗？"
+      },
+      "answer": {
+        "ja": "はい。発売後は、法人・個人を問わず、IMS LicenseとIMS License Plusのどちらも契約できる予定です。個人事業主の方も対象です。",
+        "en": "Yes. At launch, we plan to offer both IMS License and IMS License Plus to individuals, including sole proprietors, and to organizations.",
+        "zh-CN": "可以。我们计划在上市后向法人和个人（包括个体工商户）提供 IMS License 和 IMS License Plus。"
+      },
+      "keywords": {
+        "ja": [
+          "契約対象",
+          "法人",
+          "個人",
+          "個人事業主",
+          "屋号"
+        ],
+        "en": [
+          "eligibility",
+          "individual",
+          "sole proprietor",
+          "legal entity",
+          "business name"
+        ],
+        "zh-CN": [
+          "签约资格",
+          "法人",
+          "个人",
+          "个体工商户",
+          "商号"
+        ]
+      },
+      "synonyms": {
+        "ja": [
+          "個人契約",
+          "個人経営",
+          "法人化",
+          "個人店",
+          "フリーランス"
+        ],
+        "en": [
+          "self-employed",
+          "sole trader",
+          "freelancer"
+        ],
+        "zh-CN": [
+          "个人经营",
+          "个体户",
+          "自由职业者"
         ]
       }
     }

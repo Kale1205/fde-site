@@ -17,7 +17,14 @@ for(const [prefix,locale] of groups){
   if (locale === 'ja') {
     assert.ok(source.includes("location.replace('./ims.html?entrance=water')"));
     const product = get('ja/ims.html');
-    assert.ok(product.includes("import('../water/entrance.js?v=13')"));
+    assert.ok(product.includes("import('../water/entrance.js?v=21')"));
+    assert.ok(product.includes("preload('entrance.js?v=21')"));
+    assert.ok(product.includes("import('../water/dv01-asset.js?v=21')"));
+    assert.ok(get('water/entrance.js').includes("import('./world.js?v=21')"));
+    for (const part of ['dv01','finder']) {
+      assert.ok(get('water/world.js').includes("from './"+part+".js?v=21'"));
+    }
+    for (const asset of ['dv01.glb.gz','dv01.glb','ims-v20.webp']) assert.ok(exists('water/'+asset));
     assert.match(product, /class="water-enter"[^>]*>skip<\/button>/);
   } else {
     assert.ok(source.includes('src="./ims-operations.html"'));

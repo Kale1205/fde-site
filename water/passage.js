@@ -18,13 +18,46 @@ export const waveFront = `
 // Use the same front for the refraction, the bright crests and the reveal.
 export const liquidSurface = `
   ${waveFront}
-  vec4 waveOnPane(vec2 uv, vec2 screenUV, vec3 background) {
+  vec4 waveOnPane(vec2 uv, vec2 screenUV, vec3 background, vec2 uvScale) {
     if(wave<=0.) return vec4(background,1.);
     if(wave>=1.) return vec4(0.);
 
     vec3 front=locateFront(uv,origin,paneSize.x/paneSize.y,wave);
     float radius=front.x, angle=front.y, behind=front.z;
     vec2 outward=vec2(cos(angle),sin(angle));
+    // A bead catches the sky before the first crest. Smaller droplets lift
+    // from that crest, slow down and merge back into it. The monitor shares
+    // the same origin, distances, refraction and timing as the projection.
+    if(behind<.018 && behind>-.21 && wave<.72){
+      vec2 point=outward*radius;
+      vec2 offset=point;
+      float bead=.048*(1.-smoothstep(.025,.063,wave));
+      if(wave>.043 && radius>.057){
+        const float sector=6.2831853/13.;
+        float id=floor((angle+3.14159265)/sector);
+        float seed=fract(sin(7.32+id*46.2)*735.31);
+        float theta=(id+.25+.5*seed)*sector-3.14159265;
+        float life=clamp((wave-.045-seed*.04)/(.23+.46*seed),0.,1.);
+        float arc=4.*life*(1.-life);
+        float flight=mix(-.055,length(max(origin,1.-origin)*vec2(16./9.,1.))+.49,wave);
+        vec2 center=vec2(cos(theta),sin(theta))*(flight+arc*(.05+.126*seed));
+        offset=point-center;
+        bead=(.008+.018*seed)*arc;
+      }
+      if(bead>.001 && dot(offset,offset)<bead*bead){
+        vec2 normal=offset/bead;
+        float edge=length(normal);
+        float facing=sqrt(max(.0,1.-edge*edge));
+        vec3 glass=sampleLake(clamp(screenUV-.053*normal*facing/max(uvScale,vec2(.16)),.001,.999));
+        float key=dot(normal,vec2(-.55,.83));
+        float highlight=1.-smoothstep(.04,.29,length(normal-vec2(-.32,.52)));
+        float rim=smoothstep(.54,.91,edge)*(.57+.43*abs(key));
+        vec3 color=glass*(.62-.24*key)+vec3(.54,.78,1.)*(rim+1.3*highlight);
+        float opacity=(1.-smoothstep(.85,1.,edge))*smoothstep(.0,.009,wave);
+        background=mix(background,color,opacity);
+        if(behind<-.034)return vec4(background,1.);
+      }
+    }
     if(behind < -.04) return vec4(background,1.);
 
     // Different wavelengths travel at slightly different speeds. The leading
@@ -36,10 +69,10 @@ export const liquidSurface = `
     float strength=pressure*smoothstep(0.,.035,wave)*(1.-smoothstep(.82,1.,wave));
     float slope=sin(phase)+.28*sin(2.*phase+.62)+.075*cos(3.*phase+eddy);
     vec2 gradient=outward*slope+vec2(-outward.y,outward.x)*.067*eddy;
-    vec2 displacement=.073*gradient*strength/max(fwidth(uv)*bufferSize,vec2(.16));
+    vec2 displacement=.073*gradient*strength/max(uvScale,vec2(.16));
     vec2 refracted=clamp(screenUV+displacement,.0005,.9995);
-    vec3 night=texture2D(lake,refracted).rgb;
-    vec3 reflected=texture2D(lake,clamp(screenUV-1.45*displacement,.0005,.9995)).rgb;
+    vec3 night=sampleLake(refracted);
+    vec3 reflected=sampleLake(clamp(screenUV-1.45*displacement,.0005,.9995));
     float fresnel=pow(clamp(abs(slope)*.825,0.,1.),3.);
     float key=.5+.5*dot(outward,vec2(-.6,.8));
     float light=.24+.76*abs(2.*key-1.);

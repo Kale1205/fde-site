@@ -56,16 +56,21 @@
   }
   var mx=0,my=0,tx=0,ty=0,vel=0,velS=0,disrupt=0,rafId=null,until=0;
   var startT=performance.now()-5200;
+  // Warm the shader once. Keep the orbit and pointer physics in phase, but
+  // submit no hidden frames while the opaque lake covers the whole product.
+  var painted=false;
   function draw(now){
     mx+=(tx-mx)*0.065; my+=(ty-my)*0.065;
     vel*=0.94; disrupt*=0.985; velS+=(vel-velS)*0.12;
+    if(painted && document.documentElement.classList.contains('water-preparing'))return;
+    painted=true;
     gl.uniform2f(uni.uRes,W,H); gl.uniform1f(uni.uTime,(now-startT)/1000);
     gl.uniform2f(uni.uMouse,mx,my); gl.uniform1f(uni.uVel,velS); gl.uniform1f(uni.uDisrupt,disrupt);
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
   const paused=()=>document.documentElement.hasAttribute('data-lp-motion-paused');
   function loop(now){ if(paused()){rafId=null;return;} draw(now); rafId=(!document.hidden && now<until)?requestAnimationFrame(loop):null; }
-  function refresh(){ resize(); draw(performance.now()); }
+  function refresh(){ resize(); painted=false; draw(performance.now()); }
   window.addEventListener("resize",refresh); refresh();
   if(!reduced) window.addEventListener("pointermove",function(e){
     if(e.pointerType!=="mouse" || document.hidden || paused()) return;

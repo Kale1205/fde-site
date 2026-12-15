@@ -55,6 +55,9 @@ html:has(#water-gate[open]) { overflow: hidden; overscroll-behavior: none; scrol
 }
 
 /* The destination itself is projected. The modal holds input until arrival. */
+/* The page transform changes each frame. Descendants never consume it. */
+@property --water-page-transform { syntax: "*"; inherits: false; initial-value: none; }
+@property --water-page-width { syntax: "*"; inherits: false; initial-value: 100%; }
 html.water-projecting body {
   width:var(--water-page-width,100%); height:100%; height:100dvh; overflow:clip;
   transform-origin:0 0;
