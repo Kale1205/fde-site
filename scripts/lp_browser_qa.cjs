@@ -36,11 +36,12 @@ async function verifyPhotoInspectMotion(target,touch=false){
  const queue=(phase,point=null)=>target.evaluate(({phase,point})=>{
   const dialog=document.querySelector('#inspect');
   if(point)window.__lpInspectTile=document.elementFromPoint(point.x,point.y)?.closest('.material-print');
-  window.__lpInspectSample=new Promise(resolve=>{
+  let expire;
+  const sample=new Promise(resolve=>{
    const observer=new MutationObserver(()=>{
     const flight=dialog.querySelector('.inspect-return-flight');if(!flight||!dialog.classList.contains(phase==='open'?'is-opening':'is-returning'))return;
     const animation=flight.getAnimations()[0];if(!animation)return;
-    observer.disconnect();clearTimeout(timeout);
+    observer.disconnect();
     const animations=flight.getAnimations({subtree:true}),duration=Number(animation.effect.getTiming().duration);
     animations.forEach(item=>item.pause());
     const at=time=>{animations.forEach(item=>item.currentTime=time);return {...window.__lpInspectPose(flight),paint:window.__lpInspectPaint()};};
@@ -49,13 +50,19 @@ async function verifyPhotoInspectMotion(target,touch=false){
     const result={phase,duration,start:at(0),mid:at(duration/2),end:at(duration),origin:rect(photo),large:rect(dialog.querySelector('.inspect-image>.photo')),count:dialog.querySelectorAll('.inspect-return-flight').length,target:tile.classList.contains('is-inspect-return-target'),crop:[getComputedStyle(photo).backgroundImage,getComputedStyle(small).backgroundImage],open:dialog.open};
     animations.forEach(item=>{item.currentTime=0;item.play();});resolve(result);
    });
-   const timeout=setTimeout(()=>{
+   expire=()=>{
     observer.disconnect();resolve({unobservedPhase:phase,state:{open:dialog.open,classes:dialog.className,flights:dialog.querySelectorAll('.inspect-return-flight').length,matches:matchMedia('(prefers-reduced-motion: reduce)').matches,paused:window.BakedKaleDisplay?.motionPaused,rootPaused:document.documentElement.hasAttribute('data-lp-motion-paused'),hidden:document.hidden,loading:document.documentElement.classList.contains('fde-loading'),still:document.documentElement.dataset.pageLoadingMotion,userPaused:sessionStorage.getItem('bk-detail-motion')}});
-   },1200);observer.observe(dialog,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
+   };observer.observe(dialog,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
   });
+  // Observe before dispatch. Start the deadline after the action so the test
+  // measures the animation, independent of how long Playwright needs to tap.
+  window.__lpInspectSample=()=>{
+   const timer=setTimeout(()=>expire?.(),1200);
+   return sample.finally(()=>clearTimeout(timer));
+  };
  },{phase,point});
  const measure=async phase=>{
-  const value=await target.evaluate(()=>window.__lpInspectSample);
+  const value=await target.evaluate(()=>window.__lpInspectSample());
   if(!value||!value.open||!value.target||value.count!==1||value.crop[0]!==value.crop[1]||![value.start,value.mid,value.end].every(sample=>paintIsClear(sample.paint)))throw Error('Inspect '+phase+' paint/origin setup '+JSON.stringify(value));
   const from=phase==='open'?value.origin:value.large,to=phase==='open'?value.large:value.origin;
   if(!equalRect(value.start.rect,from)||!equalRect(value.end.rect,to)||Math.abs(value.mid.rect[2]-from[2])<1||Math.abs(value.mid.rect[2]-to[2])<1)throw Error('Inspect '+phase+' exact tile/midpoint/final '+JSON.stringify(value));
@@ -255,12 +262,13 @@ const queueInspectReturnSample=(target,point)=>target.evaluate(([x,y])=>{
   return Math.abs(x-r.left-r.width/2)<1&&Math.abs(y-r.top-r.height/2)<1;
  });
  const dialog=document.querySelector('#inspect');
- window.__lpReturnSample=new Promise(resolve=>{
+ let expire;
+ const sample=new Promise(resolve=>{
   if(!tile){resolve(null);return;}
   const observer=new MutationObserver(()=>{
    const ghost=dialog.querySelector('.inspect-return-flight');
    if(!ghost)return;
-   observer.disconnect();clearTimeout(timeout);
+   observer.disconnect();
    const scale=ghost.getAnimations()[0];
    const to=tile.querySelector('.photo').getBoundingClientRect(),at=t=>{
     scale.currentTime=t;const r=ghost.getBoundingClientRect();return [r.left,r.top,r.width,r.height];
@@ -268,12 +276,18 @@ const queueInspectReturnSample=(target,point)=>target.evaluate(([x,y])=>{
    scale.pause();const start=at(0),mid=at(120),end=at(360);scale.currentTime=0;scale.play();
    resolve({start,mid,end,to:[to.left,to.top,to.width,to.height],target:tile.classList.contains('is-inspect-return-target'),open:dialog.open});
   });
-  const timeout=setTimeout(()=>{observer.disconnect();resolve(null);},1000);
+  expire=()=>{observer.disconnect();resolve(null);};
   observer.observe(dialog,{attributes:true,attributeFilter:['class']});
  });
+ // Observe before dispatch. Start the deadline after the action so the test
+ // measures the animation, independent of how long Playwright needs to tap.
+ window.__lpReturnSample=()=>{
+  const timer=setTimeout(()=>expire?.(),1000);
+  return sample.finally(()=>clearTimeout(timer));
+ };
 },point);
 const assertInspectReturn=async target=>{
- const m=await target.evaluate(()=>window.__lpReturnSample);
+ const m=await target.evaluate(()=>window.__lpReturnSample());
  if(!m||!m.target||!m.open||m.end.some((v,i)=>Math.abs(v-m.to[i])>2)||m.start[2]-m.mid[2]<4||m.mid[2]-m.end[2]<1)throw Error('Photo did not shrink into the exact selected tile '+JSON.stringify(m));
  await target.locator('#inspect').waitFor({state:'hidden'});
  if(await target.locator('.inspect-return-flight,.is-inspect-return-target').count())throw Error('Inspect return did not clean up');
