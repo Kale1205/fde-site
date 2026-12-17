@@ -84,6 +84,25 @@ async function liveArchiveOnlyClip(){
    await page.keyboard.press('Escape');
    await page.waitForFunction(id=>document.activeElement?.dataset.slot===id,slot);
   }
+  // Force a keyboard selection into the gap between native focus restore
+  // and the queued close event. Waiting for close first would hide the race.
+  await page.locator('.material-access [data-slot="18"]').press('Enter');
+  await page.locator('#inspect[open]').waitFor();
+  const selected=await page.locator('#inspect').evaluate(async dialog=>{
+   const closed=new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));
+   dialog.close();
+   document.querySelector('.material-access [data-slot="19"]').focus();
+   await closed;
+   return document.activeElement?.dataset.slot;
+  });
+  assert.equal(selected,'19','a stale close event must not undo the new selection');
+  await page.keyboard.press('Enter');
+  await page.locator('#inspect[open]').waitFor();
+  assert.equal(await page.locator('#inspect-title').textContent(),archive['19'].title);
+  assert.ok((await page.locator('#inspect .archive-only-photo img').getAttribute('src')).endsWith('/'+archive['19'].photo));
+  await page.keyboard.press('Escape');
+  await page.locator('#inspect').waitFor({state:'hidden'});
+  pass('rapid keyboard selection stays on the next photo after a queued close event');
   pass('published Archive clip plays inline and all three photos remain independent of Stories');
  }finally{await context.close();}
 }
