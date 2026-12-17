@@ -8,8 +8,11 @@
   --roman:"Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box}
+@media screen{
+  html{background-color:var(--paper);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--velvet);color:var(--ivory);font:500 16px/2 var(--text);letter-spacing:.06em;-webkit-font-smoothing:antialiased}
+body{position:relative;margin:0;background:var(--velvet);color:var(--ivory);font:500 16px/2 var(--text);letter-spacing:.06em;-webkit-font-smoothing:antialiased}
 body:has(dialog[open]){overflow:hidden}
 ::selection{background:#863127;color:var(--ivory)}
 h1,h2,h3,p,figure,dl,dd,ol{margin:0;font-weight:inherit}

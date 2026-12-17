@@ -2,7 +2,7 @@
 document.documentElement.dataset.lpMotion='still';
 const header=document.querySelector('.editorial-header'),notice=document.querySelector('.lp-reception-banner');
 const measure=()=>{
- if(header)document.documentElement.style.setProperty('--lp-header-height',`${Math.ceil(header.getBoundingClientRect().height)}px`);
+ if(header)document.documentElement.style.setProperty('--lp-header-height',`calc(${Math.ceil(header.getBoundingClientRect().height)}px + env(safe-area-inset-top, 0px))`);
  if(notice)document.documentElement.style.setProperty('--lp-status-height',`${Math.ceil(notice.getBoundingClientRect().height)}px`);
 };
 measure();

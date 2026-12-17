@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#073e2c">
+<meta name="theme-color" content="#0a261a">
 <script>
   if (new URLSearchParams(location.search).get('entrance') === 'water') {
     const theme = document.querySelector('meta[name="theme-color"]');
@@ -33,12 +33,12 @@
     preload('vendor/gsap.min.js', 'script');
   }
 </script>
-<style>html:is(.water-preparing,.water-projecting){background:#111c29;color-scheme:dark}html.water-preparing body{visibility:hidden}html.water-preparing #water-gate{visibility:visible}
+<style>html{background-color:#0a261a}html:is(.water-preparing,.water-projecting){background:#111c29;color-scheme:dark}html.water-preparing body{visibility:hidden}html.water-preparing #water-gate{visibility:visible}
 @media (max-width: 600px) and (orientation: portrait) {
   html:is(.water-preparing,.water-projecting) {
     --river-sky: #223c60;
     --river-water: #071420;
-    background-color: var(--river-sky);
+    background: linear-gradient(var(--river-sky) 40%,var(--river-water) 65%) fixed var(--river-sky);
   }
   html.water-preparing body.na5 {
     visibility: visible;

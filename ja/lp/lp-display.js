@@ -17,8 +17,13 @@
  function setTheme(value,persist=true){
   dark=!!value;html.dataset.lpTheme=dark?'dark':'light';
   if(document.body)document.body.dataset.theme=html.dataset.lpTheme;
-  const tint=document.querySelector('meta[name=theme-color]');
-  if(tint)tint.content=dark?'#073e2c':'#e8ede2';
+  if(window.bkSkylight)window.bkSkylight.tint();
+  else{
+   const meta=document.querySelector('meta[name=theme-color]');
+   const color=dark?'#0a261a':'#e8ede2';
+   html.style.backgroundColor=color;
+   if(meta&&meta.content!==color)meta.content=color;
+  }
   if(persist)write(themeKey,html.dataset.lpTheme);
   document.querySelectorAll('button[data-lp-theme]').forEach(button=>{
    const label=dark?'昼の表示に切り替え':'夜の表示に切り替え';

@@ -11,11 +11,12 @@ html[data-bk-room]:not([data-bk-room="legacy"]) :is(.site-shell,.paint-field){di
 html[data-bk-room]:not([data-bk-room="legacy"]) #bk-library{display:block}
 html[data-bk-room]:not([data-bk-room="legacy"]),
 html[data-bk-room]:not([data-bk-room="legacy"]) body.ims-portfolio{
-  margin:0;min-height:100%;scroll-padding:0;background:#f1ebde;color:#29251f;color-scheme:light;
+  margin:0;min-height:100%;scroll-padding:0;color:#29251f;color-scheme:light;
   overscroll-behavior-x:none;scrollbar-gutter:auto;
 }
-html[data-bk-room="hall"],html[data-bk-room="hall"] body.ims-portfolio{background-color:#110e0b}
-html[data-bk-room="studio"],html[data-bk-room="studio"] body.ims-portfolio{background-color:#fcfaf6}
+/* Cover the shared IMS body paint with the room tint set in the head. */
+html[data-bk-room]:not([data-bk-room="legacy"]) body.ims-portfolio{background-color:inherit!important}
+html[data-bk-room="hall"]{overscroll-behavior:none}
 html[data-bk-room="hall"],html[data-bk-room="hall"] body,html:has(.bk-library dialog[open]){overflow:hidden}
 #bk-library{
   --serif:'Baskerville','Iowan Old Style',Georgia,'Times New Roman',serif;
@@ -70,11 +71,23 @@ html[data-bk-room="studio"] #bk-library>.bk-studio{display:block}
   position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 }
 .bk-lens{z-index:-3;overflow:hidden;isolation:isolate}
-.bk-still{background:var(--bk-hall-wide) center /cover no-repeat}
-html[data-bk-shot="in"] .bk-still:not([data-inside]){background-image:var(--bk-entrance-wide)}
+/* Reuse the visible gate's poster during toolbar resize. Only the back
+   layer extends to the large viewport. The movie and hand keep their 100dvh fit. */
+#bk-library{--bk-still:var(--bk-hall-wide);--bk-threshold:var(--bk-entrance-wide)}
 @media(max-aspect-ratio:11/10){
-  .bk-still{background-image:var(--bk-hall-tall)}
-  html[data-bk-shot="in"] .bk-still:not([data-inside]){background-image:var(--bk-entrance-tall)}
+  #bk-library{--bk-still:var(--bk-hall-tall);--bk-threshold:var(--bk-entrance-tall)}
+}
+.bk-still{background:var(--bk-still) center /cover no-repeat}
+html[data-bk-shot="in"] .bk-still:not([data-inside]){--bk-still:var(--bk-threshold)}
+html[data-bk-shot="in"] #bk-library:has(.bk-still:not([data-inside]))::before{--bk-still:var(--bk-threshold)}
+html[data-bk-room="hall"] #bk-library::before{
+  content:"";position:fixed;z-index:-1;pointer-events:none;
+  inset:-1px 0;min-height:100lvh;
+  top:calc(-1px - env(safe-area-inset-top,0px));
+  bottom:calc(-1px - env(safe-area-inset-bottom,0px));
+  background:linear-gradient(#0e0a09c4,transparent 28%,transparent 60%,#0e0906ed),
+    linear-gradient(rgb(3 4 7 / var(--bk-shade,0)),rgb(3 4 7 / var(--bk-shade,0))),
+    var(--bk-still) center /cover no-repeat;
 }
 .bk-lens :is(video,img){display:block;object-fit:cover;object-position:center;opacity:0}
 .bk-washes img{transition:opacity .40s cubic-bezier(.38,.05,.18,1)}
@@ -97,19 +110,20 @@ html:not([data-bk-shot]) .bk-hall:not(.bk-handoff)[data-bk-aim="left"]::after,
 html:not([data-bk-shot]) .bk-hall:not(.bk-handoff)[data-bk-aim="right"]::before{opacity:.40}
 html[data-bk-shot] .bk-lens::after,.bk-hall.bk-handoff .bk-lens::after{opacity:.49}
 
-/* The glove and brass bail are joined by the same suspension pin. Both
-   orthographic passes use exactly one metre per traveller width. */
+/* The grip's brass eye is at (1233.5,306) in the 1448 × 1086 hand plate.
+   Its transform and the hanging lamp turn about the same physical point. */
 .bk-rig{z-index:-1;visibility:hidden;overflow:hidden}
 .bk-rig[data-lit]{visibility:visible}
-.bk-glove img{width:100%;height:100%;display:block}
+.bk-grip img{width:100%;height:100%;display:block}
 .bk-traveller{position:absolute;top:0;left:0;width:0;height:0;transform-origin:0 0}
-.bk-glove,.bk-brass{position:absolute;left:0;top:0;background-size:100% 100%}
-.bk-glove{
-  width:65.6%;aspect-ratio:656/492;transform-origin:85.06097561% 27.64227642%;
-  transform:translate(-85.06097561%,-27.64227642%) rotate(var(--bk-wrist,0rad));
+.bk-grip,.bk-brass{position:absolute;left:0;top:0;background-size:100% 100%}
+.bk-grip{
+  --eye-x:85.186464%;--eye-y:28.176796%;
+  width:65.6%;aspect-ratio:4/3;transform-origin:var(--eye-x) var(--eye-y);
+  transform:translate(calc(0% - var(--eye-x)),calc(0% - var(--eye-y))) rotate(var(--bk-wrist,0rad));
 }
 .bk-brass{
-  width:19.6%;aspect-ratio:196/297;transform-origin:50% 7.23905724%;
+  width:calc(19.6% * var(--bk-lamp-scale,1));aspect-ratio:196/297;transform-origin:50% 7.23905724%;
   transform:translate(-50%,-7.23905724%) rotate(var(--bk-swing,0rad));
 }
 .bk-brass canvas{display:block;position:relative;width:100%;height:100%}
@@ -117,10 +131,10 @@ html[data-bk-shot] .bk-lens::after,.bk-hall.bk-handoff .bk-lens::after{opacity:.
   content:"";display:block;position:absolute;top:50.4%;left:50%;transform:translate(-50%,-50%);
   aspect-ratio:1;border-radius:50%;opacity:var(--bk-fire,.89);
 }
-.bk-brass::before{width:193%;background:radial-gradient(closest-side,#ffab4080,#ff9f372c 35%,#f789170d 62%,transparent)}
+.bk-brass::before{width:173%;background:radial-gradient(closest-side,#ffab4080,#ff9f372c 35%,#f789170d 62%,transparent)}
 .bk-brass::after{width:95%;background:radial-gradient(closest-side,#fffcd6ad,#ffc76965 16%,#ffad4133 37%,#ff881304 76%,transparent)}
-html[data-bk-sky="night"] .bk-brass::before{width:215%}
-html[data-bk-sky="night"] .bk-glove{filter:brightness(.89)}
+html[data-bk-sky="night"] .bk-brass::before{width:190%}
+html[data-bk-sky="night"] .bk-grip{filter:brightness(.89)}
 #bk-library .bk-hall.bk-handoff{
   display:block;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;
 }
@@ -184,7 +198,7 @@ html:not([data-bk-shot]) .bk-hall[data-bk-paused] .bk-wing[data-lit] .bk-sign{tr
   #bk-library .bk-wing{padding-bottom:max(calc(var(--btm) + 12px),5vh)}
   .bk-title{font-size:min(5.2vw,11vh)}
   .bk-lens :is(video,img){object-position:center 61%}
-  .bk-still{background-position:center 61%}
+  .bk-still,html[data-bk-room="hall"] #bk-library::before{background-position:center 61%}
 }
 @media(max-width:740px){
   #bk-library{--pad:clamp(16px,5vw,29px);--top:max(14px,env(safe-area-inset-top));--btm:max(21px,env(safe-area-inset-bottom))}
@@ -346,7 +360,7 @@ html:not([data-bk-shot]) .bk-hall[data-bk-paused] .bk-wing[data-lit] .bk-sign{tr
   .bk-gallery[data-grid] .bk-tracks{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:620px){
-  .bk-gallery-head{padding-block:14px 4px}
+  .bk-gallery-head{padding-block:var(--top) 4px}
   #bk-library #bk-portfolio-title{font-size:1.2rem;letter-spacing:.08em}
   .bk-shelf-title{gap:9px}
   .bk-track{--unit:48vw;--height:clamp(132px,calc((100dvh - 276px)/2),71vw)}
@@ -359,7 +373,7 @@ html:not([data-bk-shot]) .bk-hall[data-bk-paused] .bk-wing[data-lit] .bk-sign{tr
 }
 @media(max-height:540px) and (orientation:landscape){
   .bk-track{--height:clamp(134px,38vh,184px)}
-  .bk-gallery-head{padding-block:5px 0}.bk-tracks{padding-top:10px}
+  .bk-gallery-head{padding-block:max(5px,env(safe-area-inset-top)) 0}.bk-tracks{padding-top:10px}
 }
 
 /* Print inspection is a native modal. Only the chosen clip is ever decoded. */

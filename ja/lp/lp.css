@@ -190,6 +190,19 @@ html[data-lp-motion=still] .lp-page .site-header .brand img,html[data-lp-motion=
 .lp-page .service-prints .paperinside strong{font-size:24px;letter-spacing:-.03em}.service-prints>small{bottom:-35px;line-height:1.6}.lp-page .service-prints{margin-bottom:40px}
 
 /* Production integration: fixed editorial navigation, explicit reception state. */
+@media screen {
+  body.lp-page.ims-portfolio .editorial-header{top:env(safe-area-inset-top,0px);left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);width:auto}
+  body.lp-page.ims-portfolio .editorial-header::before{
+    content:"";position:absolute;bottom:100%;left:0;right:0;height:env(safe-area-inset-top,0px);
+    background:#0a261a;pointer-events:none;
+  }
+  body.lp-page.ims-portfolio .site-shell{margin-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}
+  body.lp-page.ims-portfolio:not(.lp-service) .site-shell{padding-bottom:env(safe-area-inset-bottom,0px)}
+}
+@media screen and (max-height:530px) {
+  /* In landscape the header is absolute, already inside the inset shell. */
+  body.lp-page.ims-portfolio.lp-service .editorial-header{inset-inline:0}
+}
 :root{--lp-header-height:78px;--lp-status-height:46px;scroll-padding-top:calc(var(--lp-header-height) + var(--lp-status-height) + 16px)}
 .lp-page .site-shell{padding-top:calc(var(--lp-header-height) + var(--lp-status-height))!important}
 .lp-page .editorial-header,.lp-page.archive-home .editorial-header{position:fixed;inset:0 0 auto;width:100%;box-sizing:border-box;background:#f5f3ebf5;z-index:100}

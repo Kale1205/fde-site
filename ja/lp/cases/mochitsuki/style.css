@@ -7,6 +7,9 @@
   color:var(--ink);background:var(--paper);font:700 16px/1.85 var(--body);scroll-behavior:smooth;
 }
 *{box-sizing:border-box}
+@media screen{
+  html{background-color:var(--paper);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+}
 body,h1,h2,h3,p,dl,dd,figure,fieldset,legend{margin:0;padding:0}
 h1,h2,h3,.logo,.cta,.reserve,.scene text,.eyebrow,.greet,.date,summary,.item label,.sum{font:400 1em/1.45 var(--pop)}
 body{background:linear-gradient(#fff5de,#fff9ee 1000px)}
