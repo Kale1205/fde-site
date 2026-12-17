@@ -1,5 +1,5 @@
-import {CmsError,NewsPublisher,sha256,errorText} from './cms-news-workflow.js?v=20261215-175529';
-import {renderFaqPage} from './faq-renderer.js?v=20261215-175529';
+import {CmsError,NewsPublisher,sha256,errorText} from './cms-news-workflow.js?v=20261217-133118';
+import {renderFaqPage} from './faq-renderer.js?v=20261217-133118';
 
 export {CmsError};
 
