@@ -230,7 +230,7 @@ html[data-lp-motion=still] .lp-page .site-header .brand img,html[data-lp-motion=
 .archive-home .lp-example-switch [data-lp-pause]{font-size:10px;opacity:.75;margin-left:12px}
 .archive-caption{position:absolute;z-index:41;top:calc(var(--lp-header-height) + var(--lp-status-height) + 62px);left:43px;right:28px;display:flex;justify-content:space-between;gap:10px;margin:0;font-size:9px;letter-spacing:.06em;pointer-events:none}
 .lp-page #canvas{height:1450px;width:1900px}
-.lp-page .concept-photo{background-image:url('assets/concept-materials.png');background-size:400% 300%;background-position:var(--px) var(--py);aspect-ratio:1;width:100%;background-repeat:no-repeat}
+.lp-page .concept-photo{background-image:none;background-size:400% 300%;background-position:var(--px) var(--py);aspect-ratio:1;width:100%;background-repeat:no-repeat}
 .lp-page .paperinside{padding:22px 18px!important;min-height:330px;overflow:hidden}
 .lp-page .paperinside .concept-photo{margin:20px -18px 15px;width:calc(100% + 36px);aspect-ratio:1.1}
 .lp-page .paperinside strong{font-size:25px!important;letter-spacing:.02em}
@@ -333,3 +333,9 @@ html[data-lp-motion=still] .lp-page .site-header .brand img,html[data-lp-motion=
   margin:24px 0;
 }
 @media(max-width:700px){.lp-page #lp-production h2{font-size:clamp(34px,8vw,44px)}}
+/* Deep links from the IMS footer and Studio highlights must land on
+   their section immediately, including WebKit's first document paint. */
+html:has(.lp-page #lp-production){scroll-behavior:auto}
+
+.lp-page .choice-cover{display:block;max-width:100%;width:15rem;height:auto;aspect-ratio:1660/940;object-fit:cover;margin:.7rem 0 .25rem;border-radius:4px}
+.lp-page .quiz-example{display:inline-block;max-width:100%;margin-top:.5rem}

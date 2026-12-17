@@ -28,7 +28,7 @@ p,h1,h2,ol{margin:0}
 .eyebrow{color:var(--muted);margin-bottom:10px}
 .archive h2,.works h2,.endcap h2,.case-copy h2{font:500 clamp(36px,5.2vw,81px)/1.15 var(--serif);letter-spacing:-.08em}
 .archive-board{height:clamp(360px,43vw,650px);position:relative;isolation:isolate;max-width:1400px;margin:14px auto 0;overflow:clip}
-.photo{display:block;background-image:url('assets/concept-materials.png');background-size:400% 300%;background-position:var(--px) var(--py);background-repeat:no-repeat;aspect-ratio:1}
+.photo{display:block;background-image:none;background-size:400% 300%;background-position:var(--px) var(--py);background-repeat:no-repeat;aspect-ratio:1}
 .fragment{display:block;position:absolute;left:var(--x);top:var(--y);width:var(--w);max-width:275px;padding:6px;background:var(--mat);transform:rotate(var(--r));box-shadow:0 5px 16px #264c3c26;z-index:1}
 .fragment:nth-of-type(3n+2){z-index:2}
 .fragment:hover,.fragment:focus-visible{z-index:4;box-shadow:0 8px 22px #264c3c4d}
@@ -104,7 +104,7 @@ html{scroll-padding-top:118px}
 .fragment:hover,.fragment:focus-visible{box-shadow:0 4px 10px #264c3c42}
 .fragment-label{padding:4px 3px 1px;font-size:8px;color:#405449}
 .fragment .photo{position:relative;overflow:hidden;background-image:none}
-.fragment .photo::before{content:"";position:absolute;top:50%;left:50%;width:100%;aspect-ratio:1;transform:translate(-50%,-50%);background:url('assets/concept-materials.png') var(--px) var(--py)/400% 300% no-repeat}
+.fragment .photo::before{content:"";position:absolute;top:50%;left:50%;width:100%;aspect-ratio:1;transform:translate(-50%,-50%);background:none var(--px) var(--py)/400% 300% no-repeat}
 .fragment-0 .photo,.fragment-2 .photo,.fragment-3 .photo{aspect-ratio:4/3}
 .fragment-4 .photo,.fragment-1 .photo{aspect-ratio:4/5}
 .fragment-4 .photo::before,.fragment-1 .photo::before{width:125%}

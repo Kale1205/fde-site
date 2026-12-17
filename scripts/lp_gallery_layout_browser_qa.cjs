@@ -23,37 +23,40 @@ function respondVideo(route){
 module.exports=async function verifyGallery(browser,base,out,engine='chromium'){
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),page=await context.newPage(),errors=[];
  let legacyClipRequests=0;
- let activeManifest={version:1,cases:{'01':{photo:legacyPoster,alt:'元の案件写真'}},archive:{'03':{caseId:'01',photo:isolatedPhoto,alt:'位置03だけの写真'}}};
+ const owner=require('../ja/lp/media-manifest.json').archive['13'];
+ const excluded=[];
+ let activeManifest={version:1,cases:{'01':{photo:legacyPoster,alt:'元の案件写真'}},archive:{
+  '03':{caseId:'01',photo:isolatedPhoto,alt:'以前の広告'},
+  '13':owner,
+  '18':{caseId:null,title:'未確認',photo:'assets/archive/18/'+('d'.repeat(64))+'.jpg',alt:'撮影元が不明な差替え'}
+ }};
  try{
   await page.route('**/media-manifest.json',r=>r.fulfill({json:activeManifest}));
   for(const p of [poster,legacyPoster,isolatedPhoto])await page.route('**/'+p,r=>r.fulfill({contentType:'image/jpeg',body:jpg}));
   await page.route('**/'+clip,respondVideo);
   await page.route('**/'+legacyClip,r=>{legacyClipRequests++;return respondVideo(r);});
   page.on('pageerror',error=>errors.push(error.message));
-  // Slots 03 and 10 both link case 01. Only slot 03 is edited, including all
-  // its repeated sheets. The other slot and unconfigured Stories stay intact.
-  await page.goto(base+'ja/lp/index.html');
-  await page.waitForFunction(()=>document.querySelectorAll('.material-print[data-slot="3"]').length>1);
-  for(const [slot,expected]of [['3','/archive/03/'],['10','/cases/01/']]){
-   const paths=await page.locator('.material-print[data-slot="'+slot+'"] .photo').evaluateAll(nodes=>nodes.map(n=>n.style.getPropertyValue('--case-photo')));
-   assert(paths.length>1,'repeated sheet clones must exist');assert(paths.every(path=>path.includes(expected)),slot+' must preserve its own media identity across repeated sheets');
-  }
-  await page.waitForFunction(()=>!document.documentElement.classList.contains('fde-loading'));
-  await page.locator('.material-access button[data-slot="03"]').press('Enter');await page.locator('#inspect[open]').waitFor();
-  assert.equal(await page.locator('#inspect video[controls],#inspect .case-media').count(),0);
-  assert.match(await page.locator('#inspect .photo').evaluate(node=>node.style.getPropertyValue('--case-photo')),/archive\/03/);
+  const monitor=req=>{if([isolatedPhoto,legacyPoster,activeManifest.archive['18']?.photo].filter(Boolean).some(path=>req.url().endsWith(path)))excluded.push(req.url());};
+  page.on('request',monitor);
+  await page.goto(base+'ja/lp/index.html#archive');
+  await page.waitForFunction(()=>document.querySelectorAll('.material-print').length>24&&!document.documentElement.classList.contains('fde-loading'));
+  assert.deepEqual(await page.locator('.material-access [data-slot]').evaluateAll(nodes=>nodes.map(n=>n.dataset.slot)),['13']);
+  const paths=await page.locator('.material-print .photo img').evaluateAll(nodes=>nodes.map(n=>n.src));
+  assert.ok(paths.length>24&&paths.every(path=>path.endsWith('/'+owner.photo)));
+  await page.locator('.material-access button[data-slot="13"]').press('Enter');await page.locator('#inspect[open]').waitFor();
+  assert.equal(await page.locator('#inspect video,#inspect a[href],#inspect .case-media').count(),0);
+  assert.ok((await page.locator('#inspect .photo img').getAttribute('src')).endsWith('/'+owner.photo));
   await page.locator('.close-inspect').click();
   await page.locator('.view-switch [href="#works"]').click();
-  const originalPhotos=await page.locator('.prints .print-0 .photo').evaluateAll(nodes=>nodes.map(n=>n.style.getPropertyValue('--case-photo')));
-  assert.equal(originalPhotos.length,7);assert(originalPhotos.every(path=>path.includes('/cases/01/')),'Archive edit must not overwrite Stories imagery by default');
-  await page.goto(base+'ja/lp/cases/01.html');
-  await page.waitForFunction(()=>document.querySelector('.case-picture .case-custom-photo'));
-  assert.equal(await page.locator('video,.case-media').count(),0,'direct case pages have no standalone player');
-  assert.match(await page.locator('.case-picture .photo').evaluate(node=>node.style.getPropertyValue('--case-photo')),/cases\/01/);
-  console.log(engine+': duplicate-case Archive positions stay independently edited across repeats, Stories and direct detail');
-  activeManifest=manifest;
-  await page.goto(base+'ja/lp/index.html');
-  await page.waitForFunction(()=>document.querySelector('.material-print[data-slot="11"]'));
+  await page.locator('#works .lp-feature').first().waitFor();
+  assert.equal(await page.locator('#works [data-archive-source],#works img[src*="/archive/"]').count(),0);
+  assert.equal(await page.locator('#works .lp-feature').count(),2);
+  assert.deepEqual(excluded,[],'campaign pictures or unverified replacements were requested');
+  page.off('request',monitor);
+  console.log(engine+': only verified photography survives repopulation of repeated sheets');
+  activeManifest={version:1,cases:{},archive:{'11':{...manifest.archive['11'],caseId:null}}};
+  await page.goto(base+'ja/lp/index.html?fixture=film#archive');
+  await page.waitForFunction(()=>document.querySelector('.material-print[data-archive-source="archive:11"]')&&!document.documentElement.classList.contains('fde-loading'));
   const hasH264=await page.evaluate(encoded=>new Promise(resolve=>{
    const v=document.createElement('video'),uri=URL.createObjectURL(new Blob([Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))],{type:'video/mp4'}));
    const done=ok=>{clearTimeout(timer);v.onloadeddata=v.onerror=null;v.removeAttribute('src');v.load();URL.revokeObjectURL(uri);resolve(ok);};
@@ -95,13 +98,34 @@ module.exports=async function verifyGallery(browser,base,out,engine='chromium'){
   }
   if(out)await page.screenshot({path:join(out,engine+'-lp-gallery-archive.png')});
   await page.locator('.view-switch [href="#works"]').click();
-  await page.locator('.prints li').nth(1).getByText('検証ストーリー').waitFor();
+  await page.locator('#works .lp-feature').first().waitFor();
   assert.equal(await page.locator('.archive-loop').count(),0);
   assert.equal(await page.locator('.gather-layer video').count(),0);
+  assert.equal(await page.locator('#works [data-archive-source],#works video').count(),0);
+  // Test the CMS's saved-layout renderer in an isolated in-memory document.
+  // No numbered showcase page is built or served by the application.
+  const archiveFixture=activeManifest;
+  activeManifest=manifest;
+  const fixture=base+'__qa__/01.html';
+  await page.route(fixture,r=>r.fulfill({contentType:'text/html',body:`<!doctype html><html lang="ja"><meta charset="utf-8">
+    <link rel="stylesheet" href="${base}ja/lp/showcase.css">
+    <template><article data-n="01"><span class="photo"></span></article></template>
+    <div class="material-access"><button data-material="0"></button></div>
+    <ul class="prints">${Array.from({length:10},()=>'<li><a href="#detail"><span class="print-caption"><b></b></span>'+'<span class="collage-print"><span class="photo"></span></span>'.repeat(7)+'</a></li>').join('')}</ul>
+    <section class="case-hero"><div><p class="eyebrow"></p><h1></h1><p></p></div>
+    <div class="case-picture sample-picture"><span class="photo"></span></div></section>
+    <section class="case-copy"><h2></h2><p></p><dl><dd></dd><dd></dd></dl><div><p></p></div></section></html>`}));
+  await page.goto(fixture);
+  await page.evaluate(async root=>{
+   const runtime=await import(root+'ja/lp/media-runtime.js');
+   runtime.galleryMedia(await runtime.loadMedia(),document.querySelector('template'),document,document);
+   await runtime.applyCaseMedia();
+  },base);
+  await page.locator('.prints li').nth(1).getByText('検証ストーリー').waitFor();
   const story=page.locator('.prints li').nth(1);
-  assert.equal(await story.locator('[data-layer="2"]').isVisible(),false);
-  assert.equal(await story.locator('[data-layer="1"]').evaluate(node=>node.style.getPropertyValue('--story-x')),'15%');
-  assert.match(await story.locator('[data-layer="1"] .photo').evaluate(node=>node.style.getPropertyValue('--case-photo')),/archive\/11/);
+  assert.equal(await story.locator('.collage-print').nth(2).isVisible(),false);
+  assert.equal(await story.locator('.collage-print').nth(1).evaluate(node=>node.style.getPropertyValue('--story-x')),'15%');
+  assert.match(await story.locator('.collage-print').nth(1).locator('.photo').evaluate(node=>node.style.getPropertyValue('--case-photo')),/archive\/11/);
   await story.locator('a').click();
   await page.getByRole('heading',{name:'詳細見出し'}).waitFor();
   assert.equal(await page.getByAltText('詳細画像').count(),1);
@@ -111,9 +135,10 @@ module.exports=async function verifyGallery(browser,base,out,engine='chromium'){
   for(const copy of ['案件のサブタイトル','案件のラベル','案件の雰囲気','案件のページ構成','案件の注記'])assert.equal(await page.getByText(copy,{exact:true}).count(),1);
   assert.equal(await page.locator('video').count(),0);
   assert.equal(legacyClipRequests,0);
+  activeManifest=archiveFixture;
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(base+'ja/lp/index.html#archive');
-  await page.waitForFunction(()=>document.querySelector('.material-print[data-slot="11"]'));
+  await page.waitForFunction(()=>document.querySelector('.material-print[data-archive-source="archive:11"]'));
   assert.equal(await page.locator('.archive-loop').count(),0);
   assert.deepEqual(errors,[]);
   console.log(engine+': mobile Archive inspect, Stories composition/detail, no legacy video and reduced motion passed'+(hasH264?', plus visible playback/pause and '+(engine==='chromium'?'trusted touch drag.':'trusted touch tap.')+'.':'.'));
@@ -123,7 +148,7 @@ if(require.main===module){
  (async()=>{
   const engine=process.env.LP_QA_BROWSER||'chromium';
   const playwright=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-  const browser=await playwright[engine].launch();
+  const browser=await playwright[engine].launch(engine==='chromium'&&process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{});
   try{await module.exports(browser,process.env.BASE_URL||'http://127.0.0.1:4173/',process.env.QA_OUTPUT,engine);}
   finally{await browser.close();}
  })().catch(e=>{console.error(e);process.exitCode=1;});

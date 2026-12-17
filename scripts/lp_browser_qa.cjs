@@ -155,10 +155,10 @@ async function verifyPhotoInspectMotion(target,touch=false){
 }
 (async()=>{
 const engine=process.env.BROWSER||'chromium';const out=process.env.QA_OUTPUT||'/tmp/lp-browser-qa';fs.mkdirSync(out,{recursive:true});
-const browser=await (engine==='webkit'?webkit:chromium).launch();const ctx=await browser.newContext();const page=await ctx.newPage();const errors=[],posts=[],broken=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))posts.push(r.url())});page.on('response',r=>{if(r.status()>=400)broken.push({url:r.url(),status:r.status()})});const results=[],inspectMotion=[];const base=process.env.BASE_URL||'http://127.0.0.1:4197/';
+const browser=await (engine==='webkit'?webkit:chromium).launch(engine!=='webkit'&&process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{});const ctx=await browser.newContext();const page=await ctx.newPage();const errors=[],posts=[],broken=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))posts.push(r.url())});page.on('response',r=>{if(r.status()>=400)broken.push({url:r.url(),status:r.status()})});const results=[],inspectMotion=[];const base=process.env.BASE_URL||'http://127.0.0.1:4197/';
 await require('./lp_cms_browser_qa.cjs')(browser,base,out,engine);
 await require('./lp_gallery_layout_browser_qa.cjs')(browser,base,out,engine);
-await page.setViewportSize({width:1331,height:894});await page.goto(base+'ja/lp/');await page.waitForTimeout(2200);
+await page.setViewportSize({width:1331,height:894});await page.goto(base+'ja/lp/#archive');await page.waitForTimeout(2200);
 await page.waitForFunction(()=>document.documentElement.dataset.pageLoadingResult==='complete');
 const loader=await page.evaluate(()=>({elapsed:window.__fdePageLoading.finished-window.__fdePageLoading.shownAt,skip:!!document.querySelector('[data-page-loading-skip]'),countVisible:document.querySelector('[data-page-loading-count]').getClientRects().length}));
 if(loader.elapsed<950||loader.elapsed>=1950||loader.skip||loader.countVisible)throw Error('LP one-second loader '+JSON.stringify(loader));
@@ -169,22 +169,25 @@ for(const prefix of ['','ja/','zh/']){
  const retired=await ctx.request.get(base+prefix+'news.html');
  if(retired.status()!==404)throw Error('Retired News is not 404: '+prefix+retired.status());
 }
-for(const route of ['ja/lp/examples.html','ja/lp/service.html','ja/lp/diagnosis.html','ja/lp/cases/01.html','ja/goals.html','ja/license.html']){
+for(const route of ['ja/lp/examples.html','ja/lp/service.html','ja/lp/diagnosis.html','ja/lp/cases/mochitsuki/index.html','ja/lp/cases/valentine/index.html','ja/goals.html','ja/license.html']){
  await page.goto(base+route);if(await page.locator('#page-loading').count())throw Error('Loader on non-entry: '+route);
 }
 if(errors.length)throw Error('Rapid route module startup errors: '+JSON.stringify(errors));
 console.log(engine,'gallery module graph survived rapid route warmup');
 await page.goto(base+'ja/goals.html');await page.locator('a[data-lp-destination]:visible').first().click();
 await page.waitForURL(base+'ja/lp/');
-await page.waitForFunction(()=>document.documentElement.dataset.pageLoadingResult==='complete');
-const navState=await page.evaluate(()=>window.__fdePageLoading.started);
-if(typeof navState!=='number')throw Error('LP menu entry did not run the loader');
+// The default LP now enters the atrium. The original one-second loader
+// is asserted above on #archive, not stacked on top of the new walk-in.
+await page.waitForFunction(()=>document.documentElement.dataset.bkRoom==='hall'&&!document.documentElement.dataset.bkShot);
+if(await page.locator('.bk-wing:visible').count()!==2||await page.locator('#page-loading').isVisible())throw Error('LP menu entry did not reach the two galleries');
 await page.goBack();await page.waitForURL(base+'ja/goals.html');
 if(await page.locator('#page-loading').count())throw Error('Loader after return to About');
 await page.goForward();await page.waitForURL(base+'ja/lp/');
 if(await page.evaluate(()=>document.documentElement.classList.contains('fde-loading')))throw Error('LP history replayed the entry loader');
-if(new URL(await page.locator('.fde-link').getAttribute('href'),page.url()).pathname!==new URL(base+'ja/ims.html').pathname)throw Error('FDE destination missing');
-await page.locator('.fde-link').click();
+await page.locator('.bk-hall [data-open-menu]').click();
+const siteLink=page.locator('#bk-menu a[href="../ims.html"]');
+if(new URL(await siteLink.getAttribute('href'),page.url()).pathname!==new URL(base+'ja/ims.html').pathname)throw Error('FDE destination missing');
+await siteLink.click();
 await page.waitForURL(base+'ja/ims.html');
 if(await page.locator('#water-gate').count())throw Error('Product link replayed the entrance');
 await page.locator('.site-header .brand').click();
@@ -208,7 +211,7 @@ if(await entrance.count() || await page.locator('#page-loading').count())throw E
 await page.reload();
 if(await page.locator('#water-gate, #page-loading').count())throw Error('Direct IMS product reload replayed the entrance');
 console.log(engine,'retired News, LP history and v12/IMS navigation passed');
-await page.goto(base+'ja/lp/');
+await page.goto(base+'ja/lp/#archive');
 await page.waitForFunction(()=>document.documentElement.dataset.pageLoadingResult==='complete');
 const wordmark=async target=>target.locator('.archive-wordmark').evaluateAll(xs=>{const f=document.querySelector('#field').getBoundingClientRect();const a=xs.map(x=>({t:x.textContent,hit:getComputedStyle(x).pointerEvents,r:x.getBoundingClientRect()})).filter(({r})=>r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight);const x=a.find(({r})=>Math.abs(r.left+r.width/2-f.width/2)<2&&Math.abs(r.top+r.height/2-f.height/2)<2);return x?{count:a.length,text:x.t,hit:x.hit}:null;});
 const wm=await wordmark(page);if(!wm||wm.count!==1||wm.text!=='Baked Kale'||wm.hit!=='none')throw Error('Desktop Archive wordmark '+JSON.stringify(wm));
@@ -316,16 +319,24 @@ await page.screenshot({path:path.join(out,engine+'-archive-transition.png'),anim
 await page.locator('.gather-layer').waitFor({state:'detached'});
 if(await plane.evaluate(x=>x.style.transform)!==initial)throw Error('Archive position not retained');
 await goStories.click();await page.locator('.gather-layer').waitFor({state:'attached'});await page.locator('.gather-layer').waitFor({state:'detached'});
-if(await page.locator('.stories .prints a').count()!==10||await page.locator('.collage-print').count()!==70)throw Error('Stories collage count');
-const names=await page.locator('.collage-cover b').allTextContents();
-if(new Set(names).size!==10||await page.locator('.collage-palette').count()!==10)throw Error('Stories does not have independent cover and palette treatments');
+const stories=page.locator('.stories .lp-feature');
+const campaigns=['mochitsuki','valentine'];
+if(await stories.count()!==campaigns.length)throw Error('Unexpected campaign count');
+for(const [i,slug] of campaigns.entries()){
+ const a=stories.nth(i);
+ if(!((await a.getAttribute('href')).endsWith('/cases/'+slug+'/index.html')))throw Error('Campaign order '+slug);
+ if(!((await a.locator('.feature-art img').getAttribute('src')).includes('cases/'+slug+'/')))throw Error('Missing independent cover '+slug);
+}
+if(await page.locator('#works [data-archive-source],#inspect a[href],#archive [href*="cases/"]').count())throw Error('Archive campaign attribution');
 await page.emulateMedia({reducedMotion:'reduce'});await goArchive.click();await goStories.click();
 if(await page.locator('.gather-layer').count())throw Error('reduced motion gather unavailable');await page.emulateMedia({reducedMotion:'no-preference'});
-await page.locator('.stories .prints a').first().click();await page.waitForTimeout(2200);
-if(await page.locator('.case-meta span,.case-next,.case-copy .muted').count())throw Error('Removed case labels or next links returned');
-await page.screenshot({path:path.join(out,engine+'-detail.png')});await page.locator('.case-meta a').click();await page.waitForTimeout(2200);if(!await page.locator('.stories').isVisible())throw Error('return stories');
+await stories.first().click();await page.waitForURL('**/cases/mochitsuki/index.html');
+if(!(await page.locator('body').innerText()).includes('架空'))throw Error('Missing sample notice');
+await page.screenshot({path:path.join(out,engine+'-detail.png')});
+await page.locator('a.back').click();await page.waitForURL('**#studio');await page.locator('#studio .bk-project').first().waitFor();
+await page.locator('.bk-all').click();await stories.first().waitFor();
 const touch=await browser.newContext({hasTouch:true,viewport:{width:390,height:844}});const phone=await touch.newPage();
-await phone.goto(base+'ja/lp/');await phone.waitForTimeout(2200);const m=await wordmark(phone);if(!m||m.count!==1||m.text!=='Baked Kale')throw Error('Phone Archive wordmark '+JSON.stringify(m));
+await phone.goto(base+'ja/lp/#archive');await phone.waitForTimeout(2200);const m=await wordmark(phone);if(!m||m.count!==1||m.text!=='Baked Kale')throw Error('Phone Archive wordmark '+JSON.stringify(m));
 const phoneHit=await phone.locator('.material-print').evaluateAll(xs=>{for(const x of xs){const r=x.getBoundingClientRect(),a=r.x+r.width*.5,b=r.y+r.height*.5;if(a>10&&a<380&&b>100&&b<740&&x.contains(document.elementFromPoint(a,b)))return [a,b]}});
 if(!phoneHit)throw Error('no tappable mobile material');await phone.touchscreen.tap(...phoneHit);if(!await phone.locator('#inspect').isVisible())throw Error('material tap unavailable');await phone.locator('#inspect.is-opening').waitFor({state:'detached'});
 await queueInspectReturnSample(phone,phoneHit);await phone.locator('.close-inspect').tap();await assertInspectReturn(phone);
@@ -344,17 +355,23 @@ await phone.locator('[data-do=reset]').tap();
 for(const [selector,dest] of [['.view-switch a[href="#works"]','#works'],['.view-switch a[href="#archive"]','#archive']]){await phone.locator(selector).tap();await phone.locator(dest+'.is-arriving').waitFor({state:'attached'});if(await phone.locator('.gather-print').count()<2)throw Error('mobile transition needs multiple images');await phone.locator('.gather-layer').waitFor({state:'detached'});}
 await touch.close();
 await page.setViewportSize({width:390,height:900});await page.goto(base+'ja/lp/diagnosis.html');await page.waitForTimeout(2200);await page.locator('#next').click();if(!await page.locator('#error').textContent())throw Error('empty validation');for(let i=0;i<12;i++){await page.locator('input[type=radio]').first().check();await page.locator('#next').click()}await page.locator('#request').click();if(!await page.locator('#lp-submit').isDisabled())throw Error('submit enabled');await page.locator('#return').click();await page.locator('#skip').click();if(await page.locator('#statconsent').isChecked())throw Error('consent default');await page.locator('#statconsent').check();await page.locator('#yes').click();if(!(await page.locator('#statstatus').textContent()).includes('送信や保存をしていません'))throw Error('stats false promise');await page.locator('#no').click();await page.locator('#return').click();await page.locator('#edit').click();if(await page.locator('#quiz').getAttribute('data-question-id')!=='01')throw Error('edit fail');
-for(const width of [320,390,768,1440,1920]){await page.setViewportSize({width,height:900});for(const p of ['ja/lp/','ja/lp/examples.html','ja/lp/service.html','ja/lp/diagnosis.html',...['','ja/','zh/'].flatMap(l=>['index','ims','goals','license','contact'].map(n=>l+n+'.html'))]){await page.goto(base+p);await page.waitForTimeout(2200);const info=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+2,title:document.title,broken:[...document.images].filter(i=>i.getClientRects().length&&getComputedStyle(i).visibility!=='hidden'&&i.complete&&!i.naturalWidth).map(i=>i.src)}));if(info.overflow||info.broken.length){await page.screenshot({path:path.join(out,engine+'-failure.png')});throw Error(JSON.stringify({width,path:p,...info}));}results.push({width,path:p,pass:true});if(p.startsWith('ja/lp/')&&[320,390,1440].includes(width))await page.screenshot({path:path.join(out,engine+'-'+width+'-'+(p.split('/').pop()||'index')+'.png')});}}
+for(const width of [320,390,768,1440,1920]){await page.setViewportSize({width,height:900});for(const p of ['ja/lp/','ja/lp/#portfolio','ja/lp/#studio','ja/lp/#archive','ja/lp/examples.html','ja/lp/service.html','ja/lp/diagnosis.html',...['','ja/','zh/'].flatMap(l=>['index','ims','goals','license','contact'].map(n=>l+n+'.html'))]){await page.goto(base+p);await page.waitForTimeout(2200);const info=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+2,title:document.title,broken:[...document.images].filter(i=>i.getClientRects().length&&getComputedStyle(i).visibility!=='hidden'&&i.complete&&!i.naturalWidth).map(i=>i.src)}));if(info.overflow||info.broken.length){await page.screenshot({path:path.join(out,engine+'-failure.png')});throw Error(JSON.stringify({width,path:p,...info}));}results.push({width,path:p,pass:true});if(p.startsWith('ja/lp/')&&[320,390,1440].includes(width))await page.screenshot({path:path.join(out,engine+'-'+width+'-'+(p.split('/').pop()||'index')+'.png')});}}
 for(const width of [320,390,768,1440,1920]){
  await page.setViewportSize({width,height:900});
- for(let i=1;i<=10;i++){
-  const number=String(i).padStart(2,'0'),route='ja/lp/cases/'+number+'.html';
-  await page.goto(base+route);await page.waitForTimeout(100);
-  const info=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+2,removedText:/写真は架空|次の制作例|\d{2}\s*\/\s*10/.test(document.querySelector('.case-main').innerText),nextControls:document.querySelectorAll('.case-next,.case-meta span').length}));
-  if(info.overflow||info.removedText||info.nextControls)throw Error(JSON.stringify({width,route,...info}));
+ for(const slug of campaigns){
+  const route='ja/lp/cases/'+slug+'/index.html';
+  await page.goto(base+route);await page.waitForTimeout(150);
+  const info=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+2,
+   fictional:document.body.innerText.includes('架空'),back:!!document.querySelector('a[href="../../index.html#studio"]'),
+   hazards:document.querySelectorAll('form[action],button[type=submit],input[type=submit],.case-next,.case-meta span').length}));
+  if(info.overflow||!info.fictional||!info.back||info.hazards)throw Error(JSON.stringify({width,route,...info}));
   results.push({width,path:route,pass:true});
-  if(width===390&&i===2)await page.screenshot({path:path.join(out,engine+'-390-case02.png'),fullPage:true});
+  if(width===390&&slug==='valentine')await page.screenshot({path:path.join(out,engine+'-390-case02.png'),fullPage:true});
  }
 }
-await page.emulateMedia({reducedMotion:'reduce'});await page.goto(base+'ja/lp/');await page.waitForTimeout(2200);if(posts.length||errors.length||broken.length)throw Error(JSON.stringify({posts,errors,broken}));fs.writeFileSync(path.join(out,engine+'.json'),JSON.stringify({engine,results,diagnosis:true,opaqueFlight:flight,inspectMotion,posts,errors,broken},null,2));await browser.close();console.log(engine,results.length,'views + diagnosis passed');
+for(let i=1;i<=10;i++){
+ const gone=await page.request.get(base+'ja/lp/cases/'+String(i).padStart(2,'0')+'.html');
+ if(gone.status()!==404)throw Error('Retired detail resolves: '+i);
+}
+await page.emulateMedia({reducedMotion:'reduce'});await page.goto(base+'ja/lp/#archive');await page.waitForTimeout(2200);if(posts.length||errors.length||broken.length)throw Error(JSON.stringify({posts,errors,broken}));fs.writeFileSync(path.join(out,engine+'.json'),JSON.stringify({engine,results,diagnosis:true,opaqueFlight:flight,inspectMotion,posts,errors,broken},null,2));await browser.close();console.log(engine,results.length,'views + diagnosis passed');
 })().catch(e=>{console.error(e);process.exit(1)});

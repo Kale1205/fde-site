@@ -21,7 +21,7 @@ try{
  for(const viewport of [{width:1440,height:900},{width:400,height:655}]){
   const context=await browser.newContext({viewport,reducedMotion:'no-preference'}),page=await context.newPage();
   page.on('pageerror',error=>errors.push(error.message));
-  await page.goto(base+'ja/lp/');await page.waitForFunction(()=>document.querySelectorAll('#plane .material-print').length>0);
+  await page.goto(base+'ja/lp/#archive');await page.waitForFunction(()=>document.querySelectorAll('#plane .material-print').length>0);
   await page.waitForFunction(()=>!document.documentElement.classList.contains('fde-loading'));
   for(const work of [true,false]){
    const selector='.view-switch a[href="'+(work?'#works':'#archive')+'"]';

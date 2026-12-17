@@ -3,7 +3,7 @@ import {LP_IDS,LIMITS,LP_ARCHIVE_SLOTS,LP_ARCHIVE_CASES,LP_STORY_TEXT_LIMITS,LP_
 import {archiveFrameForSlot} from './ja/lp/archive-layout.js?v=slot07-frame-1';
 import {errorText} from './cms-news-workflow.js';
 
-const labels=['自家焙煎カフェ','少人数ピラティス','住宅リノベーション','フラワーアトリエ','革小物ブランド','税理士事務所','金属加工工場','陶芸体験工房','個別指導塾','ビジネス写真スタジオ'];
+const labels=LP_IDS.map(id=>'素材枠 '+id);
 const m=(tag,t='')=>{const n=document.createElement(tag);n.textContent=t;return n;};
 const btn=t=>{const n=m('button',t);n.type='button';n.className='admin-button secondary';return n;};
 const errors={LP_MEDIA:'ファイルの形式・容量・再生可否を確認してください。',LP_DIMENSIONS:'画像・動画のサイズ、または動画の長さが制限外です。',LP_MANIFEST:'掲載情報に不備があります。画像・動画には説明、動画には表紙画像が必要です。',LP_NO_CHANGE:'公開内容と同じです。変更箇所を入力してください。',LP_STORAGE:'端末に保存できませんでした。容量やブラウザー設定を確認してください。'};
@@ -109,7 +109,7 @@ export function buildLpEditor(api,readToken,{previewOnly=false}={}){
   }
   return {caseId:entry.caseId,path:entry.photo||entry.poster?'ja/lp/'+(entry.photo||entry.poster):''};
  }
- function paintImage(node,source,id){const visual=visualSource(source),path=visual.path,i=Number(id||visual.caseId)-1;node.style.backgroundImage=path?'url("'+path+'")':i<0?'none':'url("ja/lp/assets/concept-materials.png")';node.style.backgroundSize=path?'cover':'400% 300%';node.style.backgroundPosition=path?'center':(i%4)*100/3+'% '+Math.floor(i/4)*50+'%';}
+ function paintImage(node,source,id){const visual=visualSource(source),path=visual.path,i=Number(id||visual.caseId)-1;node.style.backgroundImage=path?'url("'+path+'")':'none';node.style.backgroundSize=path?'cover':'400% 300%';node.style.backgroundPosition=path?'center':(i%4)*100/3+'% '+Math.floor(i/4)*50+'%';}
  function renderMap(){if(!base)return;for(const [s,b]of mapButtons){const entry=publishedArchive(s),id=scope==='archive'&&s===slot?caseSelect.value:entry.caseId,[width,ratio]=archiveFrameForSlot(s,Number(id)-1),n=Number(s);b.style.left=(n%5+.5)*20+'%';b.style.top=(Math.floor(n/5)+.5)*20+'%';b.style.width=width*20+'%';b.style.aspectRatio=String(ratio);paintImage(b.firstElementChild,'archive:'+s,id);b.setAttribute('aria-pressed',String(scope==='archive'&&s===slot));b.title=slotLabel(s)+' / '+(entry.title||labels[Number(id)-1]||'案件に紐づけない');}}
  function renderStage(){if(!draft||scope!=='stories')return;layerDraft.forEach((layer,i)=>{const b=layerButtons[i];paintImage(b,layer.source);b.style.left=layer.x+'%';b.style.top=layer.y+'%';b.style.width=layer.width+'%';b.style.transform='rotate('+layer.rotate+'deg)';b.classList.toggle('is-disabled',!layer.visible);b.setAttribute('aria-pressed',String(i===activeLayer));});}
  function showLayer(i){activeLayer=Number(i);layerSelect.value=String(i);const layer=layerDraft[activeLayer];layerSource.value=layer.source;layerVisible.checked=layer.visible;for(const [key,input]of Object.entries(layerInputs))input.value=String(layer[key]);renderStage();}

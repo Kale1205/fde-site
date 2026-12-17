@@ -168,3 +168,5 @@ html[data-lp-theme="dark"] .parallel-page #archive .material-print {
 @keyframes inspect-open-backdrop{from{background:var(--canvas)}to{background:transparent}}
 @keyframes inspect-return-backdrop{from{background:var(--inspect-backdrop-start,var(--canvas))}to{background:transparent}}
 @keyframes inspect-return-controls{to{opacity:0}}
+
+.archive-empty{position:absolute;top:46%;width:100%;text-align:center;padding:2em;color:var(--ink)}
