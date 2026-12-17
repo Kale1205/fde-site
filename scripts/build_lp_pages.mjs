@@ -42,8 +42,10 @@ ${name==='index'?lpLoadingBody(local):''}
 `);
 }
 export function renderLpPage(name){
- const html=withV14Presentation('ja/lp/'+name+'.html', composeLpContent(name));
- return name==='index'?withAtrium(html,read('build-version.txt').trim()):html;
+ const html=withV14Presentation('ja/lp/'+name+'.html', composeLpContent(name))
+   .replace('width=device-width,initial-scale=1','width=device-width,initial-scale=1,viewport-fit=cover');
+ if(name==='index')return withAtrium(html,read('build-version.txt').trim());
+ return html.replace('<meta name="theme-color" content="#073e2c">','<meta name="theme-color" content="#0a261a">');
 }
 function composeLpContent(name){
  if(name==='index'||name==='examples')return renderShowcase(name,read('build-version.txt').trim());

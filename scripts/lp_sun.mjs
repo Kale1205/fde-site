@@ -34,8 +34,9 @@ export function skylight(epoch, minuteOverride) {
   const edge=min(145,half*.395);
   const period=clearance < -17 ? 'night' : clearance < edge ? (east ? 'dawn':'amber') : 'day';
   function fade(t) { const a=max(0,min(1,t));return a*a*(3-2*a); }
-  const exposure=period==='night'?.77+.20*fade((height+31)/28)
+  const sunlight=period==='night'?.77+.20*fade((height+31)/28)
     :period==='day'?.88+.12*fade((clearance-edge)/(half-edge))
     :.51+.46*fade((clearance+17)/(edge*.79));
+  const exposure=sunlight*({dawn:.85,day:.83,amber:.85,night:.88})[period];
   return {period,minute,rise,set,noon,height,exposure};
 }

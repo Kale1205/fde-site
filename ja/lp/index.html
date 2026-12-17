@@ -12,12 +12,7 @@
 <meta name="twitter:image:alt" content="緑の背景にBaked Kaleの文字と白い立体アイコン。公式Instagramのプロフィール画像。">
 <!-- End shared official Instagram image -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="index,follow"><meta name="theme-color" content="#073e2c">
-<title>写真・映像のポートフォリオとLP制作 | Baked Kale</title><meta name="description" content="写真・映像の作品と架空のLP制作例をご紹介します。イベント・広告用LPの基本制作は税込77,000円の予定です。設置と広告素材はオプション。現在は受付準備中です。">
-<link rel="canonical" href="https://kale1205.github.io/fde-site/ja/lp/"><meta property="og:type" content="website"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="写真・映像のポートフォリオとLP制作 | Baked Kale"><meta property="og:description" content="写真・映像の作品と架空のLP制作例をご紹介します。イベント・広告用LPの基本制作は税込77,000円の予定です。設置と広告素材はオプション。現在は受付準備中です。"><meta property="og:url" content="https://kale1205.github.io/fde-site/ja/lp/">
-<link rel="icon" type="image/svg+xml" sizes="any" href="../../assets/bakedkale-character.svg?v=tab-v1">
-<link rel="icon" type="image/png" sizes="32x32" href="../../assets/bakedkale-tab-v1-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="../../assets/bakedkale-tab-v1-16.png">
+<meta name="robots" content="index,follow"><meta name="theme-color" content="#0e0a08">
 <script>(function selectInitialRoom(skylight){
   const root=document.documentElement;
   const hash=location.hash.substring(1);
@@ -33,15 +28,30 @@
     return Number.isFinite(preview)?skylight(epoch,preview):current;
   };
   const prefix=period=>period==='day'?'':period+'-';
+  // The rebuilt sets and nine-step camera have to load as one take.
+  // Keep a returning viewer's cached three-second cut out of the new rig.
+  const plate=(name,format='webp')=>'./assets/atrium/'+name+'.'+format+'?walk=9';
+  // Safari accepts one solid tint. Use the same source of truth for the
+  // canvas behind overscroll and the browser, before styles or modules load.
+  const rim={dawn:'#0e0a08',day:'#100c09',amber:'#100b07',night:'#0c0907'};
+  const meta=document.querySelector('meta[name="theme-color"]');
+  function tint(){
+    const {bkRoom,bkSky,lpTheme}=root.dataset;
+    const color=bkRoom==='hall'?rim[bkSky]:bkRoom==='portfolio'?'#f1ebde':
+      bkRoom==='studio'?'#fcfaf6':lpTheme==='light'?'#e8ede2':'#0a261a';
+    root.style.backgroundColor=color;
+    if(meta&&meta.content!==color)meta.content=color;
+  }
   function apply({period,exposure}){
     if(root.dataset.bkSky!==period){
       for(const gate of ['wide','tall']){
         for(const key of ['entrance','hall']){
           root.style.setProperty('--bk-'+key+'-'+gate,
-            'url("./assets/atrium/'+prefix(period)+key+'-'+gate+'.webp")');
+            'url("'+plate(prefix(period)+key+'-'+gate)+'")');
         }
       }
       root.dataset.bkSky=period;
+      tint();
     }
     root.style.setProperty('--bk-shade',(1-exposure).toFixed(4));
   }
@@ -49,21 +59,20 @@
   // over a slow connection. Reuse these Image objects in the interactive rig.
   const carry=[];
   if(room==='hall'){
-    const tint=document.querySelector('meta[name="theme-color"]');
-    if(tint)tint.content='#110e0b';
-    for(const name of ['lantern-rest','left-glove']){
+    for(const name of ['lantern-rest','left-hand']){
       const img=new Image();
       img.alt='';img.draggable=false;img.decoding='async';img.fetchPriority='high';
       img.src='./assets/atrium/'+name+'.webp';
       carry.push(img);
     }
   }
-  window.bkSkylight=Object.freeze({read,apply,prefix,carry});
+  window.bkSkylight=Object.freeze({read,apply,prefix,carry,plate,tint});
   apply(read());
   document.addEventListener('DOMContentLoaded',()=>{
     if(root.hasAttribute('data-bk-ready'))return;
     delete root.dataset.bkShot;
     root.dataset.bkRoom='legacy';
+    tint();
     // Keep ordinary links available even if a module failed during transit.
     if(!['archive','works'].includes(hash))history.replaceState(null,'','#works');
     const works=document.getElementById('works');
@@ -110,12 +119,18 @@
   const edge=min(145,half*.395);
   const period=clearance < -17 ? 'night' : clearance < edge ? (east ? 'dawn':'amber') : 'day';
   function fade(t) { const a=max(0,min(1,t));return a*a*(3-2*a); }
-  const exposure=period==='night'?.77+.20*fade((height+31)/28)
+  const sunlight=period==='night'?.77+.20*fade((height+31)/28)
     :period==='day'?.88+.12*fade((clearance-edge)/(half-edge))
     :.51+.46*fade((clearance+17)/(edge*.79));
+  const exposure=sunlight*({dawn:.85,day:.83,amber:.85,night:.88})[period];
   return {period,minute,rise,set,noon,height,exposure};
 });</script>
-<script src="./lp-display.js?v=20261217-134404"></script>
+<title>写真・映像のポートフォリオとLP制作 | Baked Kale</title><meta name="description" content="写真・映像の作品と架空のLP制作例をご紹介します。イベント・広告用LPの基本制作は税込77,000円の予定です。設置と広告素材はオプション。現在は受付準備中です。">
+<link rel="canonical" href="https://kale1205.github.io/fde-site/ja/lp/"><meta property="og:type" content="website"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="写真・映像のポートフォリオとLP制作 | Baked Kale"><meta property="og:description" content="写真・映像の作品と架空のLP制作例をご紹介します。イベント・広告用LPの基本制作は税込77,000円の予定です。設置と広告素材はオプション。現在は受付準備中です。"><meta property="og:url" content="https://kale1205.github.io/fde-site/ja/lp/">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../../assets/bakedkale-character.svg?v=tab-v1">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/bakedkale-tab-v1-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../../assets/bakedkale-tab-v1-16.png">
+<script src="./lp-display.js?v=20261218-052522"></script>
 <!-- FDE page loading -->
 <style data-page-loading-critical>#page-loading{display:none;position:fixed;inset:0;z-index:10000;background:#033f1b;color:#faf8f4;place-items:center;padding:20px;font:16px system-ui,sans-serif}html.fde-loading .site-shell,html.fde-loading .skip-link{visibility:hidden}html.fde-loading.fde-loading-visible #page-loading{display:grid}html.fde-loading-reveal #page-loading{display:grid;pointer-events:none;animation:entry-overlay-reveal 180ms ease-out both}@keyframes entry-overlay-reveal{from{opacity:1}to{opacity:0}}@media(prefers-reduced-motion:reduce){html.fde-loading-reveal #page-loading{display:none;animation:none}}.page-loading-panel{display:grid;justify-items:center;gap:16px;max-width:100%;text-align:center}.page-loading-art{position:relative;width:160px;max-width:42vw}.page-loading-art>img{display:block;width:100%;height:auto}.page-loading-art>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#page-loading progress{width:240px;max-width:76vw}#page-loading button{min-height:44px;padding:10px 18px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit}#page-loading button:focus-visible{outline:3px solid #faf8f4;outline-offset:4px}.page-loading-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}</style>
 <script data-page-loading-bootstrap>(function pageLoadingBootstrap(){
@@ -185,17 +200,17 @@
  state.frame=requestAnimationFrame(observeDisplay);
  state.deadline=setTimeout(()=>release('timeout'),4000);
 })();</script>
-<link rel="stylesheet" href="../../page-loading.css?v=20261217-134404">
-<script defer src="../../page-loading.js?v=20261217-134404" data-page-loading-runtime></script>
+<link rel="stylesheet" href="../../page-loading.css?v=20261218-052522">
+<script defer src="../../page-loading.js?v=20261218-052522" data-page-loading-runtime></script>
 <!-- End FDE page loading -->
 
-<link rel="stylesheet" href="./showcase.css?v=20261217-134404">
-<link rel="stylesheet" href="./parallel.css?v=20261217-134404"><link rel="stylesheet" href="./seasonal.css?v=20261217-134404"><script type="module" src="./parallel.js?v=20261217-134404"></script>
-<link rel="stylesheet" href="../../na5-paint.css?v=20261217-134404">
-<link rel="stylesheet" href="../../ims-pages.css?v=20261217-134404">
-<template id="bk-paint"><script defer src="../../na5-paint.js?v=20261217-134404"></script></template>
-<link rel="stylesheet" href="./atrium.css?v=20261217-134404">
-<script type="module" src="./atrium.js?v=20261217-134404"></script>
+<link rel="stylesheet" href="./showcase.css?v=20261218-052522">
+<link rel="stylesheet" href="./parallel.css?v=20261218-052522"><link rel="stylesheet" href="./seasonal.css?v=20261218-052522"><script type="module" src="./parallel.js?v=20261218-052522"></script>
+<link rel="stylesheet" href="../../na5-paint.css?v=20261218-052522">
+<link rel="stylesheet" href="../../ims-pages.css?v=20261218-052522">
+<template id="bk-paint"><script defer src="../../na5-paint.js?v=20261218-052522"></script></template>
+<link rel="stylesheet" href="./atrium.css?v=20261218-052522">
+<script type="module" src="./atrium.js?v=20261218-052522"></script>
 </head><body class="parallel-page na5 ims-extended ims-portfolio">
 <div class="paint-field" aria-hidden="true"><canvas id="spectrumGl"></canvas></div>
 
@@ -213,7 +228,7 @@
     </div>
     <div class="bk-rig" aria-hidden="true">
       <div class="bk-traveller">
-        <div class="bk-glove"></div>
+        <div class="bk-grip"></div>
         <div class="bk-brass"><canvas width="316" height="480"></canvas></div>
       </div>
     </div>

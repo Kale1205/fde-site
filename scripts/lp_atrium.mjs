@@ -38,7 +38,7 @@ function hall(){
     </div>
     <div class="bk-rig" aria-hidden="true">
       <div class="bk-traveller">
-        <div class="bk-glove"></div>
+        <div class="bk-grip"></div>
         <div class="bk-brass"><canvas width="316" height="480"></canvas></div>
       </div>
     </div>
@@ -203,15 +203,30 @@ function selectInitialRoom(skylight){
     return Number.isFinite(preview)?skylight(epoch,preview):current;
   };
   const prefix=period=>period==='day'?'':period+'-';
+  // The rebuilt sets and nine-step camera have to load as one take.
+  // Keep a returning viewer's cached three-second cut out of the new rig.
+  const plate=(name,format='webp')=>'./assets/atrium/'+name+'.'+format+'?walk=9';
+  // Safari accepts one solid tint. Use the same source of truth for the
+  // canvas behind overscroll and the browser, before styles or modules load.
+  const rim={dawn:'#0e0a08',day:'#100c09',amber:'#100b07',night:'#0c0907'};
+  const meta=document.querySelector('meta[name="theme-color"]');
+  function tint(){
+    const {bkRoom,bkSky,lpTheme}=root.dataset;
+    const color=bkRoom==='hall'?rim[bkSky]:bkRoom==='portfolio'?'#f1ebde':
+      bkRoom==='studio'?'#fcfaf6':lpTheme==='light'?'#e8ede2':'#0a261a';
+    root.style.backgroundColor=color;
+    if(meta&&meta.content!==color)meta.content=color;
+  }
   function apply({period,exposure}){
     if(root.dataset.bkSky!==period){
       for(const gate of ['wide','tall']){
         for(const key of ['entrance','hall']){
           root.style.setProperty('--bk-'+key+'-'+gate,
-            'url("./assets/atrium/'+prefix(period)+key+'-'+gate+'.webp")');
+            'url("'+plate(prefix(period)+key+'-'+gate)+'")');
         }
       }
       root.dataset.bkSky=period;
+      tint();
     }
     root.style.setProperty('--bk-shade',(1-exposure).toFixed(4));
   }
@@ -219,21 +234,20 @@ function selectInitialRoom(skylight){
   // over a slow connection. Reuse these Image objects in the interactive rig.
   const carry=[];
   if(room==='hall'){
-    const tint=document.querySelector('meta[name="theme-color"]');
-    if(tint)tint.content='#110e0b';
-    for(const name of ['lantern-rest','left-glove']){
+    for(const name of ['lantern-rest','left-hand']){
       const img=new Image();
       img.alt='';img.draggable=false;img.decoding='async';img.fetchPriority='high';
       img.src='./assets/atrium/'+name+'.webp';
       carry.push(img);
     }
   }
-  window.bkSkylight=Object.freeze({read,apply,prefix,carry});
+  window.bkSkylight=Object.freeze({read,apply,prefix,carry,plate,tint});
   apply(read());
   document.addEventListener('DOMContentLoaded',()=>{
     if(root.hasAttribute('data-bk-ready'))return;
     delete root.dataset.bkShot;
     root.dataset.bkRoom='legacy';
+    tint();
     // Keep ordinary links available even if a module failed during transit.
     if(!['archive','works'].includes(hash))history.replaceState(null,'','#works');
     const works=document.getElementById('works');
@@ -264,8 +278,7 @@ export function withAtrium(html,version){
     // The old loading panel and the Archive masthead share a large image.
     // It only needs to arrive when the visitor opens those surfaces.
     .replaceAll('<img src="./assets/bakedkale-character.png"', '<img loading="lazy" src="./assets/bakedkale-character.png"')
-    .replace('width=device-width,initial-scale=1','width=device-width,initial-scale=1,viewport-fit=cover')
-    .replace('<script src="./lp-display.js',boot+'\n<script src="./lp-display.js')
+    .replace('<meta name="theme-color" content="#073e2c">','<meta name="theme-color" content="#0e0a08">\n'+boot)
     .replace('function pageLoadingBootstrap(){','function pageLoadingBootstrap(){\n if(document.documentElement.dataset.bkRoom!=="legacy")return;')
     .replace(/<script defer src="[^"]*na5-paint\.js[^"]*"><\/script>/,m=>`<template id="bk-paint">${m}</template>`)
     .replace('</head>',links+'\n</head>')

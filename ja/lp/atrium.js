@@ -1,6 +1,6 @@
 import {loadMedia} from './media-runtime.js';
 import {createPortfolio} from './portfolio.js';
-import {lantern} from './lantern.js';
+import {lantern} from './lantern.js?walk=9';
 
 const root=document.documentElement;
 const library=document.getElementById('bk-library');
@@ -16,7 +16,7 @@ const toRoom=()=>{
   if(id==='works'||id==='archive')return 'legacy';
   return id==='portfolio'||id==='studio'?id:'hall';
 };
-const tones={hall:'#110e0b',portfolio:'#f1ebde',studio:'#fcfaf6'};
+const tint=window.bkSkylight.tint;
 const titles={portfolio:'写真と映像',studio:'LP制作のご案内'};
 const still=()=>reduce.matches||window.BakedKaleDisplay?.motionPaused||root.dataset.pageLoadingMotion==='still';
 const hall=q('#hall');
@@ -57,11 +57,6 @@ story.addEventListener('click',e=>{
   const box=story.getBoundingClientRect();
   if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)story.close();
 });
-function tint(){
-  const meta=document.querySelector('meta[name="theme-color"]');
-  const legacy=root.dataset.lpTheme==='light'?'#e8ede2':'#073e2c';
-  if(meta)meta.content=tones[room()]||legacy;
-}
 function prepare(destination,proofs=false){
   if(destination!=='portfolio')return;
   manifest??=loadMedia();
@@ -244,7 +239,7 @@ function runTake(destination,keyboard=false,explicit=false){
   },{signal});
   video.addEventListener('ended',()=>finish(task),{signal});
   video.addEventListener('error',()=>finish(task,false),{signal});
-  video.src='./assets/atrium/'+lamp.filename(lane)+'.mp4';
+  video.src=window.bkSkylight.plate(lamp.filename(lane),'mp4');
   film.append(video);
   play(task);
 }

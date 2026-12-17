@@ -4,16 +4,30 @@
 const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 const mix=(a,b,t)=>a+(b-a)*t;
 const ease=(t,a,b)=>{const x=clamp((t-a)/(b-a));return x*x*x*(10-15*x+6*x*x);};
-const imagePath=name=>new URL('./assets/atrium/'+name+'.webp',import.meta.url).href;
 const daysky=window.bkSkylight;
+const imagePath=name=>/-(wide|tall)$/.test(name)
+  ?daysky.plate(name):new URL('./assets/atrium/'+name+'.webp',import.meta.url).href;
 const root=document.documentElement;
 const TAU=2*Math.PI;
+// The same integral of smoothstep as the Cycles entry camera. The pose is
+// sampled by distance along the 6.75 m walk, so pausing or buffering cannot
+// advance the hand ahead of the nine steps shown in the movie.
+const entrySeconds=138/24;
+function coast(ramp,t){
+  const f=clamp(t/ramp);
+  return ramp*f*f*f*(1-.5*f)+Math.max(0,t-ramp);
+}
+function distanceAt(seconds){
+  const t=seconds-.218,duration=5.60-.218;
+  const a=.64,b=.86;
+  return clamp((coast(a,t)-coast(b,t-duration+b))/(duration-(a+b)*.5));
+}
 const side=room=>room==='portfolio'?'left':'right';
 const pointer=matchMedia('(any-hover:hover)');
 
 export function lantern(hall,{portrait,still,menu}){
   const q=selector=>hall.querySelector(selector);
-  const rig=q('.bk-rig'),arm=q('.bk-traveller'),grip=q('.bk-glove');
+  const rig=q('.bk-rig'),arm=q('.bk-traveller'),grip=q('.bk-grip');
   const shade=q('.bk-brass'),canvas=q('.bk-brass canvas'),ctx=canvas.getContext('2d');
   const washes=q('.bk-washes'),wings=q('.bk-wings'),links=[...wings.children];
   const visible=()=>root.dataset.bkRoom==='hall'&&!document.hidden&&!menu.open;
@@ -28,6 +42,8 @@ export function lantern(hall,{portrait,still,menu}){
   let W=0,H=0,M=0,portraiture=0,signTop=0,signLeft=0;
   let x=0,y=0,vx=0,vy=0,wrist=0,theta=0,speed=0,yaw=0,lastYaw=NaN;
   let reset=true,rest=0,flame=null;
+  const lampScale=1.18;
+  rig.style.setProperty('--bk-lamp-scale',String(lampScale));
   const wicks=new Set();
   const image=(src,low=false)=>{
     const pic=new Image();
@@ -78,8 +94,7 @@ export function lantern(hall,{portrait,still,menu}){
   window.addEventListener('blur',release);
   pointer.addEventListener('change',()=>{if(visible()){setPlates();loadProp();}});
 
-  // The two passes meet exactly at local coordinate (0,0). The palm occludes
-  // the pivot and the suspension loop rotates freely below the wrist.
+  // Both layers rotate around the suspension eye at local coordinate (0,0).
   function size(){
     if(!visible()||!hall.clientWidth||!hall.clientHeight)return;
     W=hall.clientWidth;H=hall.clientHeight;
@@ -122,12 +137,12 @@ export function lantern(hall,{portrait,still,menu}){
     requesting=mode;
     const [rest,hand]=daysky.carry.splice(0,2);
     const lamp=rest||image(mode,mode==='lantern'&&!take);
-    const glove=grip.firstElementChild||hand||image('left-glove');
-    Promise.all([lamp.decode(),glove.decode()]).then(()=>{
+    const palm=grip.firstElementChild||hand||image('left-hand');
+    Promise.all([lamp.decode(),palm.decode()]).then(()=>{
       loaded=mode;requesting='';
       texture=lamp;lastYaw=NaN;
       if(mode==='lantern')yaw=3;
-      if(!grip.firstElementChild)grip.append(glove);
+      if(!grip.firstElementChild)grip.append(palm);
       if(visible()){
         if(!W)size();
         wake();
@@ -187,12 +202,13 @@ export function lantern(hall,{portrait,still,menu}){
     const lane=take?.lane,enter=lane==='in',turning=take&&!enter;
     // Six held frames at 24 fps let the light arrive before a touch-led turn.
     const delay=turning?.25:0;
-    const u=take?clamp((take.video.currentTime-delay)*24/(enter?77:81)):0;
+    const t=take?Math.max(0,take.video.currentTime-delay):0;
+    const u=enter?distanceAt(Math.min(t,entrySeconds)):clamp(t*24/81);
     const turn=turning?ease(u,.036,.742):0;
     const walk=turning?ease(u,.17,.849):0;
     const reach=turning?ease(u,.53,.915):0;
-    const weight=Math.sin(Math.PI*(enter?u:walk))**2;
-    const foot=TAU*(enter?2.86*u+.031:2.16*u+.04);
+    const weight=enter?ease(t,.218,.89)*(1-ease(t,4.65,5.60)):Math.sin(Math.PI*walk)**2;
+    const foot=TAU*(enter?4.5*u+.082:2.16*u+.04);
     const left=aim==='left',right=aim==='right';
     const portrait=portraiture;
     // Keep the pin safely inside the gate and the cuff extending off frame.
@@ -210,25 +226,30 @@ export function lantern(hall,{portrait,still,menu}){
     spin=mix(spin,4.0+reach*6.8,turn);
     gripAngle=mix(gripAngle,-.035+.161*reach,turn);
     if(!take||enter){
-      const under=X*W+.087*M>signLeft-10;
-      const limit=(signTop-.254*M-12)/H;
+      const under=X*W+.084*lampScale*M>signLeft-6;
+      const limit=(signTop-.258*lampScale*M-12)/H;
       if(under&&signTop>0)Y=Math.min(Y,Math.max(.44,limit));
     }
-    // Pass below the brass wayfinding plaque until the door jamb leaves
-    // the frame. The portrait gate already clears it at waist height.
-    const threshold=enter?1-ease(u,.175,.558):0;
-    // The wider fixed lens now includes the two signs on either side of
-    // the doors. Compensate for cover cropping on short landscape screens.
-    // Keep the entire flame in frame and return to the original grip in the hall.
-    const carryY=clamp(.592+.127*W/H,.75,.834);
-    const carryScale=clamp((.986-carryY)/.241,.75,.94);
+    // Carry the grip beside the jamb while the wall plaque is in shot.
+    // Settle back on the left when the jamb has passed. Portrait crops
+    // clear both signs without a lateral lift.
+    const threshold=enter?1-ease(u,.072,.55):0;
+    const aspect=W/H,clearPlaque=threshold*ease(aspect,1.24,1.63);
+    X=mix(X,.19,clearPlaque);
+    gripAngle-=clearPlaque*(.09+.16*ease(aspect,1.7,2.2));
+    const waist=clamp(.592+.127*aspect,.75,.834);
+    const carryScale=clamp((.986-waist)/.241,.75,.94);
+    const carryY=Math.min(.983-carryScale*.258*lampScale*M/H,waist);
     Y=mix(Y,mix(carryY,.653,portrait),threshold);
     const breath=stationary?0:Math.sin(seconds*1.75);
     const step=Math.sin(foot-.35)*weight;
+    // The elbow absorbs most of the vertical step. The brass has its own
+    // gravity-driven swing below the grip, as it does in the two side takes.
+    const lift=enter?.010*weight*Math.cos(2*foot-.17):.013*weight*Math.sin(foot*2-.41);
     return {
       scale:1-(1-carryScale)*(1-portrait)*threshold,
       x:clamp(X*W/M,.092,.41)+.014*step+.0017*breath,
-      y:Y*H/M+.013*weight*Math.sin(foot*2-.41)+.003*breath,
+      y:Y*H/M+lift+.003*breath,
       wrist:gripAngle+.035*step+.004*breath,
       yaw:spin+3.35*step+.3*breath
     };
