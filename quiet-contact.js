@@ -15,5 +15,15 @@
   linkAnswers();
   new MutationObserver(linkAnswers).observe(list, {childList: true});
 
+  // The LP draft is loaded only from a Japanese service estimate.
+  if (document.documentElement.lang === 'ja') {
+    const preview = () => {
+      if (location.hash.startsWith('#lp-consult-') || document.getElementById('lp-draft'))
+        import('./ja/lp/consultation.js').then(module => module.consultationPreview());
+    };
+    preview();
+    window.addEventListener('hashchange', preview);
+  }
+
   // Shared three-language search/disclosure behavior lives in faq-cms.js.
 })();

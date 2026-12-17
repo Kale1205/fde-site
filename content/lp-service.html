@@ -1,0 +1,164 @@
+<main id="main-content" class="lp-menu">
+  <section class="lp-intro" id="services" aria-labelledby="production-services-title">
+    <div class="lp-intro-copy">
+      <p class="lp-kicker">イベント・広告用LP制作</p>
+      <h1 id="production-services-title"><span>写真をタップして楽しむ、</span><span>イベントのデジタルチラシ。</span></h1>
+      <p>季節限定のギフトや週末のイベントを、スマホで見やすい1ページに。気になる商品をタップすると、味や素材、こだわりをその場で読めます。</p>
+      <div class="lp-intro-links">
+        <a class="lp-linkbutton lp-solid" href="cases/valentine/index.html">バレンタインの作例<span aria-hidden="true">↗</span></a>
+        <a class="lp-linkbutton" href="cases/mochitsuki/index.html">餅つき大会の作例<span aria-hidden="true">↗</span></a>
+        <a class="lp-underline" href="#estimate">オプションを選んで料金を確認する<span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <figure id="orvelune" class="lp-taste">
+      <div class="lp-chocolate">
+        <img src="cases/valentine/images/quatre.webp" width="960" height="960" fetchpriority="high" alt="赤いハートの木苺ショコラなど、4粒のチョコレートを詰めた箱">
+        <span lang="fr" class="lp-chocolatier">ORVÉLUNE</span>
+        {{tasting}}
+      </div>
+      <figcaption>
+        <p class="lp-fiction">バレンタイン企画 <span aria-hidden="true"> / </span> 架空の自主制作例</p>
+        <p id="tasting-note" role="status" aria-atomic="true">気になるチョコをタップしてみてください。</p>
+        <noscript><p><a href="cases/valentine/index.html#collection">制作例で4粒の説明を読む</a></p></noscript>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="lp-slice" id="lp-production" aria-labelledby="lp-production-title">
+    <div class="lp-heading">
+      <div><p class="lp-kicker">予定料金（税込）</p><h2 id="lp-production-title">3つの料金例</h2></div>
+      <p>基本LP制作 {{base}} に、選んだ内容だけを加えます。<br>写真と原稿はお客様にご用意いただきます。</p>
+    </div>
+    <div class="lp-examples">{{examples}}</div>
+    <p class="lp-after">画像の新規制作・撮影は基本料金に含まれません。チラシやSNS広告用の画像・動画はオプションです。</p>
+  </section>
+
+  <section class="lp-slice lp-split" id="scope" aria-labelledby="lp-scope-title">
+    <div><p class="lp-kicker">基本LP制作　{{base}}（税込）</p>
+      <h2 id="lp-scope-title">基本料金に<br>含まれる内容</h2>
+      <p>1企画につき日本語1ページ。PC・スマホに対応し、基本レイアウトにロゴと配色を反映します。</p>
+      <a class="lp-underline" href="index.html#works">ほかの制作例を見る<span aria-hidden="true">↗</span></a>
+    </div>
+    <dl class="lp-scope">
+      <div><dt>メイン写真</dt><dd>スライド3枚まで。見出し、開催日、会場を掲載します。</dd></div>
+      <div><dt>商品・企画</dt><dd>3件まで。写真、名称、説明、価格を掲載します。</dd></div>
+      <div><dt>写真のタップ表示</dt><dd>合計12か所まで。タップした場所の説明が開きます。</dd></div>
+      <div><dt>特集</dt><dd>主役の商品やイベントの見どころを1件、写真と文章で紹介します。</dd></div>
+      <div><dt>開催案内</dt><dd>日時、会場、営業時間、既存の地図・予約・販売ページへの外部リンク。</dd></div>
+      <div><dt>FAQ・主催者情報</dt><dd>よくある質問4件まで、主催者名と連絡先。</dd></div>
+      <div><dt>支給画像</dt><dd>全体で6点まで。同じ画像を複数の場所で使えます。</dd></div>
+      <div><dt>軽微な修正</dt><dd>文字や画像の差し替えなど2回まで。</dd></div>
+    </dl>
+  </section>
+
+  <section class="lp-slice" id="estimate" aria-labelledby="estimate-title" tabindex="-1">
+    <div class="lp-heading"><div><p class="lp-kicker">オプションと概算見積もり</p><h2 id="estimate-title">必要なものを選ぶ</h2></div>
+      <p>追加料金はすべて税込です。<br>内容を変えると、合計と納期の目安が変わります。</p></div>
+    <noscript><p>自動計算にはJavaScriptが必要です。<a href="#combinations">組み合わせ別の料金表を見る</a></p></noscript>
+    <div class="lp-estimate-grid">
+      <div id="lp-options">
+        <fieldset disabled>
+          <legend>冒頭の演出</legend>
+          <p>いずれか1つを選択してください。冒頭の映像はスキップできます。SNS用の動画は別のオプションです。</p>
+          {{opening}}
+        </fieldset>
+        <fieldset disabled>
+          <legend>広告素材</legend>
+          <p>LPの写真とデザインを使って制作します。複数選べます。</p>
+          {{ads}}
+        </fieldset>
+        <fieldset disabled>
+          <legend>掲載内容・修正の追加</legend>
+          <p>基本料金に含まれる商品・企画3件、軽微な修正2回を超える分だけを選びます。</p>
+          {{copies}}
+        </fieldset>
+        <fieldset disabled>
+          <legend>設置・公開</legend>
+          {{install}}
+          <p>お客様が用意した公開先にLPを配置し、ご指定のページに埋め込みます。PCとスマホで表示とリンクを確認し、お客様の承認後に公開します。</p>
+          <p>事前に設置先URLと編集環境を確認します。iframeでの埋め込みが可能で、必要な編集権限をご用意いただける場合に対応します。</p>
+          <p id="lp-install-note">設置できない場合は、埋め込み料金{{setup}}はかかりません。公開用ファイルと手順書を納品します。</p>
+        </fieldset>
+      </div>
+      <aside id="summary" class="lp-summary" aria-labelledby="summary-title" tabindex="-1">
+        <div class="lp-print-header" hidden>Baked Kale　／　イベント・広告用LP制作</div>
+        <div class="lp-total">
+          <h3 id="summary-title">概算合計（税込）</h3>
+          <strong id="estimate-total">{{base}}</strong>
+        </div>
+        <dl id="estimate-lines"><div><dt>基本LP制作</dt><dd>{{base}}</dd></div><div><dt>写真スライド</dt><dd>0円</dd></div></dl>
+        <dl class="lp-shipping">
+          <div><dt>納期の目安</dt><dd id="estimate-days">{{duration}}</dd></div>
+          <div><dt>納品方法</dt><dd id="estimate-delivery">{{delivery}}</dd></div>
+        </dl>
+        <p hidden id="lp-fallback"></p>
+        <p class="lp-small">{{disclosure}}</p>
+        <div class="lp-print-terms" hidden>
+          <p>制作開始は素材がそろってから。お客様の確認期間を除きます。設置はLP完成と編集環境の準備がそろってから別途1〜3営業日です。</p>
+          <p>写真・原稿はお客様支給。新規の画像制作・撮影、印刷費、広告運用は含みません。設置は既存1ページの1か所、公開1回。iframeと編集権限を事前に確認します。</p>
+          <p>予定料金に基づく概算です。正規見積の受付は準備中です。</p>
+        </div>
+        <div class="lp-summary-controls" hidden>
+          <div><button type="button" id="lp-reset">選択をクリア</button><button type="button" id="lp-print">見積もりを印刷</button></div>
+          <a class="lp-linkbutton lp-solid" href="#consultation">相談について見る<span aria-hidden="true">↓</span></a>
+          <a href="#estimate" class="lp-edit">オプションに戻る ↑</a>
+        </div>
+      </aside>
+    </div>
+    <p class="lp-reader" id="estimate-status" role="status" aria-atomic="true"></p>
+    <div class="lp-mobile-bar" hidden>
+      <div><span>概算合計（税込）</span><strong id="mobile-total">{{base}}</strong></div>
+      <a class="lp-linkbutton lp-solid" href="#summary">見積もりを見る<span aria-hidden="true">↓</span></a>
+    </div>
+    <details class="lp-extra" id="combinations">
+      <summary>組み合わせ別の予定料金（税込）</summary>
+      <table><thead><tr><th scope="col">制作内容</th><th scope="col">ファイル納品</th><th scope="col">設置込み</th></tr></thead>
+        <tbody>{{combinations}}</tbody>
+      </table>
+    </details>
+  </section>
+
+  <section class="lp-slice lp-split" id="schedule" aria-labelledby="lp-dates">
+    <div><p class="lp-kicker">制作の流れ</p><h2 id="lp-dates">納期と納品方法</h2><p>素材がそろい制作を開始した日からの目安です。お客様のご確認期間は含みません。</p></div>
+    <div>
+      <dl class="lp-scope">
+        <div><dt>通常</dt><dd>7〜14日</dd></div>
+        <div><dt>3D開封付き</dt><dd>14〜21日</dd></div>
+        <div><dt>HPへの設置</dt><dd>LP完成と編集環境の準備がそろってから、別途1〜3営業日。</dd></div>
+      </dl>
+      <h3>ご用意いただくもの</h3>
+      <p>ロゴ、使用できる画像、確定原稿、開催日時・場所、リンク先URL。</p>
+      <h3>納品するもの</h3>
+      <p>公開用データ一式（HTML・CSS・JavaScript・画像などのZIP）と公開手順書、ご注文の広告素材。設置を選ばない場合は、お客様またはご指定の制作会社で公開をお願いします。</p>
+      <h3>対象外の作業</h3>
+      <p>既存サイトの改修・新規ページ作成、サーバー契約・管理、公開後の更新・撤去・保守、広告運用、印刷、撮影、予約・決済機能の開発、新規3Dモデル制作。</p>
+    </div>
+  </section>
+
+  <section class="lp-slice lp-split" id="lp-faq" aria-labelledby="lp-faq-title">
+    <div><p class="lp-kicker">FAQ</p><h2 id="lp-faq-title">よくある質問</h2></div>
+    <div class="lp-questions">
+      <details open><summary>基本料金でどこまでお願いできますか？</summary><p>税込{{base}}で、日本語1ページの制作と公開用ファイル・手順書の納品を予定しています。写真・原稿はご支給ください。チラシやSNS画像、縦型広告動画、設置・公開は別料金です。<a href="#scope">詳しい範囲を見る</a></p></details>
+      <details><summary>既存のホームページに設置できますか？</summary><p>事前に設置環境と編集権限を確認します。基本LPと設置で税込{{installTotal}}です。設置できない場合は{{setup}}を除き、ほかの選択はそのままファイルで納品します。</p></details>
+      <details><summary>3D開封を選ぶと広告動画も付いてきますか？</summary><p>税込{{threeTotal}}は、基本LPと冒頭の3D開封モーションの合計です。縦型広告動画とHPへの設置はそれぞれ追加で選べます。</p></details>
+      <details><summary>制作にどれくらいかかりますか？</summary><p>素材がそろい制作を開始してから通常7〜14日、3D開封付きは14〜21日です。設置には別途1〜3営業日を見込んでください。お客様の確認期間は除きます。</p></details>
+      <details><summary>全国から依頼できますか？</summary><p>日本全国からオンラインでご相談いただける予定です。現在は正規見積の受付を準備しています。</p></details>
+      <details><summary>制作例の画像も用意してもらえますか？</summary><p>ORVÉLUNEは架空の企画をもとに自主制作したLPです。実際の受注実績ではありません。作品のために用意した画像の新規制作や撮影は基本料金に含まれません。</p></details>
+      <details><summary>12問の参考診断で見積もりが出ますか？</summary><p><a href="diagnosis.html">12問の参考診断</a>では、企画内容を整理できます。金額はこのページで必要なものを選んでご確認ください。回答は自動で見積もりに反映されません。</p></details>
+      <details id="terms"><summary>利用条件・お支払いについて</summary>
+        <p>正規見積の内容と金額に合意してから受注し、支払い確認後に制作します。口座振込またはクレジットカードを予定しています。支払期限、手数料、キャンセル費用、納品後のサポートは受付開始前に確定し、契約前に説明します。</p>
+        <p>ご支給いただく原稿や写真は使用する権利のあるものをご用意ください。見積情報と連絡先は内容の確認と返信に利用する予定です。保管期間と削除窓口は整備中です。このページでは回答や見積内容を送信・保存しません。</p>
+        <p>広告費と広告運用は含みません。配信する場合は媒体、予算、期間、停止条件を別途決めます。掲載や売上、問い合わせ件数を保証するものではありません。</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="lp-slice lp-split" id="consultation" aria-labelledby="lp-inquiry">
+    <div><p class="lp-kicker">お問い合わせ</p><h2 id="lp-inquiry">ご相談の前に</h2></div>
+    <div>
+      <p>正規見積の受付は準備中です。選択内容はお問い合わせページで下書きとして確認できます。送信、注文、決済はできません。</p>
+      <a class="lp-linkbutton lp-solid" id="lp-inquiry-link" hidden href="../contact.html#contactForm">相談内容を確認する<span aria-hidden="true">→</span></a>
+      <noscript><p><a href="../contact.html">お問い合わせ先の情報を見る</a></p></noscript>
+    </div>
+  </section>
+</main>

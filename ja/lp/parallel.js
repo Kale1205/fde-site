@@ -1,25 +1,40 @@
 import * as media from './media-runtime.js';
-import {LP_ARCHIVE_CASES} from './media-schema.js';
+import {archiveWorks} from './archive-works.js';
 import {archiveFrameForSlot} from './archive-layout.js?v=approved-archive-v25-1';
 'use strict';
 (async () => {
 const q=(s,r=document)=>r.querySelector(s), qa=(s,r=document)=>[...r.querySelectorAll(s)];
-const field=q('#field'),plane=q('#plane'),archive=q('#archive'),stories=q('#works'),template=q('#material-data'),dialog=q('#inspect');
-const manifest=await media?.loadMedia();
-media?.galleryMedia(manifest,template,stories,archive);
-const items=qa('article',template.content), tileNodes=new Map(), points=new Map();
+const field=q('#field'),plane=q('#plane'),archive=q('#archive'),stories=q('#works'),dialog=q('#inspect');
+// Delay the original contact sheet until its own deep link is requested.
+// The library's portfolio uses Archive-only materials and no duplicate players.
+const libraryHidden=()=>!!document.documentElement.dataset.bkRoom&&document.documentElement.dataset.bkRoom!=='legacy';
+if(libraryHidden())await new Promise(resolve=>document.addEventListener('bk:legacy',resolve,{once:true}));
+const records=archiveWorks(await media.loadMedia());
+const tileNodes=new Map(), points=new Map();
 const [wordmarkName,wordmarkEdition]=q('#archive-title').textContent.trim().split(' ');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const MIN_ZOOM=.6,MAX_ZOOM=1;
-// One stable, repeating 5 × 5 contact sheet. The center is the Archive wordmark.
-const positions=Array.from({length:25},(_,i)=>String(i).padStart(2,'0'));
-const slots=positions.map(slot=>slot==='12'?null:manifest?.archive?.[slot]?.caseId===null?-(Number(slot)+1):Number(manifest?.archive?.[slot]?.caseId||LP_ARCHIVE_CASES[slot])-1);
-const material=positions.map((slot,i)=>slots[i]===null?null:media?.archiveMaterial(manifest,items,slot));
+// The original eight positions stay fixed. Repetitions fill unused cells
+// without bringing in a campaign picture, even if the CMS has legacy data.
+const layout=[
+  19, 13, 10, 18,  4,
+  21,  6,  7, 19,  7,
+  10, 18,null,13,  4,
+  13,  6,  7, 18, 19,
+  10, 21,  4, 21,  6,
+];
+const material=[], originals=Object.keys(records);
+for(const key of originals)material[Number(key)]=media.archiveMaterial({archive:records},[],key);
+const slots=layout.map((id,i)=>id===null||material[id]?id:Number(originals[i%originals.length]));
+if(!originals.length){
+ const note=document.createElement('p');note.className='archive-empty';note.setAttribute('role','status');
+ note.textContent='作品を読み込めませんでした。時間をおいてもう一度お試しください。';field.append(note);
+}
 const motionControl=q('.archive-motion-control');
 if(motionControl&&material.some(item=>item?.video))motionControl.hidden=false;
 let currentView=null,gather=null,framePending=0,viewWidth=0,viewHeight=0,poolColumns=0,poolRows=0;
 const zoomValue=q('#zoom-value'),zoomMinus=q('[data-do=minus]'),zoomPlus=q('[data-do=plus]');
-let x=0,y=0,originX=0,originY=0,z=1,W=1,H=1,vx=0,vy=0,anim=0,last=0,gesture=null,clickBlock=0,lastInspect=null,openIndex=0;
+let x=0,y=0,originX=0,originY=0,z=1,W=1,H=1,vx=0,vy=0,anim=0,last=0,gesture=null,clickBlock=0,lastInspect=null;
 let visibilityPaused=false,inspectReturn=null;
 const motionBlocked=reduceMotion=>visibilityPaused||document.hidden||document.documentElement.classList.contains('fde-loading')||(reduceMotion??reduced.matches)||window.BakedKaleDisplay?.motionPaused||document.documentElement.dataset.pageLoadingMotion==='still';
 const hasVideo=material.some(item=>item?.video);
@@ -32,12 +47,12 @@ if(hasVideo&&document.documentElement.classList.contains('fde-loading')){
  });
  loadingObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 }
-if(manifest?.archive){
+if(originals.length){
  const accessible=q('.material-access');
- for(const slot of Object.keys(manifest.archive)){
+ for(const slot of originals){
   const index=Number(slot),config=material[index];if(!config)continue;
   const control=document.createElement('button');
-  control.type='button';control.dataset.slot=slot;control.dataset.material=slots[index];
+  control.type='button';control.dataset.slot=slot;control.dataset.material=index;
   control.textContent=slot+' '+config.title;accessible.append(control);
  }
 }
@@ -52,13 +67,12 @@ function makeTile(col,row){
    mark.className='archive-wordmark';mark.append(name,' ',edition);tile.append(mark);
    return;
   }
-  const item=items[i],[w,ratio]=archiveFrameForSlot(slot,i),b=document.createElement('button');
+  const config=material[i];if(!config)return;
+  const [w,ratio]=archiveFrameForSlot(i,-1),b=document.createElement('button');
   const px=(slot%5+.5)*20,py=(Math.floor(slot/5)+.5)*20;
-  b.className='material-print';b.type='button';b.tabIndex=-1;b.dataset.material=i;b.dataset.slot=slot;b.dataset.archiveSource='archive:'+positions[slot];b.setAttribute('aria-label',(item?.dataset.title||'Archives')+'の素材');
+  b.className='material-print';b.type='button';b.tabIndex=-1;b.dataset.material=i;b.dataset.slot=slot;b.dataset.archiveSource='archive:'+String(i).padStart(2,'0');b.setAttribute('aria-label',config.title+'の素材');
   b.style.cssText='left:'+px+'%;top:'+py+'%;width:'+w*20.6+'%;--ratio:'+ratio+';--detail:'+(ratio<1?118:100)+'%';
-  const config=material[slot];
-  if(config)b.setAttribute('aria-label',config.title+'の素材');
-  b.append((config?.photo||item.firstElementChild).cloneNode(true));tile.append(b);
+  b.append(config.photo.cloneNode(true));tile.append(b);
   if(config)playback?.watch(b,config);
  });
  tile.style.cssText='width:'+W+'px;height:'+H+'px;left:'+col*W+'px;top:'+row*H+'px';plane.append(tile);return tile;
@@ -172,23 +186,21 @@ field.addEventListener('keydown',e=>{
 q('.field-tools').addEventListener('click',e=>{
  const b=e.target.closest('button[data-do]');if(!b)return;endGather(true);stop();if(b.dataset.do==='reset')reset();else zoom(z*(b.dataset.do==='plus'?1.17:1/1.17));
 });
-function showItem(i,slot){
- const unlinked=i<0;openIndex=unlinked?0:(i+items.length)%items.length;const a=items[openIndex],config=material[slot];
- const box=q('.inspect-image');
- box.classList.toggle('is-bookshelf-landscape',slot===19);
+function showItem(id){
+ const config=material[id],box=q('.inspect-image');
+ box.classList.toggle('is-bookshelf-landscape',id===19);
  inspectionPlayback?.unwatch(box);
- const still=(config?.photo||a.firstElementChild).cloneNode(true),alt=config?.alt||a.dataset.alt;
- if(alt){still.removeAttribute('aria-hidden');still.setAttribute('role','img');still.setAttribute('aria-label',alt);}
- if(unlinked&&config)still.style.aspectRatio=String(archiveFrameForSlot(slot,-1)[1]);
+ const still=config.photo.cloneNode(true);
+ if(config.alt){still.removeAttribute('aria-hidden');still.setAttribute('role','img');still.setAttribute('aria-label',config.alt);}
+ still.style.aspectRatio=String(archiveFrameForSlot(id,-1)[1]);
  box.replaceChildren(still);
  const control=q('[data-lp-motion]',dialog);
- if(control)control.hidden=!config?.video;
- if(config?.video)inspectionPlayback?.watch(box,config);
- q('#inspect-title').textContent=config?.title||a.dataset.title;
- const link=q('.inspect-link');link.hidden=unlinked;if(unlinked)link.removeAttribute('href');else link.href=config?.details||a.dataset.url;
+ if(control)control.hidden=!config.video;
+ if(config.video)inspectionPlayback?.watch(box,config);
+ q('#inspect-title').textContent=config.title;
 }
 function inspect(i,trigger){
- finishInspectReturn(false);endGather(true);stop();lastInspect=trigger;showItem(i,Number(trigger.dataset.slot??-1));
+ finishInspectReturn(false);endGather(true);stop();lastInspect=trigger;showItem(i);
  // Measure the expanded photo without the old sheet-scale entrance, and keep
  // that final layout after the travelling copy hands back to the real image.
  dialog.classList.toggle('is-photo-inspect',trigger.matches('.material-print'));
@@ -284,6 +296,10 @@ dialog.addEventListener('close',()=>{
  finishInspectReturn(false);
  dialog.classList.remove('is-photo-inspect');
  inspectionPlayback?.unwatch(q('.inspect-image'));playback?.refresh();
+ // Native dialog.close() restores keyboard focus synchronously. A user may
+ // already have moved to another work before the queued close event runs.
+ const focused=document.activeElement;
+ if(focused!==lastInspect&&focused?.matches('.material-access [data-material]'))return;
  if(lastInspect?.isConnected&&!lastInspect.closest('[hidden]')&&!lastInspect.classList.contains('material-print'))lastInspect.focus({preventScroll:true});
  else if(!archive.hidden)field.focus({preventScroll:true});
  else q('.view-switch a[href="#works"]').focus({preventScroll:true});
@@ -337,7 +353,8 @@ function currentPhotos(work){
  return viewPhotos(work);
 }
 function viewPhotos(work){
- return work?photoRecords(qa('.story-collage',stories).flatMap(card=>{const i=media?.originalStoryIndex(card)??Number(card.closest('li').className.match(/print-(\d+)/)?.[1]);return qa('.collage-print',card).map((p,j)=>[i,p,i+':'+j]);})):
+ // Negative IDs keep campaign covers independent of Archive-only images.
+ return work?photoRecords(qa('.feature-art',stories).map((el,n)=>[-1-n,el,'campaign-'+n])):
   photoRecords(qa('.material-print',plane).map((el,n)=>[Number(el.dataset.material),el,'slot-'+n]));
 }
 function startGather(from,to,work){
@@ -447,6 +464,12 @@ function startGather(from,to,work){
  task.timer=setTimeout(()=>{if(gather===task)endGather(true);},finishAfter+180);
 }
 function route(){
+ if(libraryHidden()){
+  endGather();clearGesture();stop();
+  if(dialog.open)dialog.close();
+  archive.hidden=true;stories.hidden=true;currentView=null;
+  playback?.refresh();inspectionPlayback?.refresh();return;
+ }
  const work=location.hash==='#works';
  if(currentView===work)return;
  const previous=currentView?stories:archive,moveFocus=previous.contains(document.activeElement)||dialog.open;

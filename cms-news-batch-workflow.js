@@ -1,5 +1,5 @@
-import {NewsPublisher,CmsError,REPO,persistedDraft,fingerprint,sha256,inspectImage,base64,applyDraft,updateSitemap} from './cms-news-workflow.js?v=20261215-175529';
-import {renderNewsPage} from './news-renderer.js?v=20261215-175529';
+import {NewsPublisher,CmsError,REPO,persistedDraft,fingerprint,sha256,inspectImage,base64,applyDraft,updateSitemap} from './cms-news-workflow.js?v=20261217-134404';
+import {renderNewsPage} from './news-renderer.js?v=20261217-134404';
 
 const CONTENT='content/site-content.json',NEWS=['news.html','ja/news.html','zh/news.html'];
 const clone=value=>structuredClone(value),json=value=>JSON.stringify(value,null,2)+'\n';

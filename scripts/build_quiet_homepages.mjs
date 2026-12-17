@@ -33,7 +33,12 @@ function japaneseTerms(source) {
 }
 async function renderJapaneseProduct() {
   const source = await readFile(new URL('./templates/v11/product-ja.html.inc', import.meta.url), 'utf8');
-  return withSharedImage(japaneseTerms(source).replaceAll('{{build}}', await build())
+  // The template footer also feeds other pages. Only the IMS product gets
+  // this second destination alongside its existing LP entry.
+  const product = source.replace(/<footer\b[\s\S]*?<\/footer>/, footer =>
+    footer.replace('<a href="lp/" data-lp-destination>広告・LP制作</a>',
+      '$&<a href="lp/service.html#lp-production">LP制作の予定料金と流れ</a>'));
+  return withSharedImage(japaneseTerms(product).replaceAll('{{build}}', await build())
     .replace('{{releaseTarget}}',releaseCopy.ja.date)
     .replace('{{productIntro}}', productIntro('ja'))
     .replace('{{productPlans}}', productPlans('ja')));

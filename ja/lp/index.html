@@ -11,17 +11,115 @@
 <meta name="twitter:image" content="https://kale1205.github.io/fde-site/assets/social/baked-kale-instagram-share-36bd831a4bf1.png">
 <meta name="twitter:image:alt" content="緑の背景にBaked Kaleの文字と白い立体アイコン。公式Instagramのプロフィール画像。">
 <!-- End shared official Instagram image -->
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="index,follow"><meta name="theme-color" content="#073e2c">
-<title>LP制作のデザイン例・素材アーカイブ | Baked Kale</title><meta name="description" content="Baked KaleのLP制作。チラシとWeb・SNS広告用の画像・動画まで制作します。架空のデザイン例と、LP制作の12問の参考診断をご案内します。正規見積の受付は準備中です。">
-<link rel="canonical" href="https://kale1205.github.io/fde-site/ja/lp/"><meta property="og:type" content="website"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="LP制作のデザイン例・素材アーカイブ | Baked Kale"><meta property="og:description" content="Baked KaleのLP制作。チラシとWeb・SNS広告用の画像・動画まで制作します。架空のデザイン例と、LP制作の12問の参考診断をご案内します。正規見積の受付は準備中です。"><meta property="og:url" content="https://kale1205.github.io/fde-site/ja/lp/">
+<title>写真・映像のポートフォリオとLP制作 | Baked Kale</title><meta name="description" content="写真・映像の作品と架空のLP制作例をご紹介します。イベント・広告用LPの基本制作は税込77,000円の予定です。設置と広告素材はオプション。現在は受付準備中です。">
+<link rel="canonical" href="https://kale1205.github.io/fde-site/ja/lp/"><meta property="og:type" content="website"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="写真・映像のポートフォリオとLP制作 | Baked Kale"><meta property="og:description" content="写真・映像の作品と架空のLP制作例をご紹介します。イベント・広告用LPの基本制作は税込77,000円の予定です。設置と広告素材はオプション。現在は受付準備中です。"><meta property="og:url" content="https://kale1205.github.io/fde-site/ja/lp/">
 <link rel="icon" type="image/svg+xml" sizes="any" href="../../assets/bakedkale-character.svg?v=tab-v1">
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/bakedkale-tab-v1-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../../assets/bakedkale-tab-v1-16.png">
-<script src="./lp-display.js?v=20261215-175529"></script>
+<script>(function selectInitialRoom(skylight){
+  const root=document.documentElement;
+  const hash=location.hash.substring(1);
+  const room=['archive','works'].includes(hash)?'legacy':['portfolio','studio'].includes(hash)?hash:'hall';
+  root.dataset.bkRoom=room;
+
+  // Select the physical lighting pass before the first paint. The review adapter
+  // only exists in an owner-only build. It may override the time, never the URL.
+  const read=()=>{
+    const epoch=Date.now();
+    const current=skylight(epoch);
+    const preview=window.bkReviewMinute?.(current);
+    return Number.isFinite(preview)?skylight(epoch,preview):current;
+  };
+  const prefix=period=>period==='day'?'':period+'-';
+  function apply({period,exposure}){
+    if(root.dataset.bkSky!==period){
+      for(const gate of ['wide','tall']){
+        for(const key of ['entrance','hall']){
+          root.style.setProperty('--bk-'+key+'-'+gate,
+            'url("./assets/atrium/'+prefix(period)+key+'-'+gate+'.webp")');
+        }
+      }
+      root.dataset.bkSky=period;
+    }
+    root.style.setProperty('--bk-shade',(1-exposure).toFixed(4));
+  }
+  // A first person entrance should start with the hand already visible, even
+  // over a slow connection. Reuse these Image objects in the interactive rig.
+  const carry=[];
+  if(room==='hall'){
+    const tint=document.querySelector('meta[name="theme-color"]');
+    if(tint)tint.content='#110e0b';
+    for(const name of ['lantern-rest','left-glove']){
+      const img=new Image();
+      img.alt='';img.draggable=false;img.decoding='async';img.fetchPriority='high';
+      img.src='./assets/atrium/'+name+'.webp';
+      carry.push(img);
+    }
+  }
+  window.bkSkylight=Object.freeze({read,apply,prefix,carry});
+  apply(read());
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(root.hasAttribute('data-bk-ready'))return;
+    delete root.dataset.bkShot;
+    root.dataset.bkRoom='legacy';
+    // Keep ordinary links available even if a module failed during transit.
+    if(!['archive','works'].includes(hash))history.replaceState(null,'','#works');
+    const works=document.getElementById('works');
+    if(works)works.hidden=false;
+    const archive=document.getElementById('archive');
+    if(archive)archive.hidden=location.hash!=='#archive';
+    document.dispatchEvent(new Event('bk:legacy'));
+  },{once:true});
+  const back=performance.getEntriesByType?.('navigation')[0]?.type==='back_forward';
+  let still=false;
+  try{still=localStorage.getItem('fde:still-icons')==='1'||sessionStorage.getItem('bk-detail-motion')==='paused';}catch{}
+  if(room==='hall'&&!hash&&!still&&!back&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData){
+    root.dataset.bkShot='in';
+  }
+})(function skylight(epoch, minuteOverride) {
+  const day = 86400000, jst = 9 * 3600000;
+  const local = epoch + jst;
+  const midnight = Math.floor(local / day) * day;
+  const minute = Number.isFinite(minuteOverride) ? minuteOverride : (local - midnight) / 60000;
+  const rad = Math.PI / 180;
+  const {cos,sin,asin,acos,tan,min,max} = Math;
+  const T = ((midnight - jst) / day - 10957) / 36525;
+  const omega = (125.04 - 1934.136 * T) * rad;
+  const tilt = (23.439291 - T*(.01300417 + T*(.00000016 - T*.00000050)) + .00256 * cos(omega)) * rad;
+  const anomaly = (357.52911 + T * (35999.05029 - .0001537*T)) * rad;
+  const mean = (280.46646 + T * (36000.76983 + .0003032*T)) * rad;
+  const center = (1.914602-T*(.004817+.000014*T))*sin(anomaly)
+    + (.019993-.000101*T)*sin(2*anomaly) + .000289*sin(3*anomaly);
+  const apparent = mean + (center - .00569 - .00478*sin(omega))*rad;
+  const dec = asin(sin(tilt)*sin(apparent));
+  const ecc = .016708634 - T*(.000042037+.0000001267*T);
+  const y = tan(tilt/2)**2;
+  const eq = (y*sin(2*mean)-2*ecc*sin(anomaly)+4*ecc*y*sin(anomaly)*cos(2*mean)
+    - y*y*sin(4*mean)/2-1.25*ecc*ecc*sin(2*anomaly))*4/rad;
+  const lat = 35.6581*rad, longitude = 139.7414;
+  const noon = 720 - 4*(longitude-135) - eq;
+  const A=sin(lat)*sin(dec), B=cos(lat)*cos(dec);
+  const half = acos((cos(90.833*rad)-A)/B)*4/rad;
+  const rise = noon-half, set = noon+half;
+  const height=asin(A+B*cos((minute-noon)*rad/4))/rad;
+  const east=minute<noon, clearance=east ? minute-rise : set-minute;
+  // Each lighting rig casts a different real grille shadow onto the floor.
+  // Exposure varies continuously between the selected camera takes.
+  const edge=min(145,half*.395);
+  const period=clearance < -17 ? 'night' : clearance < edge ? (east ? 'dawn':'amber') : 'day';
+  function fade(t) { const a=max(0,min(1,t));return a*a*(3-2*a); }
+  const exposure=period==='night'?.77+.20*fade((height+31)/28)
+    :period==='day'?.88+.12*fade((clearance-edge)/(half-edge))
+    :.51+.46*fade((clearance+17)/(edge*.79));
+  return {period,minute,rise,set,noon,height,exposure};
+});</script>
+<script src="./lp-display.js?v=20261217-134404"></script>
 <!-- FDE page loading -->
 <style data-page-loading-critical>#page-loading{display:none;position:fixed;inset:0;z-index:10000;background:#033f1b;color:#faf8f4;place-items:center;padding:20px;font:16px system-ui,sans-serif}html.fde-loading .site-shell,html.fde-loading .skip-link{visibility:hidden}html.fde-loading.fde-loading-visible #page-loading{display:grid}html.fde-loading-reveal #page-loading{display:grid;pointer-events:none;animation:entry-overlay-reveal 180ms ease-out both}@keyframes entry-overlay-reveal{from{opacity:1}to{opacity:0}}@media(prefers-reduced-motion:reduce){html.fde-loading-reveal #page-loading{display:none;animation:none}}.page-loading-panel{display:grid;justify-items:center;gap:16px;max-width:100%;text-align:center}.page-loading-art{position:relative;width:160px;max-width:42vw}.page-loading-art>img{display:block;width:100%;height:auto}.page-loading-art>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#page-loading progress{width:240px;max-width:76vw}#page-loading button{min-height:44px;padding:10px 18px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit}#page-loading button:focus-visible{outline:3px solid #faf8f4;outline-offset:4px}.page-loading-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}</style>
 <script data-page-loading-bootstrap>(function pageLoadingBootstrap(){
+ if(document.documentElement.dataset.bkRoom!=="legacy")return;
  const root=document.documentElement;
  try{if(localStorage.getItem('fde:still-icons')==='1')root.dataset.pageLoadingMotion='still';}catch{}
  const type=performance.getEntriesByType?.('navigation')?.[0]?.type;
@@ -87,38 +185,221 @@
  state.frame=requestAnimationFrame(observeDisplay);
  state.deadline=setTimeout(()=>release('timeout'),4000);
 })();</script>
-<link rel="stylesheet" href="../../page-loading.css?v=20261215-175529">
-<script defer src="../../page-loading.js?v=20261215-175529" data-page-loading-runtime></script>
+<link rel="stylesheet" href="../../page-loading.css?v=20261217-134404">
+<script defer src="../../page-loading.js?v=20261217-134404" data-page-loading-runtime></script>
 <!-- End FDE page loading -->
 
-<link rel="stylesheet" href="./showcase.css?v=20261215-175529">
-<link rel="stylesheet" href="./parallel.css?v=20261215-175529"><script type="module" src="./parallel.js?v=20261215-175529"></script>
-<link rel="stylesheet" href="../../na5-paint.css?v=20261215-175529">
-<link rel="stylesheet" href="../../ims-pages.css?v=20261215-175529">
-<script defer src="../../na5-paint.js?v=20261215-175529"></script>
+<link rel="stylesheet" href="./showcase.css?v=20261217-134404">
+<link rel="stylesheet" href="./parallel.css?v=20261217-134404"><link rel="stylesheet" href="./seasonal.css?v=20261217-134404"><script type="module" src="./parallel.js?v=20261217-134404"></script>
+<link rel="stylesheet" href="../../na5-paint.css?v=20261217-134404">
+<link rel="stylesheet" href="../../ims-pages.css?v=20261217-134404">
+<template id="bk-paint"><script defer src="../../na5-paint.js?v=20261217-134404"></script></template>
+<link rel="stylesheet" href="./atrium.css?v=20261217-134404">
+<script type="module" src="./atrium.js?v=20261217-134404"></script>
 </head><body class="parallel-page na5 ims-extended ims-portfolio">
 <div class="paint-field" aria-hidden="true"><canvas id="spectrumGl"></canvas></div>
 
 <!-- FDE loading panel -->
-<section id="page-loading" aria-label="ページの読み込み"><div class="page-loading-panel"><div class="page-loading-art"><img src="./assets/bakedkale-character.png" width="150" height="150" alt="Baked Kaleのキャラクター" decoding="async"><svg viewBox="0 0 150 150" aria-hidden="true"><g class="page-loading-mouth"><ellipse cx="90" cy="111" rx="5" ry="3.7" fill="#19452d"/><path d="M86 112q4 2 8 0" fill="none" stroke="#66815c" stroke-width=".7"/></g></svg></div><p>ページを準備しています <span data-page-loading-count hidden></span></p><progress aria-label="ページの読み込み"></progress></div></section>
+<section id="page-loading" aria-label="ページの読み込み"><div class="page-loading-panel"><div class="page-loading-art"><img loading="lazy" src="./assets/bakedkale-character.png" width="150" height="150" alt="Baked Kaleのキャラクター" decoding="async"><svg viewBox="0 0 150 150" aria-hidden="true"><g class="page-loading-mouth"><ellipse cx="90" cy="111" rx="5" ry="3.7" fill="#19452d"/><path d="M86 112q4 2 8 0" fill="none" stroke="#66815c" stroke-width=".7"/></g></svg></div><p>ページを準備しています <span data-page-loading-count hidden></span></p><progress aria-label="ページの読み込み"></progress></div></section>
 <p id="page-loading-status" class="page-loading-status" role="status" aria-live="polite" data-done="ページを表示しました。" data-partial="一部の読み込みを待たず、ページを表示しました。"></p>
 <!-- End FDE loading panel -->
 
+<div class="bk-library" id="bk-library" role="main">
+    <section id="hall" class="bk-hall" aria-label="入口">
+    <div class="bk-lens" aria-hidden="true">
+      <div class="bk-still"></div>
+      <div class="bk-washes"></div>
+      <div class="bk-film-plane"></div>
+    </div>
+    <div class="bk-rig" aria-hidden="true">
+      <div class="bk-traveller">
+        <div class="bk-glove"></div>
+        <div class="bk-brass"><canvas width="316" height="480"></canvas></div>
+      </div>
+    </div>
+    <header class="bk-hall-header">
+      <h1 class="bk-logo" tabindex="-1"><span class="bk-wordmark"><svg viewBox="0 0 44 36" width="42" height="34" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+  <path d="M22 34C20 22 13 16 2 14v14q12 0 20 6q8-6 20-6V14C31 16 24 22 22 34ZM22 33C22 19 17 12 8 7v9m14 17c0-14 5-21 14-26v9M22 33V13M15 12V3q7 5 7 10 0-5 7-10v9M3 21q11 1 19 13 8-12 19-13"/>
+</svg>Baked Kale</span></h1>
+      <div class="bk-hall-tools">
+        <button type="button" class="bk-skip" data-skip>Skip</button>
+        <button type="button" class="bk-round" data-replay aria-label="入館シーンをもう一度見る" title="入館シーンをもう一度見る"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-replay"><path d="M3.5 10A8.5 8.5 0 1 1 5.4 17.4M3.5 4v6h6"/></svg></button>
+        <button type="button" class="bk-round" data-open-menu aria-haspopup="dialog" aria-controls="bk-menu" aria-label="メニュー"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-menu"><path d="M2 8h20M2 16h20"/></svg></button>
+      </div>
+    </header>
+    <nav class="bk-wings" aria-label="展示室を選択">
+      <a class="bk-wing" href="#portfolio" data-room="portfolio">
+        <span class="bk-sign"><span class="bk-title" lang="en">Portfolio</span><span class="bk-caption">写真と映像</span></span>
+      </a><a class="bk-wing" href="#studio" data-room="studio">
+        <span class="bk-sign"><span class="bk-title" lang="en">LP Studio</span><span class="bk-caption">LP制作のご案内</span></span>
+      </a>
+    </nav>
+    <span class="bk-address" aria-live="polite" role="status"></span>
+  </section>
+    <section id="portfolio" class="bk-gallery" aria-labelledby="bk-portfolio-title">
+    <header class="bk-room-header">
+    <a href="#hall" data-room="hall" class="bk-brand" aria-label="Baked Kale　入口へ戻る"><span class="bk-wordmark"><svg viewBox="0 0 44 36" width="42" height="34" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+  <path d="M22 34C20 22 13 16 2 14v14q12 0 20 6q8-6 20-6V14C31 16 24 22 22 34ZM22 33C22 19 17 12 8 7v9m14 17c0-14 5-21 14-26v9M22 33V13M15 12V3q7 5 7 10 0-5 7-10v9M3 21q11 1 19 13 8-12 19-13"/>
+</svg>Baked Kale</span></a>
+    <nav class="bk-switch" aria-label="展示室"><a lang="en" href="#portfolio" data-room="portfolio" aria-current="page">Portfolio</a><a lang="en" href="#studio" data-room="studio">LP Studio</a></nav>
+    <div class="bk-room-tools"><a class="bk-home" href="#hall" data-room="hall" aria-label="入口へ戻る"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-returnHall"><path d="M3 20V11a9 9 0 0 1 18 0v9M7.5 20V11a4.5 4.5 0 0 1 9 0v9M1 20h22"/></svg><span>入口</span></a><button type="button" class="bk-round" data-open-menu aria-haspopup="dialog" aria-controls="bk-menu" aria-label="メニュー"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-menu"><path d="M2 8h20M2 16h20"/></svg></button></div>
+  </header>
+    <div class="bk-gallery-head">
+      <div class="bk-shelf-title"><h1 id="bk-portfolio-title" tabindex="-1">写真と映像</h1><span data-print-total></span></div>
+      <div class="bk-gallery-tools">
+        <button type="button" data-gallery-pause class="bk-round" aria-label="展示の動きを一時停止" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-pause"><path d="M8 5v14M16 5v14"/></svg><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-play"><path d="M6 4l13 8-13 8z"/></svg></button>
+        <button type="button" data-gallery-mode class="bk-round" aria-label="一覧で見る" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-grid"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-film"><path d="M2.5 5h19v14h-19zM7 5v14M17 5v14"/></svg></button>
+      </div>
+    </div>
+    <div class="bk-tracks" aria-busy="true"><span class="bk-loading" role="status">写真を読み込んでいます</span></div>
+    <div class="bk-gallery-foot"><p class="bk-drag-hint"><span aria-hidden="true"></span>左右にドラッグ<span aria-hidden="true"></span></p><span>作品を選ぶと拡大します</span></div>
+    <dialog class="bk-viewer" id="bk-viewer" aria-labelledby="bk-image-title">
+      <div class="bk-lightbox">
+        <div class="bk-viewer-head"><span class="bk-shot-count"></span><button type="button" data-dismiss aria-label="拡大表示を閉じる" class="bk-round" autofocus><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-close"><path d="M4 4l16 16M20 4L4 20"/></svg></button></div>
+        <div class="bk-viewer-main">
+          <button type="button" class="bk-round" data-step="-1" aria-label="前の作品"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-back"><path d="M15 4l-8 8 8 8"/></svg></button>
+          <div class="bk-frame"></div>
+          <button type="button" class="bk-round" data-step="1" aria-label="次の作品"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-next"><path d="M9 4l8 8-8 8"/></svg></button>
+        </div>
+        <div id="bk-image-title" class="bk-titlebar" aria-live="polite"></div>
+      </div>
+    </dialog>
+  </section>
+    <section id="studio" class="bk-studio" aria-labelledby="bk-studio-title">
+    <header class="bk-room-header">
+    <a href="#hall" data-room="hall" class="bk-brand" aria-label="Baked Kale　入口へ戻る"><span class="bk-wordmark"><svg viewBox="0 0 44 36" width="42" height="34" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+  <path d="M22 34C20 22 13 16 2 14v14q12 0 20 6q8-6 20-6V14C31 16 24 22 22 34ZM22 33C22 19 17 12 8 7v9m14 17c0-14 5-21 14-26v9M22 33V13M15 12V3q7 5 7 10 0-5 7-10v9M3 21q11 1 19 13 8-12 19-13"/>
+</svg>Baked Kale</span></a>
+    <nav class="bk-switch" aria-label="展示室"><a lang="en" href="#portfolio" data-room="portfolio">Portfolio</a><a lang="en" href="#studio" data-room="studio" aria-current="page">LP Studio</a></nav>
+    <div class="bk-room-tools"><a class="bk-home" href="#hall" data-room="hall" aria-label="入口へ戻る"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-returnHall"><path d="M3 20V11a9 9 0 0 1 18 0v9M7.5 20V11a4.5 4.5 0 0 1 9 0v9M1 20h22"/></svg><span>入口</span></a><button type="button" class="bk-round" data-open-menu aria-haspopup="dialog" aria-controls="bk-menu" aria-label="メニュー"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-menu"><path d="M2 8h20M2 16h20"/></svg></button></div>
+  </header>
+    <div class="bk-profile">
+      <div class="bk-bio">
+        <div class="bk-avatar"><img src="../../assets/instagram-bakedkale-profile-20261110.jpg" alt="" width="150" height="150" loading="lazy"></div>
+        <div class="bk-handle">
+          <h1 tabindex="-1" id="bk-studio-title"><a href="https://www.instagram.com/bakedkale/" aria-label="@bakedkale のInstagramを開く" target="_blank" rel="noopener noreferrer">bakedkale <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-instagram"><path d="M8 3h8q5 0 5 5v8q0 5-5 5H8q-5 0-5-5V8q0-5 5-5zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 7h.2"/></svg></a></h1>
+        </div>
+        <dl class="bk-stats">
+         <div><dt>制作例</dt><dd>2<small>件</small></dd></div>
+         <div><dt>予定料金（税込）</dt><dd>77,000<small>円〜</small></dd></div>
+         <div><dt>オンライン対応</dt><dd>全国</dd></div>
+        </dl>
+        <div class="bk-text">
+          <h2>Baked Kale <span>｜</span> LP・広告制作</h2>
+          <p>イベント・広告用のLPを制作します。<br>チラシやSNS広告素材はオプションです。</p>
+          <p class="bk-availability">正規見積の受付は準備中です。</p>
+        </div>
+        <div class="bk-bio-ctas">
+          <a href="./service.html#lp-production">料金と制作の流れ</a><a href="./service.html#estimate">概算を見積もる</a>
+        </div>
+      </div>
+      <nav class="bk-highlights" aria-label="LP制作のご案内">
+        <a href="./service.html#services" data-highlight="0" aria-label="制作内容" aria-haspopup="dialog"><span class="bk-bubble"><span class="bk-art" style="--highlight:url('./cases/mochitsuki/images/cover.jpg')" aria-hidden="true"></span></span><span>制作内容</span></a><a href="./service.html#lp-production" data-highlight="1" aria-label="予定料金" aria-haspopup="dialog"><span class="bk-bubble"><span class="bk-art" style="--highlight:url('./cases/valentine/images/coeur.webp')" aria-hidden="true"></span></span><span>予定料金</span></a><a href="./service.html#schedule" data-highlight="2" aria-label="制作の流れ" aria-haspopup="dialog"><span class="bk-bubble"><span class="bk-art" style="--highlight:url('./cases/mochitsuki/images/mochi.jpg')" aria-hidden="true"></span></span><span>制作の流れ</span></a><a href="./service.html#lp-faq" data-highlight="3" aria-label="よくある質問" aria-haspopup="dialog"><span class="bk-bubble"><span class="bk-art" style="--highlight:url('./cases/valentine/images/quatre.webp')" aria-hidden="true"></span></span><span>FAQ</span></a><a href="./service.html#terms" data-highlight="4" aria-label="利用条件" aria-haspopup="dialog"><span class="bk-bubble"><span class="bk-art" style="--highlight:url('./cases/valentine/images/duo.webp')" aria-hidden="true"></span></span><span>利用条件</span></a>
+      </nav>
+      <div class="bk-feed-nav" role="group" aria-label="制作例の表示切替">
+        <button type="button" data-feed="grid" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-grid"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>制作例</button>
+        <button type="button" data-feed="list" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-list"><path d="M3 5h18M3 12h18M3 19h18"/></svg>リスト</button>
+      </div>
+      <p class="bk-legend">架空のLP制作例です。実際の受注実績ではありません。</p>
+      <ul class="bk-feed" data-layout="grid">
+       <li><a class="bk-project bk-seasonal" href="./cases/mochitsuki/index.html" aria-label="福もち堂　新春餅つき大会の制作例">
+          <span class="bk-cover"><img src="./cases/mochitsuki/images/cover.jpg" loading="lazy" alt=""></span>
+          <span class="bk-project-meta"><strong>福もち堂　新春餅つき大会</strong><span>食品・イベント ／ 餅つきアニメーションと持ち帰り予約のデモ</span></span>
+         </a></li><li><a class="bk-project bk-seasonal" href="./cases/valentine/index.html" aria-label="ORVÉLUNE　バレンタイン限定ショップの制作例">
+          <span class="bk-cover"><img src="./cases/valentine/images/hero.webp" loading="lazy" alt=""><span class="bk-project-type" lang="fr">ORVÉLUNE</span></span>
+          <span class="bk-project-meta"><strong>ORVÉLUNE　バレンタイン限定ショップ</strong><span>食品・イベント ／ 一粒ずつ選べるショコラの紹介</span></span>
+         </a></li>
+      </ul>
+      <a class="bk-all" href="#works">制作例を詳しく見る</a>
+    </div>
+  </section>
+    <dialog id="bk-story" class="bk-story" aria-labelledby="bk-story-label">
+    <div class="bk-story-shell">
+      <div class="bk-progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="bk-story-bar"><span id="bk-story-label"><span class="bk-wordmark"><svg viewBox="0 0 44 36" width="42" height="34" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+  <path d="M22 34C20 22 13 16 2 14v14q12 0 20 6q8-6 20-6V14C31 16 24 22 22 34ZM22 33C22 19 17 12 8 7v9m14 17c0-14 5-21 14-26v9M22 33V13M15 12V3q7 5 7 10 0-5 7-10v9M3 21q11 1 19 13 8-12 19-13"/>
+</svg>Baked Kale</span></span><button type="button" aria-label="ハイライトを閉じる" autofocus data-dismiss class="bk-round"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-close"><path d="M4 4l16 16M20 4L4 20"/></svg></button></div>
+      <div class="bk-panels" aria-live="polite">
+        <section class="bk-highlight" hidden><span class="bk-art" style="--highlight:url('./cases/mochitsuki/images/cover.jpg')" aria-hidden="true"></span>
+          <div class="bk-highlight-copy"><h2>制作内容</h2><p>写真をタップして詳しく読める、イベント・広告用の1ページ。写真と原稿はご支給ください。チラシと広告素材はオプションです。</p>
+          <a href="./service.html#services">動く制作例を見る</a></div>
+        </section><section class="bk-highlight" hidden><span class="bk-art" style="--highlight:url('./cases/valentine/images/coeur.webp')" aria-hidden="true"></span>
+          <div class="bk-highlight-copy"><h2>予定料金</h2><p>基本LPは税込77,000円、設置込みは99,000円、3D開封付きは165,000円（設置別）の予定です。設置には事前確認が必要です。</p>
+          <a href="./service.html#lp-production">予定料金を詳しく見る</a></div>
+        </section><section class="bk-highlight" hidden><span class="bk-art" style="--highlight:url('./cases/mochitsuki/images/mochi.jpg')" aria-hidden="true"></span>
+          <div class="bk-highlight-copy"><h2>制作の流れ</h2><p>素材がそろい制作を開始してから通常7〜14日、3D開封付きは14〜21日。設置は別途1〜3営業日です。お客様の確認期間は除きます。</p>
+          <a href="./service.html#schedule">納期と納品方法を見る</a></div>
+        </section><section class="bk-highlight" hidden><span class="bk-art" style="--highlight:url('./cases/valentine/images/quatre.webp')" aria-hidden="true"></span>
+          <div class="bk-highlight-copy"><h2>よくある質問</h2><p>全国からオンラインでご相談いただける予定です。現在は連絡先を入力せずに、選択した内容の税込概算を確認できます。</p>
+          <a href="./service.html#lp-faq">ほかの質問と回答を見る</a></div>
+        </section><section class="bk-highlight" hidden><span class="bk-art" style="--highlight:url('./cases/valentine/images/duo.webp')" aria-hidden="true"></span>
+          <div class="bk-highlight-copy"><h2>利用条件</h2><p>表示料金は税込の概算です。正規見積で内容と金額に合意してから受注し、お支払いの確認後に制作を始めます。</p>
+          <a href="./service.html#terms">利用条件を見る</a></div>
+        </section>
+      </div>
+      <div class="bk-story-nav">
+        <button type="button" class="bk-round" data-slide="-1" aria-label="前のハイライト"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-back"><path d="M15 4l-8 8 8 8"/></svg></button>
+        <button type="button" class="bk-round" data-slide="1" aria-label="次のハイライト"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-next"><path d="M9 4l8 8-8 8"/></svg></button>
+      </div>
+    </div>
+  </dialog>
+    <dialog class="bk-drawer" id="bk-menu" aria-label="メニュー">
+    <div class="bk-drawer-head"><a href="#hall" data-room="hall" class="bk-brand" aria-label="Baked Kale　入口へ戻る"><span class="bk-wordmark"><svg viewBox="0 0 44 36" width="42" height="34" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+  <path d="M22 34C20 22 13 16 2 14v14q12 0 20 6q8-6 20-6V14C31 16 24 22 22 34ZM22 33C22 19 17 12 8 7v9m14 17c0-14 5-21 14-26v9M22 33V13M15 12V3q7 5 7 10 0-5 7-10v9M3 21q11 1 19 13 8-12 19-13"/>
+</svg>Baked Kale</span></a><button type="button" data-dismiss class="bk-round" aria-label="メニューを閉じる" autofocus><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-close"><path d="M4 4l16 16M20 4L4 20"/></svg></button></div>
+    <nav aria-label="メインメニュー">
+      <a href="#hall" data-room="hall"><span lang="en">Atrium</span><small>入口</small></a>
+      <a href="#portfolio" data-room="portfolio"><span lang="en">Portfolio</span><small>写真と映像</small></a>
+      <a href="#studio" data-room="studio"><span lang="en">LP Studio</span><small>LP制作</small></a>
+    </nav>
+    <div class="bk-directory">
+      <a href="./service.html#lp-production">予定料金と制作の流れ</a>
+      <a href="./service.html#estimate">オプションと概算見積もり</a>
+      <a href="./diagnosis.html">12問の参考診断</a>
+      <a href="#works">架空のLP制作例</a>
+      <a href="#archive">素材アーカイブ</a>
+      <a href="../ims.html">FDE製品</a>
+    </div>
+    <a class="bk-social" href="https://www.instagram.com/bakedkale/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-instagram"><path d="M8 3h8q5 0 5 5v8q0 5-5 5H8q-5 0-5-5V8q0-5 5-5zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 7h.2"/></svg> @bakedkale</a>
+  </dialog>
+  </div>
 <div class="site-shell"><a class="skip skip-link" href="#works">作品へスキップ</a>
 <header class="parallel-head">
-<div class="left-tools"><a class="identity" href="./index.html"><img src="./assets/bakedkale-character.png" width="28" height="28" alt=""><b>Baked Kale</b></a><a href="./service.html">制作の流れ <span aria-hidden="true">↗</span></a><a class="fde-link" href="../ims.html">FDE製品 <span aria-hidden="true">↗</span></a></div>
+<div class="left-tools"><a class="identity" href="./index.html"><img loading="lazy" src="./assets/bakedkale-character.png" width="28" height="28" alt=""><b>Baked Kale</b></a><a href="./service.html">制作の流れ <span aria-hidden="true">↗</span></a><a class="fde-link" href="../ims.html">FDE製品 <span aria-hidden="true">↗</span></a></div>
 <nav class="view-switch" aria-label="表示切替"><a href="#archive" aria-current="page">Archive</a><a href="#works">Stories</a></nav>
 <button class="theme" type="button" data-lp-theme aria-label="夜の表示に切り替え" aria-pressed="false"><span data-lp-theme-icon aria-hidden="true">☾</span></button>
 </header>
 <main id="main-content">
-<section id="archive" aria-labelledby="archive-title"><h1 class="sr-only" id="archive-title">Baked Kale</h1><div id="field" tabindex="0" role="region" aria-label="繰り返し表示する素材。ドラッグまたは矢印キーで移動" aria-describedby="archive-help"><div id="plane"></div></div><p class="sr-only" id="archive-help">矢印キーで移動、プラス・マイナスで60〜100%に拡大・縮小、ホームキーでリセット。素材の一覧を下に用意しています。</p><span class="sr-only" data-lp-reception>正規見積の受付は準備中です。制作例と12問の参考診断をご覧いただけます。</span>
+<section id="archive" aria-labelledby="archive-title"><h1 class="sr-only" id="archive-title">Baked Kale</h1><div id="field" tabindex="0" role="region" aria-label="繰り返し表示する素材。ドラッグまたは矢印キーで移動" aria-describedby="archive-help"><div id="plane"></div></div><p class="sr-only" id="archive-help">矢印キーで移動、プラス・マイナスで60〜100%に拡大・縮小、ホームキーでリセット。素材の一覧を下に用意しています。</p><span class="sr-only" data-lp-reception>正規見積の受付は準備中です。表示は税込の予定料金です。</span>
 <div class="field-tools" aria-label="拡大・表示位置"><button type="button" data-do="minus" aria-label="縮小">−</button><output id="zoom-value">100%</output><button type="button" data-do="plus" aria-label="拡大">+</button><button class="reset" type="button" data-do="reset" aria-label="表示をリセット">↺</button><button class="archive-motion-control" type="button" hidden data-lp-motion aria-label="動きを一時停止" aria-pressed="false"><span data-lp-motion-icon aria-hidden="true">Ⅱ</span></button></div>
-<div class="material-access"><p>素材を選択</p><button type="button" data-material="0">自家焙煎カフェ</button><button type="button" data-material="1">少人数ピラティス</button><button type="button" data-material="2">住宅リノベーション</button><button type="button" data-material="3">フラワーアトリエ</button><button type="button" data-material="4">革小物ブランド</button><button type="button" data-material="5">税理士事務所</button><button type="button" data-material="6">金属加工工場</button><button type="button" data-material="7">陶芸体験工房</button><button type="button" data-material="8">個別指導塾</button><button type="button" data-material="9">ビジネス写真スタジオ</button></div>
+<div class="material-access"><p>写真・映像を選択</p></div>
 </section>
-<section id="works" class="stories" aria-labelledby="stories-title"><h1 id="stories-title" class="sr-only">制作例</h1><ol class="prints"><li class="print-0"><a href="./cases/01.html" aria-label="01 自家焙煎カフェの制作例"><span class="story-collage" aria-hidden="true" style="--collage-paper:#f0e4d3;--collage-ink:#482e23;--collage-accent:#9a513e"><span class="collage-print cp-0" data-layer="0"><span class="photo " aria-hidden="true" style="--px:0%;--py:0%"></span></span><span class="collage-print cp-1" data-layer="1"><span class="photo " aria-hidden="true" style="--px:0%;--py:0%"></span><small class="collage-mark">VISUAL STUDY</small></span><span class="collage-print cp-2" data-layer="2"><span class="photo " aria-hidden="true" style="--px:0%;--py:0%"></span></span><span class="collage-print cp-3" data-layer="3"><span class="photo " aria-hidden="true" style="--px:0%;--py:0%"></span><small class="collage-mark">MATERIAL CROP</small></span><span class="collage-print cp-4" data-layer="4"><span class="photo " aria-hidden="true" style="--px:0%;--py:0%"></span><span class="collage-palette"><i></i><i></i><i></i><small>COLOUR STUDY</small></span></span><span class="collage-print cp-5" data-layer="5"><span class="photo " aria-hidden="true" style="--px:0%;--py:0%"></span></span><span class="collage-print cp-6" data-layer="6"><span class="photo " aria-hidden="true" style="--px:0%;--py:0%"></span><span class="collage-cover"><b>KISSA / 余白</b><strong>一杯から、<br>はじまる朝。</strong></span></span></span><span class="print-caption"><b>自家焙煎カフェ</b></span></a></li><li class="print-1"><a href="./cases/02.html" aria-label="02 少人数ピラティスの制作例"><span class="story-collage" aria-hidden="true" style="--collage-paper:#e8dfef;--collage-ink:#42334c;--collage-accent:#765b8f"><span class="collage-print cp-0" data-layer="0"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:0%"></span></span><span class="collage-print cp-1" data-layer="1"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:0%"></span><small class="collage-mark">VISUAL STUDY</small></span><span class="collage-print cp-2" data-layer="2"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:0%"></span></span><span class="collage-print cp-3" data-layer="3"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:0%"></span><small class="collage-mark">MATERIAL CROP</small></span><span class="collage-print cp-4" data-layer="4"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:0%"></span><span class="collage-palette"><i></i><i></i><i></i><small>COLOUR STUDY</small></span></span><span class="collage-print cp-5" data-layer="5"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:0%"></span></span><span class="collage-print cp-6" data-layer="6"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:0%"></span><span class="collage-cover"><b>SLOW FORM</b><strong>わたしの、<br>ペースで。</strong></span></span></span><span class="print-caption"><b>少人数ピラティス</b></span></a></li><li class="print-2"><a href="./cases/03.html" aria-label="03 住宅リノベーションの制作例"><span class="story-collage" aria-hidden="true" style="--collage-paper:#e5e6da;--collage-ink:#2c3d30;--collage-accent:#426551"><span class="collage-print cp-0" data-layer="0"><span class="photo " aria-hidden="true" style="--px:66.66666666666667%;--py:0%"></span></span><span class="collage-print cp-1" data-layer="1"><span class="photo " aria-hidden="true" style="--px:66.66666666666667%;--py:0%"></span><small class="collage-mark">VISUAL STUDY</small></span><span class="collage-print cp-2" data-layer="2"><span class="photo " aria-hidden="true" style="--px:66.66666666666667%;--py:0%"></span></span><span class="collage-print cp-3" data-layer="3"><span class="photo " aria-hidden="true" style="--px:66.66666666666667%;--py:0%"></span><small class="collage-mark">MATERIAL CROP</small></span><span class="collage-print cp-4" data-layer="4"><span class="photo " aria-hidden="true" style="--px:66.66666666666667%;--py:0%"></span><span class="collage-palette"><i></i><i></i><i></i><small>COLOUR STUDY</small></span></span><span class="collage-print cp-5" data-layer="5"><span class="photo " aria-hidden="true" style="--px:66.66666666666667%;--py:0%"></span></span><span class="collage-print cp-6" data-layer="6"><span class="photo " aria-hidden="true" style="--px:66.66666666666667%;--py:0%"></span><span class="collage-cover"><b>棲み継ぐ</b><strong>暮らしを、<br>編みなおす。</strong></span></span></span><span class="print-caption"><b>住宅リノベーション</b></span></a></li><li class="print-3"><a href="./cases/04.html" aria-label="04 フラワーアトリエの制作例"><span class="story-collage" aria-hidden="true" style="--collage-paper:#f3ddd8;--collage-ink:#652e42;--collage-accent:#a34c66"><span class="collage-print cp-0" data-layer="0"><span class="photo " aria-hidden="true" style="--px:100%;--py:0%"></span></span><span class="collage-print cp-1" data-layer="1"><span class="photo " aria-hidden="true" style="--px:100%;--py:0%"></span><small class="collage-mark">VISUAL STUDY</small></span><span class="collage-print cp-2" data-layer="2"><span class="photo " aria-hidden="true" style="--px:100%;--py:0%"></span></span><span class="collage-print cp-3" data-layer="3"><span class="photo " aria-hidden="true" style="--px:100%;--py:0%"></span><small class="collage-mark">MATERIAL CROP</small></span><span class="collage-print cp-4" data-layer="4"><span class="photo " aria-hidden="true" style="--px:100%;--py:0%"></span><span class="collage-palette"><i></i><i></i><i></i><small>COLOUR STUDY</small></span></span><span class="collage-print cp-5" data-layer="5"><span class="photo " aria-hidden="true" style="--px:100%;--py:0%"></span></span><span class="collage-print cp-6" data-layer="6"><span class="photo " aria-hidden="true" style="--px:100%;--py:0%"></span><span class="collage-cover"><b>atelier saison</b><strong>季節を、<br>束ねよう。</strong></span></span></span><span class="print-caption"><b>フラワーアトリエ</b></span></a></li><li class="print-4"><a href="./cases/05.html" aria-label="05 革小物ブランドの制作例"><span class="story-collage" aria-hidden="true" style="--collage-paper:#29211f;--collage-ink:#f0d3aa;--collage-accent:#cb945f"><span class="collage-print cp-0" data-layer="0"><span class="photo " aria-hidden="true" style="--px:0%;--py:50%"></span></span><span class="collage-print cp-1" data-layer="1"><span class="photo " aria-hidden="true" style="--px:0%;--py:50%"></span><small class="collage-mark">VISUAL STUDY</small></span><span class="collage-print cp-2" data-layer="2"><span class="photo " aria-hidden="true" style="--px:0%;--py:50%"></span></span><span class="collage-print cp-3" data-layer="3"><span class="photo " aria-hidden="true" style="--px:0%;--py:50%"></span><small class="collage-mark">MATERIAL CROP</small></span><span class="collage-print cp-4" data-layer="4"><span class="photo " aria-hidden="true" style="--px:0%;--py:50%"></span><span class="collage-palette"><i></i><i></i><i></i><small>COLOUR STUDY</small></span></span><span class="collage-print cp-5" data-layer="5"><span class="photo " aria-hidden="true" style="--px:0%;--py:50%"></span></span><span class="collage-print cp-6" data-layer="6"><span class="photo " aria-hidden="true" style="--px:0%;--py:50%"></span><span class="collage-cover"><b>NOMAD LEATHER</b><strong>使うほど、<br>自分らしく。</strong></span></span></span><span class="print-caption"><b>革小物ブランド</b></span></a></li><li class="print-5"><a href="./cases/06.html" aria-label="06 税理士事務所の制作例"><span class="story-collage" aria-hidden="true" style="--collage-paper:#edf2f6;--collage-ink:#233751;--collage-accent:#2b619c"><span class="collage-print cp-0" data-layer="0"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:50%"></span></span><span class="collage-print cp-1" data-layer="1"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:50%"></span><small class="collage-mark">VISUAL STUDY</small></span><span class="collage-print cp-2" data-layer="2"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:50%"></span></span><span class="collage-print cp-3" data-layer="3"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:50%"></span><small class="collage-mark">MATERIAL CROP</small></span><span class="collage-print cp-4" data-layer="4"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:50%"></span><span class="collage-palette"><i></i><i></i><i></i><small>COLOUR STUDY</small></span></span><span class="collage-print cp-5" data-layer="5"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:50%"></span></span><span class="collage-print cp-6" data-layer="6"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:50%"></span><span class="collage-cover"><b>はじめの会計</b><strong>開業の一歩を、<br>わかりやすく。</strong></span></span></span><span class="print-caption"><b>税理士事務所</b></span></a></li><li class="print-6"><a href="./cases/07.html" aria-label="07 金属加工工場の制作例"><span class="story-collage" aria-hidden="true" style="--collage-paper:#282925;--collage-ink:#f6e8da;--collage-accent:#ea7b3c"><span class="collage-print cp-0" data-layer="0"><span class="photo " aria-hidden="true" style="--px:66.66666666666667%;--py:50%"></span></span><span class="collage-print cp-1" data-layer="1"><span class="photo " aria-hidden="true" style="--px:66.66666666666667%;--py:50%"></span><small class="collage-mark">VISUAL STUDY</small></span><span class="collage-print cp-2" data-layer="2"><span class="photo " aria-hidden="true" style="--px:66.66666666666667%;--py:50%"></span></span><span class="collage-print cp-3" data-layer="3"><span class="photo " aria-hidden="true" style="--px:66.66666666666667%;--py:50%"></span><small class="collage-mark">MATERIAL CROP</small></span><span class="collage-print cp-4" data-layer="4"><span class="photo " aria-hidden="true" style="--px:66.66666666666667%;--py:50%"></span><span class="collage-palette"><i></i><i></i><i></i><small>COLOUR STUDY</small></span></span><span class="collage-print cp-5" data-layer="5"><span class="photo " aria-hidden="true" style="--px:66.66666666666667%;--py:50%"></span></span><span class="collage-print cp-6" data-layer="6"><span class="photo " aria-hidden="true" style="--px:66.66666666666667%;--py:50%"></span><span class="collage-cover"><b>KATA METALWORKS</b><strong>図面の先へ。</strong></span></span></span><span class="print-caption"><b>金属加工工場</b></span></a></li><li class="print-7"><a href="./cases/08.html" aria-label="08 陶芸体験工房の制作例"><span class="story-collage" aria-hidden="true" style="--collage-paper:#e4cead;--collage-ink:#3c362d;--collage-accent:#3d6a7b"><span class="collage-print cp-0" data-layer="0"><span class="photo " aria-hidden="true" style="--px:100%;--py:50%"></span></span><span class="collage-print cp-1" data-layer="1"><span class="photo " aria-hidden="true" style="--px:100%;--py:50%"></span><small class="collage-mark">VISUAL STUDY</small></span><span class="collage-print cp-2" data-layer="2"><span class="photo " aria-hidden="true" style="--px:100%;--py:50%"></span></span><span class="collage-print cp-3" data-layer="3"><span class="photo " aria-hidden="true" style="--px:100%;--py:50%"></span><small class="collage-mark">MATERIAL CROP</small></span><span class="collage-print cp-4" data-layer="4"><span class="photo " aria-hidden="true" style="--px:100%;--py:50%"></span><span class="collage-palette"><i></i><i></i><i></i><small>COLOUR STUDY</small></span></span><span class="collage-print cp-5" data-layer="5"><span class="photo " aria-hidden="true" style="--px:100%;--py:50%"></span></span><span class="collage-print cp-6" data-layer="6"><span class="photo " aria-hidden="true" style="--px:100%;--py:50%"></span><span class="collage-cover"><b>土と旅</b><strong>土と、<br>過ごす休日。</strong></span></span></span><span class="print-caption"><b>陶芸体験工房</b></span></a></li><li class="print-8"><a href="./cases/09.html" aria-label="09 個別指導塾の制作例"><span class="story-collage" aria-hidden="true" style="--collage-paper:#f9efb7;--collage-ink:#183858;--collage-accent:#2d639e"><span class="collage-print cp-0" data-layer="0"><span class="photo " aria-hidden="true" style="--px:0%;--py:100%"></span></span><span class="collage-print cp-1" data-layer="1"><span class="photo " aria-hidden="true" style="--px:0%;--py:100%"></span><small class="collage-mark">VISUAL STUDY</small></span><span class="collage-print cp-2" data-layer="2"><span class="photo " aria-hidden="true" style="--px:0%;--py:100%"></span></span><span class="collage-print cp-3" data-layer="3"><span class="photo " aria-hidden="true" style="--px:0%;--py:100%"></span><small class="collage-mark">MATERIAL CROP</small></span><span class="collage-print cp-4" data-layer="4"><span class="photo " aria-hidden="true" style="--px:0%;--py:100%"></span><span class="collage-palette"><i></i><i></i><i></i><small>COLOUR STUDY</small></span></span><span class="collage-print cp-5" data-layer="5"><span class="photo " aria-hidden="true" style="--px:0%;--py:100%"></span></span><span class="collage-print cp-6" data-layer="6"><span class="photo " aria-hidden="true" style="--px:0%;--py:100%"></span><span class="collage-cover"><b>あおぞら個別</b><strong>わかった、を<br>ひとつずつ。</strong></span></span></span><span class="print-caption"><b>個別指導塾</b></span></a></li><li class="print-9"><a href="./cases/10.html" aria-label="10 ビジネス写真スタジオの制作例"><span class="story-collage" aria-hidden="true" style="--collage-paper:#eeebe5;--collage-ink:#222220;--collage-accent:#4d4b48"><span class="collage-print cp-0" data-layer="0"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:100%"></span></span><span class="collage-print cp-1" data-layer="1"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:100%"></span><small class="collage-mark">VISUAL STUDY</small></span><span class="collage-print cp-2" data-layer="2"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:100%"></span></span><span class="collage-print cp-3" data-layer="3"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:100%"></span><small class="collage-mark">MATERIAL CROP</small></span><span class="collage-print cp-4" data-layer="4"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:100%"></span><span class="collage-palette"><i></i><i></i><i></i><small>COLOUR STUDY</small></span></span><span class="collage-print cp-5" data-layer="5"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:100%"></span></span><span class="collage-print cp-6" data-layer="6"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:100%"></span><span class="collage-cover"><b>STILL / STUDIO</b><strong>仕事の顔を、<br>写す。</strong></span></span></span><span class="print-caption"><b>ビジネス写真スタジオ</b></span></a></li></ol></section>
+<section id="works" class="stories" aria-labelledby="stories-title">
+<div class="portfolio-heading">
+  <h1 id="stories-title">LP制作例一覧</h1>
+  <p>架空の企画をもとに自主制作したLPです。<span>実際の受注実績ではありません。</span></p>
+</div>
+<a class="lp-feature" href="./cases/mochitsuki/index.html" aria-label="福もち堂 新春餅つき大会のLPを見る（架空の企画）">
+  <span class="feature-art"><img class="photo" src="./cases/mochitsuki/images/wide.jpg" width="1660" height="940" loading="lazy" alt="富士山と初日の出の前で羊がお餅をつく新春餅つき大会"></span>
+  <div>
+    <p class="category">食品・イベント　／　架空の企画</p>
+    <h2>福もち堂<small>新春 餅つき大会</small></h2>
+    <p class="intro">杵にくっついたお餅が、びよーん。画面をタップすると、5頭の羊が駆け寄ります。三色のお餅の持ち帰り予約のデモも体験できます。</p>
+    <span class="open-lp">LPを見る<svg viewBox="0 0 36 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 6h34l-7-5m7 5-7 5"/></svg></span>
+  </div>
+</a>
+<a class="lp-feature" href="./cases/valentine/index.html" aria-label="ORVÉLUNE バレンタイン限定ショップのLPを見る（架空の企画）">
+  <span class="feature-art"><img class="photo" src="./cases/valentine/orvelune-cover.webp" width="1660" height="940" loading="lazy" alt="赤いハートのショコラを主役にしたLPのPC版とスマートフォン版"></span>
+  <div>
+    <p class="category">食品・イベント　／　架空の企画</p>
+    <h2><span lang="fr">ORVÉLUNE</span><small>バレンタイン限定ショップ</small></h2>
+    <p class="intro">ショコラ専門店の限定ギフトを紹介するLPです。箱の中の気になる一粒をタップすると、味の説明が開きます。</p>
+    <span class="open-lp">LPを見る<svg viewBox="0 0 36 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 6h34l-7-5m7 5-7 5"/></svg></span>
+  </div>
+</a>
+</section>
 </main>
-<template id="material-data"><article data-title="自家焙煎カフェ" data-url="./cases/01.html" data-n="01"><span class="photo " aria-hidden="true" style="--px:0%;--py:0%"></span></article><article data-title="少人数ピラティス" data-url="./cases/02.html" data-n="02"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:0%"></span></article><article data-title="住宅リノベーション" data-url="./cases/03.html" data-n="03"><span class="photo " aria-hidden="true" style="--px:66.66666666666667%;--py:0%"></span></article><article data-title="フラワーアトリエ" data-url="./cases/04.html" data-n="04"><span class="photo " aria-hidden="true" style="--px:100%;--py:0%"></span></article><article data-title="革小物ブランド" data-url="./cases/05.html" data-n="05"><span class="photo " aria-hidden="true" style="--px:0%;--py:50%"></span></article><article data-title="税理士事務所" data-url="./cases/06.html" data-n="06"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:50%"></span></article><article data-title="金属加工工場" data-url="./cases/07.html" data-n="07"><span class="photo " aria-hidden="true" style="--px:66.66666666666667%;--py:50%"></span></article><article data-title="陶芸体験工房" data-url="./cases/08.html" data-n="08"><span class="photo " aria-hidden="true" style="--px:100%;--py:50%"></span></article><article data-title="個別指導塾" data-url="./cases/09.html" data-n="09"><span class="photo " aria-hidden="true" style="--px:0%;--py:100%"></span></article><article data-title="ビジネス写真スタジオ" data-url="./cases/10.html" data-n="10"><span class="photo " aria-hidden="true" style="--px:33.333333333333336%;--py:100%"></span></article></template>
-<dialog id="inspect" aria-labelledby="inspect-title"><div class="inspect-sheet"><div class="lp-inspect-tools"><div class="lp-display-tools" role="group" aria-label="表示と動き"><button class="lp-display-button" type="button" data-lp-theme aria-label="夜の表示に切り替え" aria-pressed="false"><span data-lp-theme-icon aria-hidden="true">☾</span></button><button class="lp-display-button" type="button" hidden data-lp-motion aria-label="動きを一時停止" aria-pressed="false"><span data-lp-motion-icon aria-hidden="true">Ⅱ</span></button></div><button class="close-inspect" type="button" aria-label="閉じる">×</button></div><div class="inspect-image" data-lp-motion-scope></div><div class="inspect-caption"><h2 id="inspect-title"></h2><a class="inspect-link" href="#works">制作例を見る ↗</a></div></div></dialog>
+<dialog id="inspect" aria-labelledby="inspect-title"><div class="inspect-sheet"><div class="lp-inspect-tools"><div class="lp-display-tools" role="group" aria-label="表示と動き"><button class="lp-display-button" type="button" data-lp-theme aria-label="夜の表示に切り替え" aria-pressed="false"><span data-lp-theme-icon aria-hidden="true">☾</span></button><button class="lp-display-button" type="button" hidden data-lp-motion aria-label="動きを一時停止" aria-pressed="false"><span data-lp-motion-icon aria-hidden="true">Ⅱ</span></button></div><button class="close-inspect" type="button" aria-label="閉じる">×</button></div><div class="inspect-image" data-lp-motion-scope></div><div class="inspect-caption"><h2 id="inspect-title"></h2></div></div></dialog>
 <noscript><style>#archive,.view-switch,.theme{display:none}.stories[hidden]{display:block}</style></noscript>
 </div>
 </body></html>

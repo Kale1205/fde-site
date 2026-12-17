@@ -77,7 +77,11 @@ test('authored detail copy replaces only supplied fields and stays literal text'
 
 test('gallery dependency loading belongs to the document module graph, not an uncaught navigation-time import',()=>{
  const source=readFileSync(new URL('../ja/lp/parallel.js',import.meta.url),'utf8');
- for(const path of ['media-runtime.js','media-schema.js','archive-layout.js?v=approved-archive-v25-1'])assert.match(source,new RegExp("^import .+ from '\\./"+path.replace(/[.?]/g,'\\$&')+"';",'m'));
+ const imports=source.split(/\r?\n/).filter(line=>line.startsWith('import '));
+ for(const path of ['media-runtime.js','archive-works.js','archive-layout.js?v=approved-archive-v25-1']){
+  assert.ok(imports.some(line=>line.endsWith(" from './"+path+"';")),'missing static import of '+path);
+ }
+ assert.match(readFileSync(new URL('../ja/lp/media-runtime.js',import.meta.url),'utf8'),/from '\.\/media-schema\.js';/);
  assert.match(readFileSync(new URL('../cms-lp-editor.js',import.meta.url),'utf8'),/from '\.\/ja\/lp\/archive-layout\.js\?v=slot07-frame-1';/);
  assert.equal(source.includes('import('),false,'rapid navigation must not cancel an uncaught delayed dynamic dependency');
  for(const path of ['index.html','examples.html'])assert.match(readFileSync(new URL('../ja/lp/'+path,import.meta.url),'utf8'),/<script type="module" src="[^"<>]*parallel\.js\?v=[^"<>]+"><\/script>/);

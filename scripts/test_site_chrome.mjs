@@ -32,7 +32,12 @@ test('v14 shares one painted surface across the public catalog, help, forms and 
     }
   }
   for (const name of ['index','examples','diagnosis','service']) pages.push('ja/lp/'+name+'.html');
-  for (let i=1;i<=10;i++) pages.push('ja/lp/cases/'+String(i).padStart(2,'0')+'.html');
+  for (const name of ['mochitsuki','valentine']) {
+    const html=read('ja/lp/cases/'+name+'/index.html');
+    assert.match(html,/架空/);
+    assert.match(html,/href="\.\.\/\.\.\/index\.html#studio"/);
+    assert.doesNotMatch(html,/site-chrome\.css|id="spectrumGl"/, 'Campaigns have their own permitted artwork');
+  }
   for (const file of pages) {
     const html=read(file), base='../'.repeat(file.split('/').length-1);
     assert.equal(html.split('id="spectrumGl"').length-1,1,file);
