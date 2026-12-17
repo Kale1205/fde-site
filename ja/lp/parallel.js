@@ -296,6 +296,10 @@ dialog.addEventListener('close',()=>{
  finishInspectReturn(false);
  dialog.classList.remove('is-photo-inspect');
  inspectionPlayback?.unwatch(q('.inspect-image'));playback?.refresh();
+ // Native dialog.close() restores keyboard focus synchronously. A user may
+ // already have moved to another work before the queued close event runs.
+ const focused=document.activeElement;
+ if(focused!==lastInspect&&focused?.matches('.material-access [data-material]'))return;
  if(lastInspect?.isConnected&&!lastInspect.closest('[hidden]')&&!lastInspect.classList.contains('material-print'))lastInspect.focus({preventScroll:true});
  else if(!archive.hidden)field.focus({preventScroll:true});
  else q('.view-switch a[href="#works"]').focus({preventScroll:true});
