@@ -1,5 +1,7 @@
 import {priceBook,money} from '../price-policy.js';
 import test from 'node:test';
+import {renderQuietPreview} from './build_quiet_form_preview.mjs';
+import {withV14Presentation} from './v14_presentation.mjs';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -7,8 +9,11 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 for (const locale of ['', 'ja/', 'zh/']) {
-  test(`${locale || 'en/'} preview is semantic, local and explicitly unindexed`, async () => {
-    const html = await readFile(path.join(root, locale, 'quiet-form.html'), 'utf8');
+  test(`${locale || 'en/'} standalone preview is absent and its internal template stays unindexed`, async () => {
+    await assert.rejects(stat(path.join(root,locale,'quiet-form.html')), {code:'ENOENT'});
+    const product = await readFile(path.join(root,locale,'ims.html'),'utf8');
+    assert.doesNotMatch(product,/quiet-form\.html/i);
+    const html = withV14Presentation(locale+'quiet-form.html',await renderQuietPreview(locale.slice(0,2)||'en'));
     assert.match(html, /name="robots" content="noindex,nofollow"/);
     assert.equal((html.match(/<h1\b/g) || []).length, 1);
     assert.equal((html.match(/class="quiet-comparison"/g) || []).length, 1);
@@ -31,6 +36,11 @@ for (const locale of ['', 'ja/', 'zh/']) {
       if (!file) { assert(ids.includes(fragment), `Missing local anchor ${fragment}`); continue; }
       let target = path.resolve(root, locale, file);
       assert((file === './' && target === root) || target.startsWith(root + path.sep));
+      if (path.basename(target)==='quiet-form.html') {
+        assert([root, path.join(root,'ja'), path.join(root,'zh')].includes(path.dirname(target)));
+        await assert.rejects(stat(target), {code:'ENOENT'});
+        continue;
+      }
       if ((await stat(target)).isDirectory()) target = path.join(target, 'index.html');
       const contents = await readFile(target);
       if (fragment) assert.match(contents.toString(), new RegExp(`id="${fragment}"`));
@@ -41,5 +51,5 @@ test('the unused legacy demo assets remain inert and isolated', async () => {
   const script = await readFile(path.join(root, 'quiet-form.js'), 'utf8');
   assert.match(script, /function updateMobile/);assert.match(script, /reset.addEventListener\('click'/);
   assert.doesNotMatch(script, /requestSubmit|IntersectionObserver|function tick|function start|motion-toggle|setInterval\(|localStorage|fetch\(|XMLHttpRequest|sendBeacon|WebSocket/);
-  for(const prefix of['','ja/','zh/'])for(const file of['index.html','quiet-form.html'])assert.doesNotMatch(await readFile(path.join(root,prefix,file),'utf8'),/motion-toggle|motion-announcement/);
+  for(const prefix of['','ja/','zh/'])for(const file of['index.html','ims.html'])assert.doesNotMatch(await readFile(path.join(root,prefix,file),'utf8'),/motion-toggle|motion-announcement/);
 });

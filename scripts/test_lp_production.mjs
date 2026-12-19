@@ -31,7 +31,7 @@ test('Japanese menus replace only the known pending LP destination and retain FD
  for(const name of ['index','quiet-form','license','goals','news','contact','customer','order']){
   const file='ja/'+name+'.html',html=beforeV8Text(file);assert.equal(html.split(liveLpDestination).length-1,3,file);assert(!html.includes(pendingLpDestination));assert.equal(normalizeFde(html.replaceAll(liveLpDestination,pendingLpDestination)),normalizeFde(retired(file,withJapaneseImsSearchPresentation(file,applyReviewedJapaneseUpdatesHtml(file,previous(file))))),file);
  }
- for(const name of ['ims','quiet-form','license','goals','contact','customer','order']){const html=read('ja/'+name+'.html');assert.equal(html.split('<a href="lp/" data-lp-destination>広告・LP制作</a>').length-1,3,name);assert(!html.includes(pendingLpDestination),name);}
+ for(const name of ['ims','license','goals','contact','customer','order']){const html=read('ja/'+name+'.html');assert.equal(html.split('<a href="lp/" data-lp-destination>広告・LP制作</a>').length-1,3,name);assert(!html.includes(pendingLpDestination),name);}
  assert.match(read('ja/index.html'),/href="(?:\.\/)?lp\/"/);
  const changed=liveLpDestination.replace('href="lp/"','href="unknown/"');assert.equal(withLpDestination('ja/index.html',changed),changed);for(const file of ['index.html','zh/index.html','ja/unrelated.html'])assert.equal(withLpDestination(file,pendingLpDestination),pendingLpDestination);
 });
@@ -49,11 +49,32 @@ test('the 12 approved question IDs stay in order and the examples are exactly th
  assert.equal(hash(prefix),'fb905cd0e0ed02e8aeb072481c572f6eae0f1195bfd3f08a55178f750d1539d7');assert.equal(hash(read('ja/lp/studies.js')),'2673c89ed142020e65fa6b4907fcca27dadf42274043a08c8c145bc24bb45d85');assert.equal(d.q.length,12);assert.deepEqual(d.selectedQuestionIds,[1,2,3,5,8,6,7,9,10,11,13,14]);assert.deepEqual(d.studies.map(s=>s.slug),['mochitsuki','valentine']);assert.deepEqual(d.q[4][1],[...d.studies.map(s=>s.title),'おまかせ','まだ迷っている']);assert(d.q[1][1].includes('大阪府'));assert(d.q[1][1].includes('海外'));assert(d.q[4][1].includes('おまかせ'));assert.equal(d.q[10][0],'一番伝えたい強みは何ですか？');assert.equal(d.q[11][0],'LPにはどこから来てもらう予定ですか？');
  assert(read('ja/lp/examples.html').includes('実際の受注実績ではありません'));assert(read('ja/lp/service.html').includes('実際の受注実績ではありません'));assert(!/\b(?:85000|130000)\b/.test(js));assert(js.includes('回答から料金は計算しません'));
 });
+test('the public example list is Studio, while the standalone Stories page stays unlisted',()=>{
+ const list=renderLpPage('examples'),entry=renderLpPage('index');
+ assert.match(list,/<meta name="robots" content="noindex,follow">/);
+ assert.match(entry,/<meta name="robots" content="index,follow">/);
+ assert.match(entry,/<a href="#studio" data-room="studio">架空のLP制作例<\/a>/);
+ assert.match(renderLpPage('service'),/href="index.html#studio">ほかの制作例を見る/);
+ for(const name of ['index','examples','service','diagnosis']){
+  assert.doesNotMatch(renderLpPage(name),/<a\b[^>]*href="[^"]*(?:#works|examples\.html)/);
+ }
+ for(const path of ['sitemap.xml','sitemap-lastmod.json'])assert.doesNotMatch(read(path),/examples\.html|#works/);
+ assert.equal(list.match(/class="lp-feature"/g).length,2);
+});
+
 test('approved showcase is a repeating material archive with two separately navigable seasonal campaigns',()=>{
  const js=read('ja/lp/parallel.js'),css=read('ja/lp/parallel.css'),html=read('ja/lp/index.html');
- for(const token of ['prefers-reduced-motion','pointermove','if(!points.size)clickBlock=0','currentPhotos','viewPhotos','pushState','startGather','endGather','setPointerCapture','cancelAnimationFrame','wrap(x+originX,W*z)','showModal()','hashchange',"b.tabIndex=-1"])assert(js.includes(token),token);
+ for(const token of ['prefers-reduced-motion','pointermove','if(!points.size)clickBlock=0','currentPhotos','viewPhotos','startGather','endGather','setPointerCapture','cancelAnimationFrame','wrap(x+originX,W*z)','showModal()','hashchange',"b.tabIndex=-1"])assert(js.includes(token),token);
  assert(js.includes("tile.setAttribute('aria-hidden','true')"));
  assert(!js.includes('mini-number'));assert.equal((html.match(/id="archive-title">Baked Kale/g)||[]).length,1);assert(js.includes("mark.className='archive-wordmark'"));assert(css.includes('.archive-wordmark'));assert(html.includes('>Archive</a>'));assert(html.includes('>Stories</a>'));assert.equal((html.match(/class="lp-feature"/g)||[]).length,2);assert.equal((html.match(/class="bk-project bk-seasonal"/g)||[]).length,2);assert(html.includes('class="fde-link" href="../ims.html"'));assert(read('ja/ims.html').includes('water-preparing'));assert(!read('ja/ims.html').includes('data-page-loading-bootstrap'));assert(!read('ja/index.html').includes('data-page-loading-bootstrap'));assert(!read('ja/index.html').includes('>ページを表示</button>'));
+ for(const page of [html,read('ja/lp/examples.html'),read('ja/lp/service.html'),read('ja/lp/diagnosis.html'),read('ja/lp/portfolio.js')]){
+  assert.doesNotMatch(page,/<a [^>]*href=["'][^"']*(?:#archive|#works|examples\.html)["']/);
+  if (page.includes('class="editorial-header"') && !page.includes('data-lp-examples')) {
+    assert.match(page,/href="index\.html#studio">制作例<\/a>/);
+  } else assert.match(page,/#portfolio|#hall/);
+ }
+ assert.match(read('ja/lp/examples.html'),/name="robots" content="noindex,follow"/);
+ assert.doesNotMatch(read('sitemap.xml'),/examples\.html|#archive/);
  assert(css.includes('prefers-reduced-motion:reduce'));assert(css.includes('touch-action:none'));
  for(let i=1;i<=10;i++){
   const path='cases/'+String(i).padStart(2,'0');
@@ -188,7 +209,7 @@ test('LP and IMS introduction publish only the approved character tab icons; oth
   assert.deepEqual([...head.matchAll(/<link rel="icon"[^>]*>/g)].map(x=>x[0]),siteTabIcon(prefix).split('\n'),name);
   assert.equal(normalizeSiteTabIcon(head).replace(legacySiteTabIcon(prefix),'').includes('bakedkale-tab-v1-'),false,name);
  }
- for(const [prefix,files] of [['',['cms-admin.html','license.html']],['../',['ja/license.html','zh/license.html','ja/quiet-form.html']]]){
+ for(const [prefix,files] of [['',['cms-admin.html','license.html']],['../',['ja/license.html','zh/license.html']]]){
   for(const file of files){const html=read(file);assert(html.includes(legacySiteTabIcon(prefix)),file);assert(!html.includes('bakedkale-tab-v1-'),file);}
  }
  const unrelated='<link rel="icon" href="/other.png">';

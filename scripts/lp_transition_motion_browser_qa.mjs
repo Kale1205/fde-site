@@ -24,8 +24,8 @@ try{
   await page.goto(base+'ja/lp/#archive');await page.waitForFunction(()=>document.querySelectorAll('#plane .material-print').length>0);
   await page.waitForFunction(()=>!document.documentElement.classList.contains('fde-loading'));
   for(const work of [true,false]){
-   const selector='.view-switch a[href="'+(work?'#works':'#archive')+'"]';
-   await page.locator(selector).click();await page.locator('.gather-layer').waitFor();
+   await page.goto(new URL(work?'#works':'#archive',page.url()).href);
+   await page.locator('.gather-layer').waitFor();
    const geometry=await page.evaluate(work=>{
     const layer=document.querySelector('.gather-layer'),all=layer.getAnimations({subtree:true});all.forEach(animation=>animation.pause());
     const read=transform=>{const m=new DOMMatrixReadOnly(transform);return {x:m.e,y:m.f,sx:Math.hypot(m.a,m.b),sy:Math.hypot(m.c,m.d),angle:Math.atan2(m.b,m.a)*180/Math.PI};};
@@ -71,12 +71,13 @@ try{
   }
   // Measure uninterrupted layer lifetime separately from the deterministic probe.
   for(const work of [true,false]){
-   await page.evaluate(()=>{
+   await page.evaluate(work=>{
     window.lpMotionTimes={};window.lpMotionObserver=new MutationObserver(records=>{for(const record of records){for(const node of record.addedNodes)if(node.classList?.contains('gather-layer'))lpMotionTimes.added=performance.now();for(const node of record.removedNodes)if(node.classList?.contains('gather-layer'))lpMotionTimes.removed=performance.now();}});
     lpMotionObserver.observe(document.body,{childList:true,subtree:true});
-    const clicked=event=>{if(event.target.closest('.view-switch a')){lpMotionTimes.clicked=performance.now();document.removeEventListener('click',clicked,true);}};document.addEventListener('click',clicked,true);
-   });
-   await page.locator('.view-switch a[href="'+(work?'#works':'#archive')+'"]').click();await page.locator('.gather-layer').waitFor();
+    window.addEventListener('hashchange',()=>{lpMotionTimes.clicked=performance.now();},{capture:true,once:true});
+   },work);
+   await page.goto(new URL(work?'#works':'#archive',page.url()).href);
+   await page.locator('.gather-layer').waitFor();
    const timings=await page.locator('.gather-print').evaluateAll(nodes=>nodes.map(node=>{const timing=node.getAnimations()[0].effect.getTiming();return {duration:timing.duration,delay:timing.delay};}));
    await page.locator('.gather-layer').waitFor({state:'detached'});
    const lifecycle=await page.evaluate(()=>{lpMotionObserver.disconnect();return {...lpMotionTimes,elapsed:lpMotionTimes.removed-lpMotionTimes.added,actionElapsed:lpMotionTimes.removed-lpMotionTimes.clicked,inFlight:document.querySelectorAll('.is-in-flight,.is-assembling').length};});

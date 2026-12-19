@@ -292,13 +292,13 @@ const assertInspectReturn=async target=>{
  await target.locator('#inspect').waitFor({state:'hidden'});
  if(await target.locator('.inspect-return-flight,.is-inspect-return-target').count())throw Error('Inspect return did not clean up');
 };
-// Verify both the v14 dark default and the existing optional light palette.
+// The Archive defaults to Portfolio paper. Night mode remains opt-in.
 const assertArchiveTheme=async theme=>{
- const colors=theme==='dark'?'rgb(241, 238, 229)|rgb(10, 38, 26)':'rgb(227, 230, 219)|rgb(232, 237, 226)';
+ const colors=theme==='dark'?'rgb(241, 238, 229)|rgb(48, 43, 36)':'rgb(241, 238, 229)|rgb(241, 235, 222)';
  const matte=await page.locator('.material-print').first().evaluate(node=>[document.body.dataset.theme,getComputedStyle(node).backgroundColor,getComputedStyle(document.body).backgroundColor]);
  if(matte.join('|')!==theme+'|'+colors)throw Error('Archive '+theme+' matte changed '+matte);
 };
-await assertArchiveTheme('dark');
+await assertArchiveTheme('light');
 await queueInspectReturnSample(page,hit);await page.keyboard.press('Escape');await assertInspectReturn(page);
 inspectMotion.push(await verifyPhotoInspectMotion(page));
 await page.emulateMedia({reducedMotion:'reduce'});await page.mouse.click(...hit);
@@ -306,10 +306,12 @@ if(!await page.locator('#inspect').isVisible())throw Error('Reduced-motion mater
 await page.locator('.close-inspect').click();
 if(await page.locator('#inspect').isVisible()||await page.locator('.inspect-return-flight').count())throw Error('Reduced-motion close animated');
 await page.emulateMedia({reducedMotion:'no-preference'});
-await page.locator('.theme').click();await assertArchiveTheme('light');
 await page.locator('.theme').click();await assertArchiveTheme('dark');
+await page.locator('.theme').click();await assertArchiveTheme('light');
 const beforeHash=await page.evaluate(()=>window.__fdePageLoading.started);
-const goStories=page.locator('.view-switch a[href="#works"]'),goArchive=page.locator('.view-switch a[href="#archive"]');
+const legacyView=(target,hash)=>target.goto(new URL(hash,target.url()).href);
+if(await page.locator('a[href$="#archive"],a[href$="#works"],a[href*="examples.html"]').count())throw Error('Public link to legacy view');
+if(await page.locator('meta[name="robots"]').getAttribute('content')!=='noindex,follow')throw Error('Archive must remain noindex');
 const opaqueFlight=async target=>target.evaluate(async()=>{
  const frames=[];const started=performance.now();
  while(document.querySelector('.gather-layer')&&performance.now()-started<800){
@@ -319,7 +321,7 @@ const opaqueFlight=async target=>target.evaluate(async()=>{
  }
  return frames;
 });
-await goStories.click();await page.locator('.gather-print').first().waitFor();
+await legacyView(page,'#works');await page.locator('.gather-print').first().waitFor();
 const flightPromise=opaqueFlight(page);
 if(await page.evaluate(()=>window.__fdePageLoading.started)!==beforeHash)throw Error('Archive hash switch restarted the entry loader');
 if(await page.locator('.gather-print').count()<3)throw Error('Stories gather needs multiple images');
@@ -327,12 +329,12 @@ await page.screenshot({path:path.join(out,engine+'-stories-transition.png'),anim
 await page.waitForTimeout(100);await page.screenshot({path:path.join(out,engine+'-stories-transition-middle.png'),animations:'allow'});
 await page.waitForTimeout(100);await page.screenshot({path:path.join(out,engine+'-stories-transition-end.png'),animations:'allow'});
 const flight=await flightPromise;if(!flight.length)throw Error('No moving photo frames were observed');if(flight.some(f=>f.count<3||!f.opaque))throw Error('Photo opacity dipped during the Stories flight '+JSON.stringify(flight));
-await goArchive.click();await page.locator('#archive.is-arriving').waitFor({state:'attached'});await page.locator('.gather-print').first().waitFor();
+await legacyView(page,'#archive');await page.locator('#archive.is-arriving').waitFor({state:'attached'});await page.locator('.gather-print').first().waitFor();
 if(await page.locator('.gather-print').count()<3)throw Error('reverse Archive needs multiple images');
 await page.screenshot({path:path.join(out,engine+'-archive-transition.png'),animations:'allow'});
 await page.locator('.gather-layer').waitFor({state:'detached'});
 if(await plane.evaluate(x=>x.style.transform)!==initial)throw Error('Archive position not retained');
-await goStories.click();await page.locator('.gather-layer').waitFor({state:'attached'});await page.locator('.gather-layer').waitFor({state:'detached'});
+await legacyView(page,'#works');await page.locator('.gather-layer').waitFor({state:'attached'});await page.locator('.gather-layer').waitFor({state:'detached'});
 const stories=page.locator('.stories .lp-feature');
 const campaigns=['mochitsuki','valentine'];
 if(await stories.count()!==campaigns.length)throw Error('Unexpected campaign count');
@@ -342,13 +344,18 @@ for(const [i,slug] of campaigns.entries()){
  if(!((await a.locator('.feature-art img').getAttribute('src')).includes('cases/'+slug+'/')))throw Error('Missing independent cover '+slug);
 }
 if(await page.locator('#works [data-archive-source],#inspect a[href],#archive [href*="cases/"]').count())throw Error('Archive campaign attribution');
-await page.emulateMedia({reducedMotion:'reduce'});await goArchive.click();await goStories.click();
+await page.emulateMedia({reducedMotion:'reduce'});await legacyView(page,'#archive');await legacyView(page,'#works');
 if(await page.locator('.gather-layer').count())throw Error('reduced motion gather unavailable');await page.emulateMedia({reducedMotion:'no-preference'});
 await stories.first().click();await page.waitForURL('**/cases/mochitsuki/index.html');
 if(!(await page.locator('body').innerText()).includes('架空'))throw Error('Missing sample notice');
 await page.screenshot({path:path.join(out,engine+'-detail.png')});
 await page.locator('a.back').click();await page.waitForURL('**#studio');await page.locator('#studio .bk-project').first().waitFor();
-await page.locator('.bk-all').click();await stories.first().waitFor();
+if(await page.locator('#studio .bk-project').count()!==2)throw Error('Studio must retain both projects');
+await page.locator('.bk-all').click();await page.waitForURL('**#portfolio');await page.locator('#portfolio').waitFor();
+if(await page.locator('meta[name="robots"]').getAttribute('content')!=='index,follow')throw Error('Portfolio must retain its public policy');
+await page.goto(base+'ja/lp/examples.html');await stories.first().waitFor();
+if(await page.locator('meta[name="robots"]').getAttribute('content')!=='noindex,follow')throw Error('Direct list must remain noindex');
+if(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor)!=='rgb(241, 235, 222)')throw Error('Stories paper');
 const touch=await browser.newContext({hasTouch:true,viewport:{width:390,height:844}});const phone=await touch.newPage();
 await phone.goto(base+'ja/lp/#archive');await phone.waitForTimeout(2200);const m=await wordmark(phone);if(!m||m.count!==1||m.text!=='Baked Kale')throw Error('Phone Archive wordmark '+JSON.stringify(m));
 const phoneHit=await phone.locator('.material-print').evaluateAll(xs=>{for(const x of xs){const r=x.getBoundingClientRect(),a=r.x+r.width*.5,b=r.y+r.height*.5;if(a>10&&a<380&&b>100&&b<740&&x.contains(document.elementFromPoint(a,b)))return [a,b]}});
@@ -366,7 +373,7 @@ if(await phonePlane.evaluate(x=>x.style.transform)!==beforeHeight)throw Error('H
 await phone.mouse.move(260,460,{steps:4});
 await phone.waitForFunction(old=>document.getElementById('plane').style.transform!==old,beforeHeight);await phone.mouse.up();
 await phone.locator('[data-do=reset]').tap();
-for(const [selector,dest] of [['.view-switch a[href="#works"]','#works'],['.view-switch a[href="#archive"]','#archive']]){await phone.locator(selector).tap();await phone.locator(dest+'.is-arriving').waitFor({state:'attached'});if(await phone.locator('.gather-print').count()<2)throw Error('mobile transition needs multiple images');await phone.locator('.gather-layer').waitFor({state:'detached'});}
+for(const dest of ['#works','#archive']){await legacyView(phone,dest);await phone.locator(dest+'.is-arriving').waitFor({state:'attached'});if(await phone.locator('.gather-print').count()<2)throw Error('mobile transition needs multiple images');await phone.locator('.gather-layer').waitFor({state:'detached'});}
 await touch.close();
 await page.setViewportSize({width:390,height:900});await page.goto(base+'ja/lp/diagnosis.html');await page.waitForTimeout(2200);await page.locator('#next').click();if(!await page.locator('#error').textContent())throw Error('empty validation');for(let i=0;i<12;i++){await page.locator('input[type=radio]').first().check();await page.locator('#next').click()}await page.locator('#request').click();if(!await page.locator('#lp-submit').isDisabled())throw Error('submit enabled');await page.locator('#return').click();await page.locator('#skip').click();if(await page.locator('#statconsent').isChecked())throw Error('consent default');await page.locator('#statconsent').check();await page.locator('#yes').click();if(!(await page.locator('#statstatus').textContent()).includes('送信や保存をしていません'))throw Error('stats false promise');await page.locator('#no').click();await page.locator('#return').click();await page.locator('#edit').click();if(await page.locator('#quiz').getAttribute('data-question-id')!=='01')throw Error('edit fail');
 for(const width of [320,390,768,1440,1920]){await page.setViewportSize({width,height:900});for(const p of ['ja/lp/','ja/lp/#portfolio','ja/lp/#studio','ja/lp/#archive','ja/lp/examples.html','ja/lp/service.html','ja/lp/diagnosis.html',...['','ja/','zh/'].flatMap(l=>['index','ims','goals','license','contact'].map(n=>l+n+'.html'))]){await page.goto(base+p);await page.waitForTimeout(2200);const info=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+2,title:document.title,broken:[...document.images].filter(i=>i.getClientRects().length&&getComputedStyle(i).visibility!=='hidden'&&i.complete&&!i.naturalWidth).map(i=>i.src)}));if(info.overflow||info.broken.length){await page.screenshot({path:path.join(out,engine+'-failure.png')});throw Error(JSON.stringify({width,path:p,...info}));}results.push({width,path:p,pass:true});if(p.startsWith('ja/lp/')&&[320,390,1440].includes(width))await page.screenshot({path:path.join(out,engine+'-'+width+'-'+(p.split('/').pop()||'index')+'.png')});}}

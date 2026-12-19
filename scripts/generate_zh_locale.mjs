@@ -147,6 +147,18 @@ function renderPage(name) {
     translated = renderStaticFaq(translated);
   }
   if (name === 'goals.html') {
+    // W04-ZH has its own introduction, regardless of whether W04-EN has chapter 00.
+    const intro = readFileSync(new URL('./templates/w04-zh-ims.html.inc', import.meta.url), 'utf8').trimEnd();
+    const description = '以咖啡店的出入库记录为例，了解 Baked Kale 正在开发的库存管理软件 IMS、FDE 的含义以及 IMS License Plus 的源代码提供计划。';
+    translated = translated
+      .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*"/g, '$1' + description + '"')
+      .replace(/(<nav class="mission-index"[^>]*>)([\s\S]*?)<\/nav>/, (_, open, links) => {
+        const rest = links.replace(/<a href="#ims">[^<]*<\/a>/, '').trim();
+        const items = '<a href="#ims">00 什么是 IMS？</a>' + rest;
+        return open + '\n          ' + items.replace(/<\/a>\s*<a /g, '</a>\n          <a ') + '\n        </nav>';
+      })
+      .replace(/^(?:      <section id="ims"[^>]*>[\s\S]*?<\/section>\s*?)?      <section id="fde"/m,
+        () => intro + '\n\n      <section id="fde"');
     if (output.includes('data-goals-motion')) {
       // Localized controls/provenance, identical illustrative code identifiers.
       const sample=/<code data-code-source>[\s\S]*?<\/code>/;

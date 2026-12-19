@@ -25,27 +25,61 @@ test('copy extraction retains nested inline text without markup',()=>{
 for(const folder of ['', 'ja/', 'zh/']) {
   const name=folder+'goals.html';
   const current=normalizeAssetBuildKeys(readFileSync(name,'utf8'));
+  const zh = folder === 'zh/';
+  const ids = ['ims','fde','approach','partnership'];
+  const intro = current.match(/<section id="ims"[^>]*>[\s\S]*?<\/section>/)?.[0];
   const previous=withV12Subpage(name,normalizeAssetBuildKeys(beforeV8Text(name)));
   test(`${name}: approved structure is composed and idempotent`,()=>{
     assert.equal(normalizeAssetBuildKeys(renderQuietGoals(previous)),previous);
     assert.equal(renderQuietGoals(current),current);
     assert.equal((current.match(/class="mission-hero-band"/g)||[]).length,1);
-    assert.equal((current.match(/class="mission-chapter-heading"/g)||[]).length,3);
+    assert.equal((current.match(/class="mission-chapter-heading"/g)||[]).length,ids.length);
+    const index = current.match(/<nav class="mission-index"[^>]*>([\s\S]*?)<\/nav>/)[1];
+    assert.deepEqual([...index.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]), ids);
+    assert.deepEqual([...current.matchAll(/<section id="([^"]+)" class="mission-chapter\b/g)].map(m=>m[1]), ids);
+    if (zh) {
+      assert.ok(index.includes('<a href="#ims">00 什么是 IMS？</a>'));
+      assert.equal(intro,readFileSync(new URL('./templates/w04-zh-ims.html.inc',import.meta.url),'utf8').trim());
+      assert.match(intro,/00 \/ 什么是 IMS？/);
+      assert.match(intro,/Inventory Management System.*正在开发的库存管理软件/);
+      assert.match(intro,/入库.*出库.*库存不足/);
+      assert.doesNotMatch(current,/\bLP\b|落地页|着陆页|广告制作|landing pages?|data-lp-destination/i);
+    } else if (folder==='ja/') {
+      assert.ok(index.includes('<a href="#ims">00 IMSとは</a>'));
+      assert.match(intro,/00 \/ IMSとは/);
+      assert.match(intro,/IMS（Inventory Management System）.*在庫管理ソフト/);
+      assert.match(intro,/href="ims.html#receiving"/);
+    } else {
+      assert.ok(index.includes('<a href="#ims">00 What is IMS?</a>'));
+      assert.match(intro,/00 \/ What is IMS\?/);
+      assert.match(intro,/Inventory Management System/);
+      assert.match(intro,/development build/);
+      assert.doesNotMatch(current,/\bLP\b|landing pages?|data-lp-destination/i);
+    }
     assert.ok(current.includes('goals-journey'));
-    assert.equal((current.match(/class="mission-step" aria-hidden="true"/g)||[]).length,3);
-    assert.equal((current.match(/class="mission-text mission-visual"/g)||[]).length,3);
+    assert.equal((current.match(/class="mission-step" aria-hidden="true"/g)||[]).length,ids.length);
+    assert.equal((current.match(/class="mission-text mission-visual"/g)||[]).length,ids.length);
     for(const asset of ['goals-understand-work','goals-open-system','goals-partner-dialogue']) {
       assert.ok(current.includes(`src="${folder?'../':''}assets/${asset}.png" width="1536" height="1024" alt="" loading="lazy" decoding="async"`));
     }
     assert.match(current,/<div class="mission-proof mission-layered" data-goals-motion data-desk-layout="01">[\s\S]*?<figure class="mission-code">[\s\S]*?<figure class="mission-recording">/);
   });
-  test(`${name}: prose and metadata are unchanged, only requested closing CTAs removed`,()=>{
+  test(`${name}: preserve existing copy and metadata outside the localized IMS introduction`,()=>{
     assert.match(head(current),/^<link rel="stylesheet" href="(?:\.\.\/)?about-social\.css\?v=BUILD">$/m);
-    assert.equal(head(current).replace(/^<link rel="stylesheet" href="(?:\.\.\/)?about-social\.css\?v=BUILD">\n/m,''),head(previous));
+    const expectedHead = zh ? head(previous).replaceAll(
+      '了解 FDE 的含义、Baked Kale 为何提供包含源代码的系统，以及我们持续成为您软件合作伙伴的目标。',
+      '以咖啡店的出入库记录为例，了解 Baked Kale 正在开发的库存管理软件 IMS、FDE 的含义以及 IMS License Plus 的源代码提供计划。'
+    ) : folder==='ja/' ? head(previous)
+      .replaceAll('概要 | Baked Kale FDE','在庫管理ソフトIMSとは？ FDEの考え方と事業概要 | Baked Kale')
+      .replaceAll('FDEの考え方から、ソースコード付きシステムという取り組み、あなたのシステム屋であり続けるというBaked Kaleの目標まで。',
+        'Baked Kaleが開発中の在庫管理ソフトIMSを、入庫と在庫履歴の例で紹介します。現場の仕事から考えるFDE、ソースコード付きシステムへの取り組み、私たちが目指す関係もお伝えします。')
+      : head(previous);
+    const meta = folder==='ja/' ? head(current).replace(/<style>\n  #ims \{[^<]+<\/style>\n/,'') : head(current);
+    assert.equal(meta.replace(/^<link rel="stylesheet" href="(?:\.\.\/)?about-social\.css\?v=BUILD">\n/m,''),expectedHead);
     // W04 may only recompose the proof, mark sample code, and add motion controls.
     const outsideProof=s=>s.replace(/<div class="mission-proof(?: mission-layered)?"[\s\S]*?(?=<details class="mission-transcript"(?: hidden)?>)/,'').replace(/<figure class="mission-code">[\s\S]*?<figure class="mission-recording">[\s\S]*?<\/figure>/,'');
     const withoutSns=value=>value.replace(/<section class="about-social[\s\S]*?<\/section>/,'');
-    assert.deepEqual(prose(outsideProof(withoutSns(current))),prose(outsideProof(previous)));
+    assert.deepEqual(prose(outsideProof(withoutSns(current.replace(intro,'')))),prose(outsideProof(previous)));
     const closing=current.match(/<section id="partnership"[\s\S]*?<\/section>/)[0];
     assert.doesNotMatch(closing,/<a\b|mission-actions|mission-plan-link/);
     assert.ok(current.includes('href="contact.html"'));

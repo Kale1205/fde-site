@@ -31,6 +31,7 @@ test('v8 independent sources repair drift or missing generated outputs without r
   for(const path of sites)assert.equal(existsSync(join(fixture,path)),false,'check must never write '+path);
   ok(run('build_quiet_homepages'));ok(run('build_quiet_homepages','--check'));
   for(const path of sites)equal(path);
+  ok(run('build_quiet_form_preview'));ok(run('build_quiet_form_preview','--check'));
   const zhGoals=join(fixture,'zh/goals.html');
   const original=readFileSync(zhGoals,'utf8');assert.ok(original.includes('社交账号'));
   writeFileSync(zhGoals,original.replace('社交账号','stale-title'));
@@ -40,9 +41,10 @@ test('v8 independent sources repair drift or missing generated outputs without r
   ok(run('generate_zh_locale'));ok(run('generate_zh_locale','--check'));
   for(const path of new Set([...sites,...zh]))equal(path);
   for(const d of dirs){
+    assert.equal(existsSync(join(fixture,d,'quiet-form.html')),false);
     assert.equal(existsSync(join(fixture,d,'news.html')),false);
     assert.equal(existsSync(join(fixture,d,'demo.html')),false);
-    for(const file of ['license.html','contact.html','order.html','customer.html','quiet-form.html'])equal(d+file);
+    for(const file of ['license.html','contact.html','order.html','customer.html'])equal(d+file);
   }
   for(const file of ['cms-admin.js','contact-config.js','contact-direct.js','price-policy.js'])equal(file);
 });

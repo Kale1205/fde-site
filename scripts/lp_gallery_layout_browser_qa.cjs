@@ -47,7 +47,7 @@ module.exports=async function verifyGallery(browser,base,out,engine='chromium'){
   assert.equal(await page.locator('#inspect video,#inspect a[href],#inspect .case-media').count(),0);
   assert.ok((await page.locator('#inspect .photo img').getAttribute('src')).endsWith('/'+owner.photo));
   await page.locator('.close-inspect').click();
-  await page.locator('.view-switch [href="#works"]').click();
+  await page.goto(new URL('#works',page.url()).href);
   await page.locator('#works .lp-feature').first().waitFor();
   assert.equal(await page.locator('#works [data-archive-source],#works img[src*="/archive/"]').count(),0);
   assert.equal(await page.locator('#works .lp-feature').count(),2);
@@ -97,7 +97,7 @@ module.exports=async function verifyGallery(browser,base,out,engine='chromium'){
    console.log(engine+': no H.264 decode; clip playback and touch-drag over clip skipped');
   }
   if(out)await page.screenshot({path:join(out,engine+'-lp-gallery-archive.png')});
-  await page.locator('.view-switch [href="#works"]').click();
+  await page.goto(new URL('#works',page.url()).href);
   await page.locator('#works .lp-feature').first().waitFor();
   assert.equal(await page.locator('.archive-loop').count(),0);
   assert.equal(await page.locator('.gather-layer video').count(),0);

@@ -186,6 +186,11 @@
 <link rel="stylesheet" href="ims-subpages-na3.css?v=20261218-052522">
 <link rel="stylesheet" href="ims-pages.css?v=20261218-052522">
 <script defer src="na5-paint.js?v=20261218-052522"></script>
+<link rel="stylesheet" href="ims-guides.css?v=20261218-052522">
+<link rel="stylesheet" href="ims-cm-embed-v9.css?v=20261218-052522">
+<link rel="stylesheet" href="ims-product-en.css?v=20261218-052522">
+<script defer src="ims-cm-v9.js?v=20261218-052522"></script>
+<script defer src="ims-product-en.js?v=20261218-052522"></script>
 </head>
 <body class="gallery-page quiet-home na5 ims-extended ims-na3">
 <div class="paint-field" aria-hidden="true"><canvas id="spectrumGl"></canvas></div>
@@ -206,21 +211,75 @@
 <section class="quiet-hero" id="product" aria-labelledby="hero-title">
 <div class="section-frame">
 <p class="release-line" data-release-notice><span aria-hidden="true">—</span><span>Target launch: January 2027<span class="release-availability">Not yet available for purchase.</span></span></p>
-<div class="ims-intro"><h1 id="hero-title">IMS inventory software</h1><p>Use IMS as it comes or build your own inventory app.</p></div>
+<div class="ims-intro"><h1 id="hero-title">IMS inventory software</h1><p>Record stock coming in and going out, check what’s on hand and spot items running low.</p></div>
 <div class="ims-choices"><article class="ims-choice">
 <img class="ims-art" data-ims-icon="hero-license" src="assets/ims-license-update.webp" alt="" width="960" height="960" fetchpriority="high">
 <div class="ims-caption"><p class="ims-name">IMS License</p><h2>Use IMS as it comes</h2></div>
-<p>For restaurants and small businesses that want ready-to-use software to track stock and record daily movements.</p><p class="ims-label">Monthly subscription with Updates</p>
+<p>For restaurants and small businesses that want to check stock before closing each day.</p><p class="ims-label">Monthly subscription with Updates</p>
 <a class="ims-jump" href="#license">See features and pricing<span aria-hidden="true"> →</span></a>
 </article>
 <article class="ims-choice">
 <img class="ims-art" data-ims-icon="hero-plus" src="assets/ims-license-plus-customize.webp" alt="" width="960" height="960" fetchpriority="high">
 <div class="ims-caption"><p class="ims-name">IMS License Plus</p><h2>Build your own app</h2></div>
-<p>For companies that want to start with the IMS source code and tailor an inventory app to their workflows.</p><p class="ims-label">Source code and internal modification rights planned</p>
-<a class="ims-jump" href="#license-plus">Explore in-house development<span aria-hidden="true"> →</span></a>
+<p>For teams that want to adapt the receiving screen and entry fields to their workflows.</p><p class="ims-label">Source code and internal modification rights planned</p>
+<a class="ims-jump" href="#license-plus">See customization and pricing<span aria-hidden="true"> →</span></a>
 </article></div>
-<p class="ims-availability">IMS (Inventory Management System) is in development for Windows. We plan to include an app user guide with both products. No trial version is planned. <a class="ims-jump" href="goals.html#layered-desk">Watch the development build in action<span aria-hidden="true"> →</span></a></p>
+<p class="ims-availability">IMS (Inventory Management System) is in development for Windows. We plan to include an app user guide with both products. No trial version is planned. <a class="ims-jump" href="#receiving">See how to record a delivery<span aria-hidden="true"> →</span></a></p>
 </div>
+</section>
+<section class="section-frame" aria-labelledby="receiving-title">
+  <div id="receiving" class="bk-walk">
+    <p class="bk-overline">IMS DEVELOPMENT BUILD</p>
+    <h2 id="receiving-title">Record a delivery in three steps</h2>
+    <p class="bk-deck">You have 2 ballpoint pens in stock. Another 18 arrive. <br>Here’s how IMS records the delivery and updates the total to 20.</p>
+    <ol class="bk-frames">
+      <li>
+        <a class="bk-shot bk-select" href="assets/ims-stock-select.png" aria-label="Enlarge step 1, two pens in stock">
+          <img src="assets/ims-stock-select.png" width="900" height="700" loading="lazy" alt="The DEMO-011 ballpoint pen row shows 2 in stock and a low stock warning.">
+          <span class="bk-ring" aria-hidden="true"></span>
+        </a>
+        <h3><b>01</b> Find the pens</h3>
+        <p>Search for <strong>DEMO-011</strong> and select the ballpoint pen. The product row shows <strong>2</strong> pens in stock.</p>
+      </li>
+      <li>
+        <a class="bk-shot bk-receive" href="assets/ims-stock-receive.png" aria-label="Enlarge step 2, quantity received">
+          <img src="assets/ims-stock-receive.png" width="900" height="700" loading="lazy" alt="Receive stock is selected. The quantity field shows 18 before confirmation.">
+          <span class="bk-ring" aria-hidden="true"></span>
+        </a>
+        <h3><b>02</b> Enter the delivery</h3>
+        <p>Choose <strong>Receive stock</strong>. Enter <strong>18</strong> for the pens that arrived, then confirm the inventory change.</p>
+      </li>
+      <li>
+        <a class="bk-shot bk-history" href="assets/ims-stock-history.png" aria-label="Enlarge step 3, updated stock and movement history">
+          <img src="assets/ims-stock-history.png" width="900" height="700" loading="lazy" alt="The pen row shows 20 in stock. Recent movement history shows a receipt of +18.">
+          <span class="bk-ring" aria-hidden="true"></span>
+        </a>
+        <h3><b>03</b> Check the history</h3>
+        <p>The new total is <strong>2 + 18 = 20</strong> pens. In <strong>Recent movement history</strong>, the entry for this delivery shows <strong>+18</strong>.</p>
+      </li>
+    </ol>
+    <p class="bk-hint">Select a screenshot to enlarge it. The screenshots show the Japanese interface with sample data.</p>
+    <div id="layered-desk" class="bk-clip">
+      <a class="bk-play" href="assets/ims-v1-operation-ja.mp4" data-recording="Pens · Japanese interface" aria-describedby="pen-clip">
+        <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2Q3 1 4 1.5L14 7.5Q15 8 14 8.5L4 14.5Q3 15 3 14Z" fill="currentColor"/></svg>
+        Watch the pen example <span>12 sec</span>
+      </a>
+      <p id="pen-clip">Japanese interface · 2 + 18 = 20 pens</p>
+      <a class="bk-next" href="assets/ims-v1-operation-en.mp4" data-recording="Paper cups · English interface" aria-describedby="cup-clip">Watch the paper cup example (12 sec)</a>
+      <p id="cup-clip">English interface · 3 + 17 = 20 paper cups</p>
+    </div>
+  </div>
+</section>
+<section class="section-frame" id="in-house" aria-labelledby="own-title">
+  <div class="ims-cm-v9 ims-cm-v9-product">
+    <h2 id="own-title">Build on the IMS source code</h2>
+    <p>With IMS License Plus, your developers could add an inspection field to the receiving screen so staff can record a check when a delivery arrives.</p>
+    <figure>
+      <ims-pc-demo class="ims-cm-v9-embed" aria-hidden="true"></ims-pc-demo>
+      <figcaption>Illustrative screens with fictional data show the dashboard, purchasing trends, inventory map and stock editor.</figcaption>
+    </figure>
+    <p class="bk-hint">Concept preview with sample data. Features may change during development.</p>
+  </div>
 </section>
 <section class="quiet-plans section-frame" id="plans" aria-labelledby="plan-title">
 <h2 class="quiet-heading" id="plan-title">Choose how you’ll use IMS</h2>
@@ -252,7 +311,53 @@
 <div class="sample-note"><strong>Native app: in development</strong><p>Planned launch support is Windows only. Supported Windows versions and system requirements will be published before sales open. iOS and iPadOS versions are planned for future support, with no confirmed release date. macOS is not supported. Upgrade, restore and recovery are not available in the current development build.</p></div>
 </section>
 
+<section class="section-frame" id="ims-faq" aria-labelledby="ims-faq-title">
+  <h2 id="ims-faq-title">Questions about IMS</h2>
+  <div class="na4-faq">
+    <details>
+      <summary>Which IMS product should I choose?</summary>
+      <p>Choose IMS License to use the app as supplied, with Updates included in the monthly subscription. Choose IMS License Plus if your developers need the source code to adapt the app for internal use. We plan to include an app user guide with both products.</p>
+    </details>
+    <details id="license-eligibility">
+      <summary>Can I use IMS as a sole proprietor?</summary>
+      <p>Yes. At launch, we plan to offer both products to individuals, including sole proprietors, and to organizations for their own business use. Separate legal entities generally need separate agreements.</p>
+    </details>
+    <details id="csv-import">
+      <summary>Can I import an Excel inventory spreadsheet?</summary>
+      <p>Save the spreadsheet as a CSV file first. We plan to support CSV imports of product details and current stock levels in the first release. You won’t be able to import past stock movements. You’ll need to import the data yourself using the app’s user guide. Baked Kale does not offer migration assistance or import data on your behalf.</p>
+    </details>
+    <details>
+      <summary>Which devices will IMS support?</summary>
+      <p>We plan to launch the installed app on Windows only. We’ll publish supported Windows versions and system requirements before sales begin. Future iOS and iPadOS support has no confirmed release date. macOS is unsupported.</p>
+    </details>
+    <details>
+      <summary>Can my team customize IMS?</summary>
+      <p>IMS License Plus is planned to include source code and the right to change screens, fields and stock workflows for internal use. Your team would manage updates and security. The scope of custom development or maintenance by Baked Kale is still undecided.</p>
+    </details>
+    <details>
+      <summary>How much will IMS cost?</summary>
+      <p>We plan to offer IMS License free for the first month, then charge $31 a month including Updates. The planned one-time price for IMS License Plus is $699 for the first 6 months after launch and $1,043 afterward. All prices are in USD. Tax treatment and launch dates are still unconfirmed. <a href="license.html#comparison">Compare the planned terms</a>.</p>
+    </details>
+    <details>
+      <summary>Can I buy or try IMS now?</summary>
+      <p>No. We’re aiming for January 2027, but the launch date is unconfirmed. No trial is planned. The free first month applies to the License subscription after launch. You can <a href="goals.html#layered-desk">watch the development build in action</a> with sample data.</p>
+    </details>
+  </div>
+  <p class="ims-help"><a href="contact.html#faqSearch">Search all IMS questions</a> <a href="contact.html#contactForm">Ask about IMS</a></p>
+</section>
 </main>
+<dialog class="bk-zoom" aria-labelledby="bk-current" closedby="any">
+  <div class="bk-bar">
+    <b id="bk-current" aria-live="polite"></b>
+    <button type="button" data-close autofocus>Close ×</button>
+  </div>
+  <div class="bk-full"></div>
+  <div class="bk-bar" data-paging>
+    <button type="button" data-prev>Previous</button>
+    <span></span>
+    <button type="button" data-next>Next</button>
+  </div>
+</dialog>
 <footer class="site-footer section-frame"><a class="v6-footer-brand" href="./" aria-label="Baked Kale home"><img src="assets/bakedkale-character-intact.png" width="48" height="48" alt=""><span aria-hidden="true">Baked Kale</span></a><nav class="footer-nav" aria-label="Footer navigation"><a href="./">Home</a><a href="ims.html" data-ims-destination aria-current="page">IMS products</a><a href="goals.html">Our Goals</a><a href="contact.html">Contact</a></nav><small>© 2026 Baked Kale FDE</small></footer>
 </div>
 </body></html>

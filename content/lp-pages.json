@@ -7,7 +7,7 @@
   },
   "service": {
     "bodyClass": "quiet-page gallery-page gallery-subpage refined-page lp-page lp-service",
-    "source": "content/lp-service.html"
+    "source": ".github/lp-source/lp-service.html"
   },
   "diagnosis": {
     "bodyClass": "quiet-page gallery-page gallery-subpage refined-page lp-page",

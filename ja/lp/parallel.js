@@ -302,7 +302,7 @@ dialog.addEventListener('close',()=>{
  if(focused!==lastInspect&&focused?.matches('.material-access [data-material]'))return;
  if(lastInspect?.isConnected&&!lastInspect.closest('[hidden]')&&!lastInspect.classList.contains('material-print'))lastInspect.focus({preventScroll:true});
  else if(!archive.hidden)field.focus({preventScroll:true});
- else q('.view-switch a[href="#works"]').focus({preventScroll:true});
+ else if(!stories.hidden)q('.stories-current').focus({preventScroll:true});
 });
 function endGather(settled=false){
  if(!gather)return;
@@ -464,32 +464,34 @@ function startGather(from,to,work){
  task.timer=setTimeout(()=>{if(gather===task)endGather(true);},finishAfter+180);
 }
 function route(){
+ const display=window.BakedKaleDisplay;
  if(libraryHidden()){
+  display?.syncView?.();
   endGather();clearGesture();stop();
   if(dialog.open)dialog.close();
   archive.hidden=true;stories.hidden=true;currentView=null;
   playback?.refresh();inspectionPlayback?.refresh();return;
  }
- const work=location.hash==='#works';
+ const work=display?.isStories?.()??(location.hash==='#works'||(!q('#bk-library')&&location.hash!=='#archive'));
  if(currentView===work)return;
  const previous=currentView?stories:archive,moveFocus=previous.contains(document.activeElement)||dialog.open;
  const motion=currentView!==null&&!reduced.matches&&!document.hidden&&document.documentElement.dataset.pageLoadingMotion!=='still';
  const from=motion?currentPhotos(currentView):[];
  endGather();clearGesture();
+ // Read the outgoing photo positions before the Stories theme hides the old canvas.
+ display?.syncView?.();
  currentView=work;archive.hidden=work;stories.hidden=!work;
  if(dialog.open)finishInspectReturn();
- qa('.view-switch a').forEach(a=>{if(a.hash===(work?'#works':'#archive'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  window.scrollTo(0,0);
  if(work)stop();else size();
  if(motion)startGather(from,viewPhotos(work),work);
  playback?.refresh();
- if(moveFocus)q('.view-switch a[aria-current]').focus({preventScroll:true});
+ if(moveFocus)q(work?'.stories-current':'.archive-current').focus({preventScroll:true});
 }
-qa('.view-switch a').forEach(link=>link.addEventListener('click',e=>{
- if(e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+q('.site-shell .skip-link').addEventListener('click',e=>{
  e.preventDefault();
- if(location.hash!==link.hash){history.pushState(null,'',link.hash);route();}
-}));
+ (stories.hidden?field:q('#main-content')).focus();
+});
 function settleMotion(){clearGesture();endGather(true);}
 reduced.addEventListener('change',e=>{if(e.matches)settleMotion();playback?.refresh();inspectionPlayback?.refresh();});
 document.addEventListener('lp:motionchange',()=>{playback?.refresh();inspectionPlayback?.refresh();});

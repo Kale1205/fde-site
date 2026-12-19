@@ -18,7 +18,10 @@ for (const prefix of ['', 'ja/']) {
     assert.match(home, /ims-cm-embed-v9\.js/);
     assert.match(home, /class="v6-footer-brand"/);
   } else {
-    assert.match(home, /class="ims-jump" href="goals\.html#layered-desk"/);
+    assert.match(home, /class="ims-jump" href="#receiving"/);
+    assert.match(home, /id="receiving"/);
+    assert.match(home, /href="goals\.html#layered-desk"/);
+    assert.match(home, /href="assets\/ims-v1-operation-en\.mp4"/);
     assert.equal(home.match(/class="v6-footer-brand"/g)?.length, 1);
     assert.doesNotMatch(home, /imsDemoRoot|demoOperationForm|motion-demo|demo-v1\.js|quiet-form\.js/);
     assert.match(home, /No trial version is planned/);

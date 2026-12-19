@@ -26,7 +26,7 @@ function renderShowcase(name,version){
  const canonical='https://kale1205.github.io/fde-site/ja/lp/'+(name==='index'?'':name+'.html');
  const content=showcaseBody();
  return withSharedImage(`<!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"${name==='examples'?' data-lp-examples':''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="${meta.robots}"><meta name="theme-color" content="#e8ede2">
 <title>${meta.title}</title><meta name="description" content="${meta.description}">
 <link rel="canonical" href="${canonical}"><meta property="og:type" content="website"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="${meta.title}"><meta property="og:description" content="${meta.description}"><meta property="og:url" content="${canonical}">
@@ -35,6 +35,7 @@ ${siteTabIcon(prefix)}
 ${name==='index'?lpLoadingHead(prefix,version):name==='examples'?`<script>try{if(localStorage.getItem('fde:still-icons')==='1')document.documentElement.dataset.pageLoadingMotion='still';}catch{}</script>`:''}
 <link rel="stylesheet" href="${local}showcase.css?v=${version}">
 <link rel="stylesheet" href="${local}parallel.css?v=${version}"><link rel="stylesheet" href="${local}seasonal.css?v=${version}"><script type="module" src="${local}parallel.js?v=${version}"></script>
+<link rel="stylesheet" href="${local}archive.css?v=${version}">
 </head><body class="parallel-page">
 ${name==='index'?lpLoadingBody(local):''}
 <div class="site-shell">${content}</div>
@@ -45,7 +46,8 @@ export function renderLpPage(name){
  const html=withV14Presentation('ja/lp/'+name+'.html', composeLpContent(name))
    .replace('width=device-width,initial-scale=1','width=device-width,initial-scale=1,viewport-fit=cover');
  if(name==='index')return withAtrium(html,read('build-version.txt').trim());
- return html.replace('<meta name="theme-color" content="#073e2c">','<meta name="theme-color" content="#0a261a">');
+ const tint=['service','examples'].includes(name)?'#f1ebde':'#0a261a';
+ return html.replace('<meta name="theme-color" content="#073e2c">',`<meta name="theme-color" content="${tint}">`);
 }
 function composeLpContent(name){
  if(name==='index'||name==='examples')return renderShowcase(name,read('build-version.txt').trim());

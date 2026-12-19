@@ -15,8 +15,8 @@
 <!-- End shared official Instagram image -->
 
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>概要 | Baked Kale FDE</title>
-  <meta name="description" content="FDEの考え方から、ソースコード付きシステムという取り組み、あなたのシステム屋であり続けるというBaked Kaleの目標まで。">
+  <title>在庫管理ソフトIMSとは？ FDEの考え方と事業概要 | Baked Kale</title>
+  <meta name="description" content="Baked Kaleが開発中の在庫管理ソフトIMSを、入庫と在庫履歴の例で紹介します。現場の仕事から考えるFDE、ソースコード付きシステムへの取り組み、私たちが目指す関係もお伝えします。">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#073e2c">
   <link rel="canonical" href="https://kale1205.github.io/fde-site/ja/goals.html">
@@ -26,8 +26,8 @@
   <link rel="alternate" hreflang="x-default" href="https://kale1205.github.io/fde-site/goals.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Baked Kale FDE">
-  <meta property="og:title" content="概要 | Baked Kale FDE">
-  <meta property="og:description" content="FDEの考え方から、ソースコード付きシステムという取り組み、あなたのシステム屋であり続けるというBaked Kaleの目標まで。">
+  <meta property="og:title" content="在庫管理ソフトIMSとは？ FDEの考え方と事業概要 | Baked Kale">
+  <meta property="og:description" content="Baked Kaleが開発中の在庫管理ソフトIMSを、入庫と在庫履歴の例で紹介します。現場の仕事から考えるFDE、ソースコード付きシステムへの取り組み、私たちが目指す関係もお伝えします。">
   <meta property="og:url" content="https://kale1205.github.io/fde-site/ja/goals.html">
 
   <link rel="icon" type="image/svg+xml" href="../assets/baked-kale-mark.svg">
@@ -49,6 +49,13 @@
 <link rel="stylesheet" href="../na6-art.css?v=20261218-052522">
 <link rel="stylesheet" href="../ims-v6-chrome.css?v=20261218-052522">
 <link rel="stylesheet" href="../ims-subpages-na3.css?v=20261218-052522">
+<style>
+  #ims { scroll-margin-top: 0; }
+  #ims-title .eyebrow { display: block; }
+  #ims .mission-plan-link { color: var(--na5-lime); text-decoration-line: underline; }
+  #ims .mission-plan-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  #ims .mission-art { order: 0; width: 100%; scale: 1; border-radius: 12px; }
+</style>
 <script defer src="../na5-paint.js?v=20261218-052522"></script>
 </head>
 <body class="quiet-page gallery-page gallery-subpage refined-page goals-page mission-page goals-renewal goals-journey na5 na5-goals ims-na3">
@@ -68,9 +75,26 @@
         <p class="eyebrow">BAKED KALE / 概要</p>
         <h1>現場の課題から、<br><span class="accent-line">自社の仕組みへ</span></h1>
         <p class="mission-lead">自社で使うシステムを、自社で育てていく。<br>Baked Kaleは、その出発点をつくります。</p>
-        <nav class="mission-index" aria-label="このページの内容"><a href="#fde">01 FDEとは</a><a href="#approach">02 私たちの取り組み</a><a href="#partnership">03 目指す関係</a></nav>
+        <nav class="mission-index" aria-label="このページの内容"><a href="#ims">00 IMSとは</a><a href="#fde">01 FDEとは</a><a href="#approach">02 私たちの取り組み</a><a href="#partnership">03 目指す関係</a></nav>
       </header>
       </div>
+
+      <section id="ims" class="mission-chapter section-frame" aria-labelledby="ims-title">
+        <span class="mission-step" aria-hidden="true">00</span>
+        <div class="mission-text mission-visual">
+          <div class="mission-copy">
+            <div class="mission-chapter-heading">
+              <h2 id="ims-title"><span class="eyebrow">00 / IMSとは</span>入出庫を記録し、<br>在庫の動きを追う</h2>
+            </div>
+            <div>
+              <p>IMS（Inventory Management System）は、Baked Kaleが開発中の在庫管理ソフトです。入庫と出庫を記録し、商品ごとの残数や不足を確認します。</p>
+              <p>開発版の例では、ボールペンの在庫は2本です。届いた18本を入庫すると、在庫は20本になり、履歴には「+18」と残ります。</p>
+              <p><a class="mission-plan-link" href="ims.html#receiving">IMSの入庫手順を画面で見る<span aria-hidden="true"> →</span></a></p>
+            </div>
+          </div>
+          <img class="mission-art" src="../assets/ims-stock-history.png" width="900" height="700" alt="IMS開発版のサンプル画面。上部にボールペンの在庫数20、下部の在庫移動履歴に入荷数+18を表示。" loading="lazy" decoding="async">
+        </div>
+      </section>
 
       <section id="fde" class="mission-chapter section-frame" aria-labelledby="fde-title">
         <span class="mission-step" aria-hidden="true">01</span>

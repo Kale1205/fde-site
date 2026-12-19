@@ -187,6 +187,11 @@
 <link rel="stylesheet" href="../ims-subpages-na3.css?v=20261218-052522">
 <link rel="stylesheet" href="../ims-pages.css?v=20261218-052522">
 <script defer src="../na5-paint.js?v=20261218-052522"></script>
+<link rel="stylesheet" href="../ims-guides.css?v=20261218-052522">
+<link rel="stylesheet" href="../ims-cm-embed-v9.css?v=20261218-052522">
+<link rel="stylesheet" href="ims-zh.css?v=20261218-052522">
+<script defer src="../ims-cm-v9.js?v=20261218-052522"></script>
+<script defer src="ims-zh.js?v=20261218-052522"></script>
 </head>
 <body class="gallery-page quiet-home na5 ims-extended ims-na3">
 <div class="paint-field" aria-hidden="true"><canvas id="spectrumGl"></canvas></div>
@@ -207,7 +212,7 @@
 <section class="quiet-hero" id="product" aria-labelledby="hero-title">
 <div class="section-frame">
 <p class="release-line" data-release-notice><span aria-hidden="true">—</span><span>目标发布月份：2027年1月<span class="release-availability">目前尚不可购买。</span></span></p>
-<div class="ims-intro"><h1 id="hero-title">IMS 库存管理软件</h1><p>直接使用成品，或开发适合自己企业的应用。</p></div>
+<div class="ims-intro"><h1 id="hero-title">IMS 库存管理软件</h1><p>用 IMS 记录入库和出库，随时查看剩余库存和库存不足的商品。</p></div>
 <div class="ims-choices"><article class="ims-choice">
 <img class="ims-art" data-ims-icon="hero-license" src="../assets/ims-license-update.webp" alt="" width="960" height="960" fetchpriority="high">
 <div class="ims-caption"><p class="ims-name">IMS License</p><h2>直接使用</h2></div>
@@ -220,8 +225,51 @@
 <p>适合希望自行开发库存管理应用的企业。以 IMS 源代码为基础，按自己的业务流程进行修改。</p><p class="ims-label">计划提供源代码和企业内部修改权</p>
 <a class="ims-jump" href="#license-plus">了解企业内部开发<span aria-hidden="true"> →</span></a>
 </article></div>
-<p class="ims-availability">IMS（Inventory Management System）正在开发中，首个版本计划面向 Windows。两款产品均计划提供应用操作手册。暂无提供试用版的计划。 <a class="ims-jump" href="goals.html#layered-desk">观看开发版操作视频<span aria-hidden="true"> →</span></a></p>
+<p class="ims-availability">IMS（Inventory Management System）正在开发中，首个版本计划面向 Windows。两款产品均计划提供应用操作手册。暂无提供试用版的计划。<span class="ims-shortcuts"><a class="ims-jump" href="#receiving">查看入库示例<span aria-hidden="true"> ↓</span></a> <a class="ims-jump" href="#ims-faq">常见问题<span aria-hidden="true"> ↓</span></a></span></p>
 </div>
+</section>
+<section id="receiving" class="bk-walk" aria-labelledby="receiving-title">
+  <p class="bk-overline">IMS 开发版　/　入库示例</p>
+  <h2 id="receiving-title">三步记下一笔入库</h2>
+  <p class="bk-deck">店里原有 2 支圆珠笔，今天又收到 18 支。<br>入库后，库存变为 20 支。<strong>2 ＋ 18 ＝ 20</strong></p>
+  <ol class="bk-frames">
+    <li>
+      <a class="bk-shot bk-select" href="../assets/ims-stock-select.png" aria-label="放大第 1 张图，查看入库前的库存">
+        <img src="../assets/ims-stock-select.png" width="900" height="700" loading="lazy" alt="商品 DEMO-011 的库存为 2 支，系统提示库存偏低。">
+        <span class="bk-ring" aria-hidden="true"></span>
+      </a>
+      <h3><b>01</b> 查找商品</h3>
+      <p>搜索 DEMO-011，选中圆珠笔。商品名称右侧的“2”就是入库前的库存数量。</p>
+    </li>
+    <li>
+      <a class="bk-shot bk-receive" href="../assets/ims-stock-receive.png" aria-label="放大第 2 张图，查看入库数量">
+        <img src="../assets/ims-stock-receive.png" width="900" height="700" loading="lazy" alt="操作类型为入库，数量栏填入了本次收到的 18 支。">
+        <span class="bk-ring" aria-hidden="true"></span>
+      </a>
+      <h3><b>02</b> 输入本次到货数量</h3>
+      <p>选择“<span lang="ja">入荷</span>”（入库），在数量栏输入 18，点击“<span lang="ja">在庫変更を確定</span>”（确认库存变更）。</p>
+    </li>
+    <li>
+      <a class="bk-shot bk-history" href="../assets/ims-stock-history.png" aria-label="放大第 3 张图，核对库存和变动记录">
+        <img src="../assets/ims-stock-history.png" width="900" height="700" loading="lazy" alt="圆珠笔库存更新为 20 支，最近一条入库记录显示 +18。">
+        <span class="bk-ring" aria-hidden="true"></span>
+      </a>
+      <h3><b>03</b> 核对库存和记录</h3>
+      <p>商品行显示的 20 是现有库存。再看下方的库存变动记录，“+18”表示这次新入库了 18 支。</p>
+    </li>
+  </ol>
+  <p class="bk-hint">截图来自开发版，使用日文界面和示例数据。点击图片可放大查看。</p>
+  <div class="bk-clip">
+    <a class="bk-next" href="goals.html#layered-desk">观看另一笔入库的操作视频（英文界面，纸杯 3 ＋ 17 ＝ 20）</a>
+  </div>
+</section>
+<section id="development" class="ims-cm-v9 ims-cm-v9-product" aria-labelledby="own-title">
+  <h2 id="own-title">为自己的业务开发应用</h2>
+  <p>如果收货时还要验货，您可以考虑 IMS License Plus。我们计划提供源代码和内部修改权，方便您自行调整入库流程和输入字段。</p>
+  <figure>
+    <ims-pc-demo class="ims-cm-v9-embed" aria-hidden="true"></ims-pc-demo>
+    <figcaption>中文界面为设计示意，使用虚构数据。首版应用计划仅提供英文和日文界面。</figcaption>
+  </figure>
 </section>
 <section class="quiet-plans section-frame" id="plans" aria-labelledby="plan-title">
 <h2 class="quiet-heading" id="plan-title">根据使用目的选择产品</h2>
@@ -253,7 +301,46 @@
 <div class="sample-note"><strong>原生应用仍在开发中</strong><p>计划在发布时仅支持 Windows。支持的 Windows 版本与系统要求将在开放购买前公布。iOS 与 iPadOS 版本计划在后续提供，发布日期尚未确定。macOS 不受支持。当前开发版本尚不提供升级、还原与恢复功能。</p></div>
 </section>
 
+<section class="section-frame" id="ims-faq" aria-labelledby="ims-faq-title">
+  <h2 id="ims-faq-title">IMS 常见问题</h2>
+  <div class="na4-faq">
+    <details>
+      <summary>两款产品该怎么选？</summary>
+      <p>如果想直接用现成的软件管理库存，可以选择按月订阅的 IMS License。如果想基于源代码开发自用应用，可以考虑一次性购买的 IMS License Plus。两款产品都计划提供操作手册。</p>
+    </details>
+    <details id="license-eligibility">
+      <summary>个人和个体工商户可以签约吗？</summary>
+      <p>两款产品都计划在上市后向个人（包括个体工商户）和法人开放签约。法人签约时，一份合同仅适用于一个法人。</p>
+    </details>
+    <details id="csv-import">
+      <summary>可以直接导入 Excel 库存表吗？</summary>
+      <p>请先将 Excel 库存表另存为 CSV 文件。首版计划支持导入商品信息和当前库存数量，不包括以往的出入库记录。请参照操作手册自行迁移数据，我们不提供迁移协助或代办服务。<a href="contact.html">查看迁移说明或咨询产品</a></p>
+    </details>
+    <details>
+      <summary>哪些设备可以使用 IMS？</summary>
+      <p>首版计划仅支持 Windows，具体版本和系统要求会在开售前公布。iOS 和 iPadOS 版本的发布时间未定，macOS 不受支持。首版应用计划仅提供英文和日文界面。</p>
+    </details>
+    <details>
+      <summary>可以按自己的业务流程修改软件吗？</summary>
+      <p>IMS License 不含源代码。IMS License Plus 计划提供源代码、技术资料和内部修改权，方便您自行调整界面和出入库流程。Baked Kale 是否承接定制开发或维护，以及具体的服务范围，尚未确定。</p>
+    </details>
+    <details>
+      <summary>两款产品的计划价格是多少？</summary>
+      <p>以下均为美元计划价格，税务处理尚未确定。IMS License 首月免费，第 2 个月起每月 31 美元，月费包含使用权和 Updates。订阅期满后，使用权和更新服务同时终止。</p>
+      <p>IMS License Plus 为一次性购买，上市后前 6 个月的计划优惠价为 699 美元，之后的计划常规价为 1,043 美元。该产品不含 Updates，更新和安全管理由购买方负责。<a href="license.html#comparison">比较价格与使用条件</a></p>
+    </details>
+    <details>
+      <summary>现在可以购买或试用吗？</summary>
+      <p>目前还不能购买或试用，也没有提供试用版的计划。我们的目标是 2027 年 1 月发布，具体日期和优惠时间尚未确定。首月免费是 IMS License 上市后的订阅计划。您可以先<a href="goals.html#layered-desk">在概览页观看纸杯入库视频（英文界面）</a>。</p>
+    </details>
+  </div>
+</section>
 </main>
 <footer class="site-footer section-frame"><a class="v6-footer-brand" href="./" aria-label="Baked Kale 首页"><img src="../assets/bakedkale-character-intact.png" width="48" height="48" alt=""><span aria-hidden="true">Baked Kale</span></a><nav class="footer-nav" aria-label="页脚导航"><a href="./">首页</a><a href="ims.html" data-ims-destination aria-current="page">IMS 产品</a><a href="goals.html">概览</a><a href="contact.html">联系我们</a></nav><small>© 2026 Baked Kale FDE</small></footer>
 </div>
+<dialog class="bk-zoom" id="ims-viewer" aria-labelledby="ims-viewer-title">
+  <div class="bk-bar"><b id="ims-viewer-title" aria-live="polite"></b><button type="button" data-close autofocus>关闭 ×</button></div>
+  <div class="bk-full"></div>
+  <div class="bk-bar"><button type="button" data-prev>上一张</button><span>点击图片可缩放</span><button type="button" data-next>下一张</button></div>
+</dialog>
 </body></html>

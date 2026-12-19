@@ -29,7 +29,7 @@ async function legacyMediaIsStill(){
   await page.locator('.archive-empty').waitFor();
   assert.equal(await page.locator('#plane .material-print,#archive video,#inspect video').count(),0);
   assert.equal(await page.locator('#inspect a[href]').count(),0);
-  await page.locator('.view-switch a[href="#works"]').click();
+  await page.goto(new URL('#works',page.url()).href);
   await page.locator('#works .lp-feature').first().waitFor();
   assert.equal(await page.locator('#works .lp-feature').count(),2);
   assert.equal(await page.getByText('旧動画を持つ制作例').count(),0);
@@ -120,17 +120,17 @@ try{
  await page.goto(base+'ja/lp/#archive');
  await page.waitForFunction(()=>document.querySelector('#plane .material-print')&&!document.documentElement.classList.contains('fde-loading'));
  assert.equal(await page.locator('.material-access button').count(),3);
- assert.equal(await page.locator('html').getAttribute('data-lp-theme'),'dark');
- await page.locator('button.theme').press('Enter');
  assert.equal(await page.locator('html').getAttribute('data-lp-theme'),'light');
- await page.keyboard.press('Enter');
+ await page.locator('button.theme').press('Enter');
  assert.equal(await page.locator('html').getAttribute('data-lp-theme'),'dark');
+ await page.keyboard.press('Enter');
+ assert.equal(await page.locator('html').getAttribute('data-lp-theme'),'light');
  assert.equal(await page.locator('.field-tools [data-lp-motion]').isVisible(),false);
  const trigger=page.locator('.material-access [data-slot="13"]');await trigger.focus();await trigger.click();
  assert.ok(await page.locator('#inspect').isVisible());
  assert.equal(await page.locator('#inspect [data-lp-motion]').isVisible(),false);
  await page.locator('#inspect [data-lp-theme]').click();
- assert.equal(await page.locator('html').getAttribute('data-lp-theme'),'light');
+ assert.equal(await page.locator('html').getAttribute('data-lp-theme'),'dark');
  await page.locator('.close-inspect').click();
  assert.equal(await trigger.evaluate(element=>document.activeElement===element),true);
  await trigger.click();
@@ -139,7 +139,7 @@ try{
  assert.ok(await trigger.evaluate(element=>document.activeElement===element));
  pass('static native preview has no pause button; Close and Escape restore focus');
 
- await page.locator('.view-switch a[href="#works"]').click();
+ await page.goto(new URL('#works',page.url()).href);
  await page.waitForFunction(()=>!document.querySelector('.gather-layer'));
  await page.locator('button.theme').press('Enter');
  assert.equal(await page.locator('html').getAttribute('data-lp-theme'),'dark');
@@ -148,8 +148,8 @@ try{
  await page.goForward();await page.waitForSelector('#works:visible');
  assert.equal(await page.locator('html').getAttribute('data-lp-theme'),'dark');
  assert.equal(await page.locator('#works .lp-feature').count(),2);
- pass('Back/Forward retain shared theme across Archive and Stories');
- await page.locator('.view-switch a[href="#archive"]').click();
+ pass('Back/Forward retain separate themes for Archive and Stories');
+ await page.goto(new URL('#archive',page.url()).href);
  await page.waitForFunction(()=>!document.querySelector('.gather-layer'));
  await trigger.focus();await page.keyboard.press('Enter');
  await page.locator('#inspect[open]').waitFor();

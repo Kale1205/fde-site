@@ -52,7 +52,7 @@ for (const [locale,prefix] of [['en',''],['ja','ja/'],['zh','zh/']]) {
   test(locale + ': License now bundles Updates and Plus stays a one-time purchase', () => {
     const monthly={ja:'月額制',en:'Monthly subscription',zh:'按月订阅'}[locale];
     const once={ja:'買い切り',en:'One-time purchase',zh:'一次性购买'}[locale];
-    for (const page of ['ims','quiet-form','order']) {
+    for (const page of ['ims','order']) {
       const html = read(prefix + page + '.html');
       assert.ok(html.includes(monthly) && html.includes(once));
       for(const obsolete of Object.values(optionalUpdatesCopy[locale])) assert(!html.includes(obsolete));

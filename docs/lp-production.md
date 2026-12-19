@@ -1,6 +1,6 @@
 # 日本語のLP制作・予定料金・参考診断
 
-公開先は `/ja/lp/`、`/ja/lp/examples.html`、`/ja/lp/service.html`、`/ja/lp/diagnosis.html`。日本語の既存ナビゲーションから案内する。英語・中国語のIMSページと既存FDE問い合わせはそのまま利用できる。
+日本語のナビゲーションでは `/ja/lp/`、制作例はLP Studio（`#studio`）、料金は `service.html`、診断は `diagnosis.html` に案内する。旧Stories（`examples.html` と従来の `#works`）は直接閲覧用に残し、公開ナビとサイトマップには載せない。`examples.html` は `noindex,follow` を維持する。英語・中国語のIMSページと既存FDE問い合わせはそのまま利用できる。
 
 従来の12問の承認元は Sites プロジェクト `appgprj_6af3b58c8d648191b0210065ada634b4` の v8、ソース `200253daada6c56d74954979ef17a9c015488b32`。配布アーカイブのSHA-256は `dc1e2288fdff16719ab16887b3d2337b3062b5dbe2ac0a2eb1f30c88c6cc8625`。承認版の「日本全国・オンライン」の表記と12問を引き継ぐ。
 
@@ -21,7 +21,7 @@
 
 ## 更新と確認
 
-料金の単一の定義は `ja/lp/estimate.js`、サービス本文は `content/lp-service.html`、生成は `scripts/lp_service.mjs`。Studio・検索表示・見出しと説明は `scripts/lp_atrium.mjs` と `scripts/build_lp_pages.mjs` でも照合する。その他のLP本文は `content/lp-pages.json`、LP専用の表示と操作は `ja/lp/`。共通スタイル・FDEのメニュー処理を旧確認版のファイルで上書きしない。
+料金の単一の定義は `ja/lp/estimate.js`、サービス本文は `.github/lp-source/lp-service.html`、生成は `scripts/lp_service.mjs`。Studio・検索表示・見出しと説明は `scripts/lp_atrium.mjs` と `scripts/build_lp_pages.mjs` でも照合する。その他のLP本文は `content/lp-pages.json`、LP専用の表示と操作は `ja/lp/`。共通スタイル・FDEのメニュー処理を旧確認版のファイルで上書きしない。
 
 `node scripts/build_lp_pages.mjs` で生成し、`--check` で整合性を確認する。`scripts/test_lp_production.mjs` は受付日前後・未来日でも未接続の受付が開かないこと、日本語メニューだけの変更、全768通りの税込概算・納期・納品方法、設問ID・プライバシー・既存FDE資産の保護を確認する。既存の公開検証と合わせて実行する。
 

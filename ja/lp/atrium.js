@@ -326,7 +326,9 @@ window.addEventListener('pagehide',()=>{
   stopTake();cancelFade();staticHall();portfolio.freeze(true);lamp.sync();
   q('#bk-viewer video')?.pause();
 });
-changeRoom(room());
+// A bookmark can change the fragment while the gallery modules are loading.
+if(room()===toRoom())changeRoom(room());
+else restoreLocation();
 refreshPreference();
 root.dataset.bkReady='';
 if(root.dataset.bkShot==='in')runTake('hall');

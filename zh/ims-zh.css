@@ -1,0 +1,99 @@
+/* W09-ZH only. Reuse the walkthrough, article cards and PC demo from 07. */
+#receiving, #development, #reading, #ims-faq, #ims-viewer {
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  line-break: strict;
+}
+#receiving, #development { width: calc(100% - 96px); }
+#receiving { margin-top: 0; }
+#product .ims-availability .ims-shortcuts { display: flex; justify-content: center; gap: 24px; }
+#product .ims-shortcuts a { margin-inline: 0; }
+#receiving .bk-play span { flex-shrink: 0; }
+#receiving .bk-play { text-wrap: balance; }
+#receiving .bk-deck strong {
+  display: inline-block;
+  margin-left: .5em;
+  color: var(--na5-lime);
+  white-space: nowrap;
+}
+#receiving .bk-clip { flex-direction: column; gap: 10px; }
+#receiving .bk-clip p { font-size: 15px; line-height: 1.8; text-wrap: pretty; }
+#receiving .bk-next, #ims-faq a {
+  color: var(--na5-lime);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+#receiving .bk-next { min-height: 44px; font-size: 15px; }
+#development { max-width: 950px; margin-block: clamp(50px, 6vw, 90px) 0; }
+#development h2, #ims-faq h2 {
+  font-size: clamp(26px, 3vw, 44px);
+  line-height: 1.38;
+  letter-spacing: -.035em;
+  text-align: center;
+  text-wrap: balance;
+}
+#development p {
+  margin: 0 auto 14px;
+  max-width: 40em;
+  line-height: 1.9;
+  text-wrap: pretty;
+}
+#development figure { margin-inline: auto; max-width: 820px; }
+#development ims-pc-demo[data-unavailable] { display: none; }
+#development figcaption {
+  position: static !important;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  white-space: normal;
+  line-height: 1.8;
+  color: var(--na5-mute);
+}
+#reading .bk-reading { color: var(--na5-body); }
+#reading .bk-reading > article {
+  padding: clamp(18px, 2vw, 30px);
+  border: 1px solid var(--na5-seam);
+  border-radius: 20px;
+  background: #06261bba;
+}
+#reading article img { width: 22%; max-width: 100px; float: right; margin: 0 0 8px 16px; }
+#reading article span { font-size: 14px; color: var(--na5-lime); }
+#reading article p { font-size: 15px; line-height: 1.85; margin-top: 10px; }
+#ims-faq { padding-block: clamp(32px, 4vw, 60px) clamp(50px, 6vw, 96px); }
+#ims-faq .na4-faq { max-width: 54rem; margin: 28px auto 0; border-top: 1px solid var(--na5-seam); }
+#ims-faq details { border-bottom: 1px solid var(--na5-seam); }
+#ims-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  padding: 16px 0;
+  font-weight: 600;
+  line-height: 1.65;
+  color: var(--na5-pale);
+  cursor: pointer;
+}
+#ims-faq summary::-webkit-details-marker { display: none; }
+#ims-faq summary::after { content: "+"; color: var(--na5-lime); font: 400 24px/1 Inter, sans-serif; }
+#ims-faq details[open] summary::after { content: "−"; }
+#ims-faq details p { max-width: 46em; margin: 0 0 18px; color: var(--na5-body); line-height: 1.9; }
+#ims-viewer:not([open]) { display: none; }
+#ims-viewer .bk-bar button { white-space: nowrap; }
+#ims-viewer .bk-full img, #ims-viewer .bk-full video { max-height: 67dvh; object-fit: contain; }
+#ims-viewer .bk-full.enlarged img { max-height: none; }
+#ims-viewer .bk-full img:focus-visible { outline-offset: -4px !important; }
+@media (max-width: 1080px) {
+  #receiving, #development { width: calc(100% - 64px); }
+}
+@media (max-width: 650px) {
+  #receiving, #development { width: calc(100% - 44px); }
+  #development, #development h2, #ims-faq h2 { text-align: left; }
+  #development h2, #ims-faq h2 { font-size: clamp(21px, 6.5vw, 29px); }
+  #development p, #ims-faq details p { font-size: 15px; }
+  #receiving .bk-deck strong { display: block; margin: 5px 0 0; }
+  #ims-faq .na4-faq { margin-top: 20px; }
+}
+@media (scripting: none) {
+  #development ims-pc-demo { display: none; }
+  #development figcaption { margin-top: 0; }
+}
