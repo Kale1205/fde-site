@@ -1,3 +1,4 @@
+import {returnMenu} from './lp_navigation.mjs';
 import {serviceBody} from './lp_service.mjs';
 import {withAtrium} from './lp_atrium.mjs';
 import {withV14Presentation} from './v14_presentation.mjs';
@@ -43,9 +44,11 @@ ${name==='index'?lpLoadingBody(local):''}
 `);
 }
 export function renderLpPage(name){
+ const version=read('build-version.txt').trim();
  const html=withV14Presentation('ja/lp/'+name+'.html', composeLpContent(name))
+   .replace('</head>',`<link rel="stylesheet" href="site-nav.css?v=${version}">\n<script defer src="site-nav.js?v=${version}"></script>\n</head>`)
    .replace('width=device-width,initial-scale=1','width=device-width,initial-scale=1,viewport-fit=cover');
- if(name==='index')return withAtrium(html,read('build-version.txt').trim());
+ if(name==='index')return withAtrium(html,version);
  const tint=['service','examples'].includes(name)?'#f1ebde':'#0a261a';
  return html.replace('<meta name="theme-color" content="#073e2c">',`<meta name="theme-color" content="${tint}">`);
 }
@@ -54,7 +57,7 @@ function composeLpContent(name){
  if(!Object.hasOwn(pages,name))throw Error('Unknown LP page');
  const page=pages[name],meta=metadata[name],version=read('build-version.txt').trim();
  const canonical='https://kale1205.github.io/fde-site/ja/lp/'+(name==='index'?'':name+'.html');
- const nav=[['../ims.html','FDE製品'],['index.html#studio','制作例'],['service.html#lp-production','予定料金'],['service.html#estimate','概算見積もり']].map(([href,label])=>`<a href="${href}"${href===name+'.html'?' aria-current="page"':''}>${label}</a>`).join('');
+ const nav=`<a href="service.html#lp-production">予定料金</a><a href="service.html#estimate">概算見積もり</a>${returnMenu()}`;
  const scripts=['../../gallery-ui.js','lp-chrome.js'].map(path=>`<script defer src="${path}?v=${version}"></script>`).join('\n');
  const runtime=name==='service'?`<script type="module" src="estimate-ui.js?v=${version}"></script>`:`<script src="studies.js?v=${version}"></script>\n<script type="module" src="diagnosis.js?v=${version}"></script>`;
  const html=`<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="robots" content="${meta.robots}"><meta name="theme-color" content="#073e2c">\n<title>${meta.title}</title><meta name="description" content="${meta.description}">\n<link rel="canonical" href="${canonical}"><meta property="og:type" content="website"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="${meta.title}"><meta property="og:description" content="${meta.description}"><meta property="og:url" content="${canonical}">\n${siteTabIcon('../../')}\n${['../../gallery-ui.css','../../gallery-pages.css','../../quiet-pages.css','lp.css'].map(path=>`<link rel="stylesheet" href="${path}?v=${version}">`).join('\n')}\n${scripts}${name==='service'?`\n<link rel="stylesheet" href="estimate.css?v=${version}">`:''}\n</head><body class="${page.bodyClass}">\n<a class="skip-link" href="#main-content">本文へスキップ</a>\n<div class="site-shell language-ja">\n<header class="editorial-header"><a href="index.html" class="editorial-brand"><img src="assets/bakedkale-character.png" width="42" height="42" alt=""><span class="brand-copy"><b>Baked Kale</b><em>${name==='service'?'広告とLPのデザイン。':'小さな事業に、ひとつのページを。'}</em></span></a><nav aria-label="LPメニュー">${nav}</nav></header>\n<p class="lp-reception-banner" data-lp-reception>${LP_RECEPTION_NOTICE}</p>\n${name==='service'?serviceBody(page.source):page.main}\n<footer class="editorial-footer"><a href="../ims.html">BAKEDKALE · FDE製品</a><span>イベント・広告用LP制作 / 受付準備中</span><a href="index.html#studio">LP Studioへ戻る ↑</a></footer>\n<div class="toast" role="status" aria-live="polite"></div>\n</div>\n${runtime}\n</body></html>\n`;

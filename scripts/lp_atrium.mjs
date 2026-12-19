@@ -1,3 +1,4 @@
+import {returnLinks} from './lp_navigation.mjs';
 // The library is the Japanese LP entrance. Archive/Stories and every
 // existing detail URL remain addressable, including their no-script view.
 import {readFileSync} from 'node:fs';
@@ -78,7 +79,7 @@ function menuPanel(){
       <a href="./service.html#estimate">オプションと概算見積もり</a>
       <a href="./diagnosis.html">12問の参考診断</a>
       <a href="#studio" data-room="studio">架空のLP制作例</a>
-      <a href="../ims.html">FDE製品</a>
+      <div class="lp-returns">${returnLinks()}</div>
     </div>
     <a class="bk-social" href="${esc(profile.profileUrl)}" target="_blank" rel="noopener noreferrer">${icon('instagram')} @${esc(profile.username)}</a>
   </dialog>`;

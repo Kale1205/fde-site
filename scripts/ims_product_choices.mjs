@@ -5,25 +5,27 @@ import {pricePanel, planTerms, updatesDetails} from './campaign_prices.mjs';
 const copy = {
   ja: {
     title: '在庫管理ソフト IMS',
-    intro: 'IMSは、入庫と出庫を記録し、<wbr>商品の残数や不足を<wbr>確認できる在庫管理システムです。',
-    plans: '使い方に合わせて選ぶ',
-    availability: 'IMS（Inventory Management System）は開発中です。初回はWindows向けです。どちらの商品にもアプリの操作手順書を提供する予定です。',
+    intro: '入出庫を記録し、残数と履歴を確認。<wbr>Windows向けに開発中です。',
+    plans: 'IMSの予定料金と利用条件',
+    availability: 'IMS（Inventory Management System）は、どちらのプランにも操作手順書が付く予定です。 <a href="#ims-faq">よくある質問</a>',
     license: {
       purpose: 'そのまま使う',
-      audience: '飲食店などで、<wbr>入出庫を記録し、<wbr>閉店前に<wbr>不足する<wbr>商品を<wbr>確認したい方へ。',
-      label: '完成品を月額で利用・<wbr>Updates込み', link: '機能と料金を見る',
-      heading: '日々の在庫管理を、<wbr>もっとシンプルに',
-      body: '在庫一覧から<wbr>商品を検索し、<wbr>入庫・出庫を<wbr>記録。<wbr>在庫が不足している<wbr>商品も確認できる<wbr>予定です。',
-      scope: '契約期間中は<wbr>Updatesを含む<wbr>月額料金で<wbr>利用できます。<wbr>ソースコードの<wbr>提供はありません。',
+      audience: '飲食店の入庫と<wbr>残数確認を<wbr>簡単にしたい。',
+      label: '月額制・Updates込み', link: '月額料金を見る',
+      guide: {href: '#receiving', text: '入庫の流れを見る'},
+      heading: '入出庫と残数を<wbr>まとめて確認',
+      body: 'Windowsのパソコンで<wbr>完成したIMSを<wbr>そのまま使うプランです。<wbr>商品ごとに<wbr>残数や不足、<wbr>入出庫の履歴を<wbr>確認できます。',
+      scope: '契約期間中の<wbr>利用料と更新料を<wbr>含みます。<wbr>ソースコードの<wbr>提供はありません。',
       action: '利用条件を確認する',
     },
     plus: {
       purpose: '自社向けに作る',
-      audience: '検品など自社の<wbr>業務フローに<wbr>合わせて、<wbr>IMSの<wbr>入庫画面や<wbr>入力項目を<wbr>変えたい方へ。',
-      label: 'ソースコード・<wbr>社内改修権付き<wbr>（予定）', link: '改修の例と料金を見る',
-      heading: '自社開発は、<wbr>ゼロから<wbr class="ims-narrow-break">じゃなくていい',
-      body: '在庫一覧の画面や<wbr>入出庫の入力項目を、<wbr>自社の業務フローに<wbr>合わせて<wbr>改修できるよう、<wbr>ソースコードと<wbr>技術資料を<wbr>提供する予定です。',
-      scope: '社内向けの改修権を<wbr>含む買い切りの<wbr>ライセンスです。<wbr>Baked Kaleによる<wbr>受託改修・保守の<wbr>提供範囲は未定です。',
+      audience: '開発費を抑えて、<wbr>自社の<wbr>業務フローに<wbr>合わせたい。',
+      label: '既存の機能を活用', link: 'Plusの料金を見る',
+      guide: {href: '#build-options', text: '作り方と費用を比較'},
+      heading: '自社の検品に合わせて<wbr>入庫画面を改修',
+      body: 'ソースコードと<wbr>技術資料、<wbr>社内向けの改修権を<wbr>提供する予定です。<wbr>更新とセキュリティは<wbr>購入者が管理します。',
+      scope: '月額版のUpdatesは<wbr>含まれません。<wbr>Baked Kaleによる<wbr>受託改修・保守の<wbr>提供範囲は未定です。',
       action: '導入・改修について相談する', terms: 'License Plusの<wbr>利用条件を見る',
     },
   },
@@ -95,11 +97,14 @@ export function productIntro(locale) {
   const c = copy[locale];
   const cards = keys.map(key => {
     const item = c[key];
+    const actions = item.guide
+      ? `<div class="ims-path"><a class="ims-step" href="${item.guide.href}">${item.guide.text}</a><a class="ims-jump" href="#${target(key)}">${item.link}</a></div>`
+      : link('#'+target(key),item.link,'jump');
     return `<article class="ims-choice">
 ${productIcon(locale, key, 'hero')}
 <div class="ims-caption"><p class="ims-name">${name(key)}</p><h2>${item.purpose}</h2></div>
 <p>${item.audience}</p><p class="ims-label">${item.label}</p>
-${link('#'+target(key),item.link,'jump')}
+${actions}
 </article>`;
   });
   return `<div class="ims-intro"><h1 id="hero-title">${c.title}</h1><p>${c.intro}</p></div>
