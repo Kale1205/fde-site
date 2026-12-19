@@ -1,12 +1,11 @@
 import {initialReleaseCopy} from './initial_release_copy.mjs';
-import {withV14Presentation} from './v14_presentation.mjs';
 import {updatesDetails} from './campaign_prices.mjs';
 import {priceBook,money} from '../price-policy.js';
 import {withPublicPresentation,pathFor} from './public_presentation.mjs';
 export async function renderQuietPreview(locale, {productPage=false}={}){return withPublicPresentation(`${locale==='en'?'':locale+'/'}quiet-form.html`,await renderQuietPreviewContent(locale,productPage));}
 import {withSharedImage} from './social_share_metadata.mjs';
-// A local, noindex design preview. Public homepages and commercial terms stay unchanged.
-import { readFile, writeFile } from 'node:fs/promises';
+// The internal catalog template is still shared by product, order and customer renderers.
+import {existsSync,readFileSync} from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { releaseCopy } from './release_notice_policy.mjs';
@@ -113,10 +112,14 @@ ${productPage?'':`<section class="quiet-news section-frame"><div><h2 class="quie
   return withSharedImage(html);
 }
 
+// The three stand-alone mockups have been withdrawn. Render in memory only.
 if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) {
-  for (const locale of Object.keys(locales)) {
-    const file=path.join(root,locales[locale],'quiet-form.html'),output=withV14Presentation(locales[locale]+'quiet-form.html',await renderQuietPreview(locale)).trimEnd()+'\n';
-    if(process.argv.includes('--check')){if(await readFile(file,'utf8')!==output)throw Error(`${file} is stale`);}
-    else await writeFile(file,output);
+  for (const [locale,dir] of Object.entries(locales)) {
+    const file = path.join(root,dir,'quiet-form.html');
+    if (existsSync(file)) throw Error(`Retired route still present: ${dir}quiet-form.html`);
+    const product = readFileSync(path.join(root,dir,'ims.html'),'utf8');
+    if (/quiet-form\.html/i.test(product)) throw Error(`Retired link in ${dir}ims.html`);
+    const preview = await renderQuietPreview(locale);
+    if (!preview.includes('noindex,nofollow')) throw Error(`Invalid internal template: ${locale}`);
   }
 }

@@ -6,16 +6,18 @@ import {wide,tall} from '../water/glass-track.js?v=23';
 const root=new URL('../',import.meta.url);
 const get=p=>readFileSync(new URL(p,root),'utf8');
 const exists=p=>existsSync(new URL(p,root));
-const groups=[['','en'],['ja/','ja'],['zh/','zh-CN']];
+const groups=[['','en',[]],['ja/','ja',['./lp/']],['zh/','zh-CN',[]]];
 const site='https://kale1205.github.io/fde-site/';
 const profiles=['https://www.instagram.com/bakedkale/','https://www.instagram.com/kale1999_/','https://www.linkedin.com/in/okumoto-kakeru-326a49429/'];
-for(const [prefix,locale] of groups){
- test(locale+' canonical entrance links to the localized product and one unchanged LP',()=>{
+for(const [prefix,locale,expectedLpLinks] of groups){
+ test(locale+' canonical entrance has the expected product and LP links',()=>{
   const source=get(prefix+'index.html');
   assert.ok(source.includes(`<html lang="${locale}">`));
   assert.ok(source.includes(`rel="canonical" href="${site+prefix}"`));
   assert.ok(source.includes('href="./ims.html"'));
-  assert.match(source,/href="(?:\.\/|\.\.\/)?(?:ja\/)?lp\/"/);
+  const lpLinks=Array.from(source.matchAll(/<a\b[^>]*\bhref=["']((?:[^"']*\/)?lp(?:[/?#][^"']*)?)["']/gi),m=>m[1]);
+  assert.deepEqual(lpLinks,expectedLpLinks);
+  if (locale !== 'ja') assert.doesNotMatch(source,/landing pages?|广告|落地页|data-lp-destination/i);
   if (locale === 'ja') {
     assert.ok(source.includes("location.replace('./ims.html?entrance=water')"));
     const product = get('ja/ims.html');

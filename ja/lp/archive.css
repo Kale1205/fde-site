@@ -1,0 +1,40 @@
+/* Only the legacy contact sheet uses Portfolio's paper and edge tint. */
+html[data-lp-archive] body.ims-portfolio.parallel-page {
+  --canvas:#f1ebde;
+  --paper:var(--canvas);
+  --glass:#f1ebdee8;
+  --ink:#1c382d;
+  --soft:#675f53;
+  --line:#4637232a;
+  background:var(--canvas)!important;
+  color:var(--ink)!important;
+  color-scheme:light;
+}
+html[data-lp-archive][data-lp-theme=light] body.ims-portfolio.parallel-page {
+  background-image:radial-gradient(ellipse at 45% 30%,#fff9ed8c,transparent 81%),linear-gradient(120deg,#bd8f5321,transparent 54%,#d1b4821f)!important;
+}
+html[data-lp-archive][data-lp-theme=light] body.ims-portfolio::before{
+  content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;opacity:.1;
+  background:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="175" height="175"%3E%3Cfilter id="n"%3E%3CfeTurbulence type="fractalNoise" baseFrequency=".86" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Cpath fill="%2363472a" opacity=".65" filter="url(%23n)" d="M0 0h175v175H0z"/%3E%3C/svg%3E');
+}
+html[data-lp-archive][data-lp-theme=dark] body.ims-portfolio.parallel-page {
+  --canvas:#302b24;
+  --glass:#302b24e8;
+  --ink:#f1ebde;
+  --soft:#d4cdbf;
+  --line:#f1ebde44;
+  color-scheme:dark;
+}
+html[data-lp-archive] .paint-field,
+html[data-lp-archive] .view-switch .stories-current,
+html:not([data-lp-archive]) .view-switch .archive-current {display:none}
+html[data-lp-archive] body.ims-portfolio .parallel-head {color:var(--ink)}
+html[data-lp-archive] .parallel-page #archive .material-print {--archive-paper-stock:#f1eee5}
+html[data-lp-archive][data-lp-theme=light] .view-switch {
+  background:#e4dccd;
+  color:#302b24;
+}
+html[data-lp-archive][data-lp-theme=light] .view-switch [aria-current] {
+  background:#1c382d;
+  color:#fcfaf6;
+}

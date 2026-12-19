@@ -460,9 +460,9 @@
         "zh-CN": "License Plus 的预定价格与包含权利是什么？"
       },
       "answer": {
-        "ja": "開発中の予定内容です。License Plusは買い切りです。発売から6か月間は99,800円、その後は149,800円の予定です（いずれも税込）。契約者は自身の業務で期限なく利用でき、アプリの操作手順書、ソースコード一式、社内改変権、技術資料、顧客管理サーバーでの自社運用を含む予定です。Updatesは対象外で、更新・セキュリティは購入者が管理します。",
-        "en": "These are the planned terms. License Plus is a one-time purchase. The planned USD price is $699 for the first six months after launch and $1,043 afterward. Tax treatment is not yet confirmed. It includes perpetual internal use, an app user guide, full source code, internal modification rights, technical documentation and self-hosting on a customer-managed server. The purchaser manages updates and security. Updates is not included.",
-        "zh-CN": "以下为计划中的条款。License Plus 为一次性购买，上市后前6个月的计划价格为 699 美元，之后为 1,043 美元，税务处理尚未确定。签约方可永久用于自身业务，包含应用程序操作手册、完整源代码、内部修改权、技术资料及在自有服务器上自行托管的权限。不包含 Updates，更新与安全由购买方管理。"
+        "ja": "開発中の予定内容です。License Plusは買い切りです。発売から6か月間は99,800円、その後は149,800円の予定です（いずれも税込）。契約者は自身の業務で期限なく利用できる予定です。アプリの操作手順書、ソースコード一式、社内改変権、技術資料に加え、顧客管理サーバーでIMSを自社運用する権利を含める予定です。自社運用の対応環境は開発・検討中で、まだ確定していません。Updatesは対象外で、更新・セキュリティは購入者が管理します。",
+        "en": "These are the planned terms. License Plus is a one-time purchase. The planned USD price is $699 for the first six months after launch and $1,043 afterward. Tax treatment is not yet confirmed. It would include perpetual internal use, an app user guide, full source code, internal modification rights and technical documentation. We plan to give you the right to run IMS for your own business on a customer-managed server. Self-hosting is still in development. Supported server environments are under review and have not yet been confirmed. The purchaser manages updates and security. Updates is not included.",
+        "zh-CN": "以下为计划中的条款。License Plus 为一次性购买，上市后前6个月的计划价格为 699 美元，之后为 1,043 美元，税务处理尚未确定。签约方可将 IMS 永久用于自身业务。计划提供应用程序操作手册、完整源代码、内部修改权和技术资料。License Plus 计划授予客户在其管理的服务器上自行托管 IMS 的权利。IMS 仍在开发中。我们正在评估自行托管所支持的服务器环境，具体范围尚未确定。License Plus 不包含 Updates，更新与安全由购买方管理。"
       },
       "keywords": {
         "ja": [

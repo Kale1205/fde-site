@@ -35,10 +35,16 @@
   // canvas behind overscroll and the browser, before styles or modules load.
   const rim={dawn:'#0e0a08',day:'#100c09',amber:'#100b07',night:'#0c0907'};
   const meta=document.querySelector('meta[name="theme-color"]');
+  const robots=document.querySelector('meta[name="robots"]');
+  const publicRobots=robots.content;
   function tint(){
     const {bkRoom,bkSky,lpTheme}=root.dataset;
+    const archive=bkRoom==='legacy'&&location.hash==='#archive';
+    // Fragments share an HTTP document. Restore its original policy on exit.
+    robots.content=bkRoom==='legacy'?'noindex,follow':publicRobots;
     const color=bkRoom==='hall'?rim[bkSky]:bkRoom==='portfolio'?'#f1ebde':
-      bkRoom==='studio'?'#fcfaf6':lpTheme==='light'?'#e8ede2':'#0a261a';
+      bkRoom==='studio'?'#fcfaf6':archive?(lpTheme==='dark'?'#302b24':'#f1ebde'):
+      lpTheme==='dark'?'#0a261a':'#f1ebde';
     root.style.backgroundColor=color;
     if(meta&&meta.content!==color)meta.content=color;
   }
@@ -71,15 +77,18 @@
   document.addEventListener('DOMContentLoaded',()=>{
     if(root.hasAttribute('data-bk-ready'))return;
     delete root.dataset.bkShot;
-    root.dataset.bkRoom='legacy';
-    tint();
-    // Keep ordinary links available even if a module failed during transit.
-    if(!['archive','works'].includes(hash))history.replaceState(null,'','#works');
-    const works=document.getElementById('works');
-    if(works)works.hidden=false;
-    const archive=document.getElementById('archive');
-    if(archive)archive.hidden=location.hash!=='#archive';
-    document.dispatchEvent(new Event('bk:legacy'));
+    // A missing gallery module must not expose Stories on public visits.
+    // Fragment changes are same-document navigation, even in this fallback.
+    function fallback(){
+      const works=location.hash==='#works',archive=location.hash==='#archive';
+      root.dataset.bkRoom=works||archive?'legacy':'studio';
+      document.getElementById('works').hidden=!works;
+      document.getElementById('archive').hidden=!archive;
+      tint();
+      if(works||archive)document.dispatchEvent(new Event('bk:legacy'));
+    }
+    window.addEventListener('hashchange',fallback,true);
+    fallback();
   },{once:true});
   const back=performance.getEntriesByType?.('navigation')[0]?.type==='back_forward';
   let still=false;
@@ -130,7 +139,7 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="../../assets/bakedkale-character.svg?v=tab-v1">
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/bakedkale-tab-v1-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../../assets/bakedkale-tab-v1-16.png">
-<script src="./lp-display.js?v=20261218-052522"></script>
+<script src="./lp-display.js?v=20261219-160239"></script>
 <!-- FDE page loading -->
 <style data-page-loading-critical>#page-loading{display:none;position:fixed;inset:0;z-index:10000;background:#033f1b;color:#faf8f4;place-items:center;padding:20px;font:16px system-ui,sans-serif}html.fde-loading .site-shell,html.fde-loading .skip-link{visibility:hidden}html.fde-loading.fde-loading-visible #page-loading{display:grid}html.fde-loading-reveal #page-loading{display:grid;pointer-events:none;animation:entry-overlay-reveal 180ms ease-out both}@keyframes entry-overlay-reveal{from{opacity:1}to{opacity:0}}@media(prefers-reduced-motion:reduce){html.fde-loading-reveal #page-loading{display:none;animation:none}}.page-loading-panel{display:grid;justify-items:center;gap:16px;max-width:100%;text-align:center}.page-loading-art{position:relative;width:160px;max-width:42vw}.page-loading-art>img{display:block;width:100%;height:auto}.page-loading-art>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#page-loading progress{width:240px;max-width:76vw}#page-loading button{min-height:44px;padding:10px 18px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit}#page-loading button:focus-visible{outline:3px solid #faf8f4;outline-offset:4px}.page-loading-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}</style>
 <script data-page-loading-bootstrap>(function pageLoadingBootstrap(){
@@ -200,17 +209,18 @@
  state.frame=requestAnimationFrame(observeDisplay);
  state.deadline=setTimeout(()=>release('timeout'),4000);
 })();</script>
-<link rel="stylesheet" href="../../page-loading.css?v=20261218-052522">
-<script defer src="../../page-loading.js?v=20261218-052522" data-page-loading-runtime></script>
+<link rel="stylesheet" href="../../page-loading.css?v=20261219-160239">
+<script defer src="../../page-loading.js?v=20261219-160239" data-page-loading-runtime></script>
 <!-- End FDE page loading -->
 
-<link rel="stylesheet" href="./showcase.css?v=20261218-052522">
-<link rel="stylesheet" href="./parallel.css?v=20261218-052522"><link rel="stylesheet" href="./seasonal.css?v=20261218-052522"><script type="module" src="./parallel.js?v=20261218-052522"></script>
-<link rel="stylesheet" href="../../na5-paint.css?v=20261218-052522">
-<link rel="stylesheet" href="../../ims-pages.css?v=20261218-052522">
-<template id="bk-paint"><script defer src="../../na5-paint.js?v=20261218-052522"></script></template>
-<link rel="stylesheet" href="./atrium.css?v=20261218-052522">
-<script type="module" src="./atrium.js?v=20261218-052522"></script>
+<link rel="stylesheet" href="./showcase.css?v=20261219-160239">
+<link rel="stylesheet" href="./parallel.css?v=20261219-160239"><link rel="stylesheet" href="./seasonal.css?v=20261219-160239"><script type="module" src="./parallel.js?v=20261219-160239"></script>
+<link rel="stylesheet" href="./archive.css?v=20261219-160239">
+<link rel="stylesheet" href="../../na5-paint.css?v=20261219-160239">
+<link rel="stylesheet" href="../../ims-pages.css?v=20261219-160239">
+<template id="bk-paint"><script defer src="../../na5-paint.js?v=20261219-160239"></script></template>
+<link rel="stylesheet" href="./atrium.css?v=20261219-160239">
+<script type="module" src="./atrium.js?v=20261219-160239"></script>
 </head><body class="parallel-page na5 ims-extended ims-portfolio">
 <div class="paint-field" aria-hidden="true"><canvas id="spectrumGl"></canvas></div>
 
@@ -325,7 +335,7 @@
           <span class="bk-project-meta"><strong>ORVÉLUNE　バレンタイン限定ショップ</strong><span>食品・イベント ／ 一粒ずつ選べるショコラの紹介</span></span>
          </a></li>
       </ul>
-      <a class="bk-all" href="#works">制作例を詳しく見る</a>
+      <a class="bk-all" href="#portfolio" data-room="portfolio">写真と映像を見る</a>
     </div>
   </section>
     <dialog id="bk-story" class="bk-story" aria-labelledby="bk-story-label">
@@ -371,20 +381,19 @@
       <a href="./service.html#lp-production">予定料金と制作の流れ</a>
       <a href="./service.html#estimate">オプションと概算見積もり</a>
       <a href="./diagnosis.html">12問の参考診断</a>
-      <a href="#works">架空のLP制作例</a>
-      <a href="#archive">素材アーカイブ</a>
+      <a href="#studio" data-room="studio">架空のLP制作例</a>
       <a href="../ims.html">FDE製品</a>
     </div>
     <a class="bk-social" href="https://www.instagram.com/bakedkale/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" class="bk-ico bk-instagram"><path d="M8 3h8q5 0 5 5v8q0 5-5 5H8q-5 0-5-5V8q0-5 5-5zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 7h.2"/></svg> @bakedkale</a>
   </dialog>
   </div>
-<div class="site-shell"><a class="skip skip-link" href="#works">作品へスキップ</a>
+<div class="site-shell"><a class="skip skip-link" href="#main-content">作品へスキップ</a>
 <header class="parallel-head">
 <div class="left-tools"><a class="identity" href="./index.html"><img loading="lazy" src="./assets/bakedkale-character.png" width="28" height="28" alt=""><b>Baked Kale</b></a><a href="./service.html">制作の流れ <span aria-hidden="true">↗</span></a><a class="fde-link" href="../ims.html">FDE製品 <span aria-hidden="true">↗</span></a></div>
-<nav class="view-switch" aria-label="表示切替"><a href="#archive" aria-current="page">Archive</a><a href="#works">Stories</a></nav>
+<nav class="view-switch" aria-label="表示切替"><a class="archive-current" aria-current="page" tabindex="-1">Archive</a><a href="./index.html#portfolio">Portfolio</a><a class="stories-current" aria-current="page" tabindex="-1">Stories</a></nav>
 <button class="theme" type="button" data-lp-theme aria-label="夜の表示に切り替え" aria-pressed="false"><span data-lp-theme-icon aria-hidden="true">☾</span></button>
 </header>
-<main id="main-content">
+<main id="main-content" tabindex="-1">
 <section id="archive" aria-labelledby="archive-title"><h1 class="sr-only" id="archive-title">Baked Kale</h1><div id="field" tabindex="0" role="region" aria-label="繰り返し表示する素材。ドラッグまたは矢印キーで移動" aria-describedby="archive-help"><div id="plane"></div></div><p class="sr-only" id="archive-help">矢印キーで移動、プラス・マイナスで60〜100%に拡大・縮小、ホームキーでリセット。素材の一覧を下に用意しています。</p><span class="sr-only" data-lp-reception>正規見積の受付は準備中です。表示は税込の予定料金です。</span>
 <div class="field-tools" aria-label="拡大・表示位置"><button type="button" data-do="minus" aria-label="縮小">−</button><output id="zoom-value">100%</output><button type="button" data-do="plus" aria-label="拡大">+</button><button class="reset" type="button" data-do="reset" aria-label="表示をリセット">↺</button><button class="archive-motion-control" type="button" hidden data-lp-motion aria-label="動きを一時停止" aria-pressed="false"><span data-lp-motion-icon aria-hidden="true">Ⅱ</span></button></div>
 <div class="material-access"><p>写真・映像を選択</p></div>
@@ -415,6 +424,10 @@
 </section>
 </main>
 <dialog id="inspect" aria-labelledby="inspect-title"><div class="inspect-sheet"><div class="lp-inspect-tools"><div class="lp-display-tools" role="group" aria-label="表示と動き"><button class="lp-display-button" type="button" data-lp-theme aria-label="夜の表示に切り替え" aria-pressed="false"><span data-lp-theme-icon aria-hidden="true">☾</span></button><button class="lp-display-button" type="button" hidden data-lp-motion aria-label="動きを一時停止" aria-pressed="false"><span data-lp-motion-icon aria-hidden="true">Ⅱ</span></button></div><button class="close-inspect" type="button" aria-label="閉じる">×</button></div><div class="inspect-image" data-lp-motion-scope></div><div class="inspect-caption"><h2 id="inspect-title"></h2></div></div></dialog>
-<noscript><style>#archive,.view-switch,.theme{display:none}.stories[hidden]{display:block}</style></noscript>
+<noscript><style>
+#archive,.view-switch,.theme,.paint-field{display:none}
+html:not([data-lp-examples]):not(:has(#works:target)) :is(.site-shell,.bk-room-tools,.bk-feed-nav){display:none}
+html:not([data-lp-examples]):not(:has(#works:target)) :is(#bk-library,#bk-library>.bk-studio){display:block}
+</style></noscript>
 </div>
 </body></html>

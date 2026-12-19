@@ -19,8 +19,8 @@ const tags = html => [...html.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => {
   return {name: attrs.property || attrs.name, content: attrs.content};
 });
 
-test('all 32 HTML documents share one explicit, correctly typed official image', () => {
-  assert.equal(shareImage.paths.length, 32);
+test('all 28 HTML documents share one explicit, correctly typed official image', () => {
+  assert.equal(shareImage.paths.length, 28);
   for (const file of shareImage.paths) {
     const html = read(file), meta = tags(html);
     for (const [name, value] of Object.entries({'og:image': shareImage.imageUrl, 'og:image:secure_url': shareImage.imageUrl, 'og:image:type': 'image/png', 'og:image:width': '1200', 'og:image:height': '630', 'twitter:image': shareImage.imageUrl, 'twitter:card': 'summary_large_image'})) {

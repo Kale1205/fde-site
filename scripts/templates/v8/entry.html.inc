@@ -68,8 +68,6 @@
       <nav id="top-links" class="top-links" aria-label="{{services}}">
         <a class="top-button top-button-secondary" href="./ims.html">{{ims}}
         </a>
-        <a class="top-button top-button-secondary" {{lpAttrs}}>{{lp}}
-        </a>
       </nav>
     </section>
   </main>

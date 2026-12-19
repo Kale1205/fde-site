@@ -25,7 +25,7 @@ test('only perpetual Plus has a six-month launch offer',()=>{
 for(const [prefix,locale,free,from] of [['','en','First month free','From month 2'],['ja/','ja','初月無料','2か月目から'],['zh/','zh','首月免费','第2个月起']]){
   test(locale+' has monthly License and one-time Plus on every pricing surface',()=>{
     const {license,plus}=priceBook(locale);
-    for(const name of ['ims','quiet-form','order','license']){
+    for(const name of ['ims','order','license']){
       const file=prefix+name+'.html',html=read(file);
       const panel=key=>html.split('<!-- Plan price '+key+' -->')[1].split('<!-- End plan price '+key+' -->')[0];
       const monthly=panel('license'),once=panel('plus');
@@ -63,7 +63,7 @@ for(const [prefix,locale,free,from] of [['','en','First month free','From month 
         assert.ok(row.includes(free) && row.includes(from) && row.includes(subscriptionCopy[locale].rate));
         assert.equal((row.match(/<s>/g)||[]).length,1);
       }
-      if(name==='ims'||name==='quiet-form') assert.match(html,/href="license\.html\?plan=license#comparison"/);
+      if(name==='ims') assert.match(html,/href="license\.html\?plan=license#comparison"/);
     }
   });
   test(locale+' searchable FAQ and static fallback agree with the monthly plan',()=>{

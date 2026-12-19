@@ -1,3 +1,4 @@
+import {renderQuietPreview} from './build_quiet_form_preview.mjs';
 import {beforeV8Text,beforeV8Module} from './v8_historical_fixture.mjs';
 import {withStandaloneDemoRetired as retired} from "./standalone_demo_retirement_test_helpers.mjs";
 import {priorJapaneseUpdatesFaq,priorJapaneseUpdatesFaqItem,priorJapaneseUpdatesHtml} from "./jpy_updates_test_helpers.mjs";
@@ -100,13 +101,12 @@ for(const [locale,prefix] of [['en',''],['ja','ja/'],['zh-CN','zh/']])test(local
   assert.match(html,/faq-cms\.js/);
   assert.doesNotMatch(html,/<span>product<\/span>|<span>adoption<\/span>/);
 });
-test('Chinese stock terms describe the native app and do not imply a running demo or backup support',()=>{
+test('Chinese stock terms describe the native app and do not imply a running demo or backup support',async()=>{
   const dict=JSON.parse(beforeV8Text('content/zh-translations.json'));
   const expected=JSON.parse(retired('content/zh-translations.json',apply('content/zh-translations.json',applyApprovedInitialReleaseScope('content/zh-translations.json',before('content/zh-translations.json')))));
   assert.deepEqual(dict,expected);
   for(const [key,value] of Object.entries(zhInventoryCopy))assert.equal(dict[key],value);
-  for(const prefix of ['zh/'])for(const page of ['ims','quiet-form']){
-    const html=read(prefix+page+'.html');
+  for (const html of [read('zh/ims.html'),await renderQuietPreview('zh')]) {
     assert.doesNotMatch(html,/船舶|飞船|股票|卫生和历史|备份\/备份/);
     assert.match(html,/原生应用仍在开发中/);
     assert.match(html,/当前开发版本尚不提供升级、还原与恢复功能/);

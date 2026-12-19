@@ -2,13 +2,13 @@ import {LP_RECEPTION_NOTICE} from '../ja/lp/lp-policy.js';
 export function showcaseDisplayTools({motion=false}={}){return `<div class="lp-display-tools" role="group" aria-label="表示と動き"><button class="lp-display-button" type="button" data-lp-theme aria-label="夜の表示に切り替え" aria-pressed="false"><span data-lp-theme-icon aria-hidden="true">☾</span></button>${motion?'<button class="lp-display-button" type="button" hidden data-lp-motion aria-label="動きを一時停止" aria-pressed="false"><span data-lp-motion-icon aria-hidden="true">Ⅱ</span></button>':''}</div>`;}
 export function showcaseBody(base='./'){
 const p=base||'./';
-return `<a class="skip skip-link" href="#works">作品へスキップ</a>
+return `<a class="skip skip-link" href="#main-content">作品へスキップ</a>
 <header class="parallel-head">
 <div class="left-tools"><a class="identity" href="${p}index.html"><img src="${p}assets/bakedkale-character.png" width="28" height="28" alt=""><b>Baked Kale</b></a><a href="${p}service.html">制作の流れ <span aria-hidden="true">↗</span></a><a class="fde-link" href="${p === './' ? '' : p}../ims.html">FDE製品 <span aria-hidden="true">↗</span></a></div>
-<nav class="view-switch" aria-label="表示切替"><a href="#archive" aria-current="page">Archive</a><a href="#works">Stories</a></nav>
+<nav class="view-switch" aria-label="表示切替"><a class="archive-current" aria-current="page" tabindex="-1">Archive</a><a href="${p}index.html#portfolio">Portfolio</a><a class="stories-current" aria-current="page" tabindex="-1">Stories</a></nav>
 <button class="theme" type="button" data-lp-theme aria-label="夜の表示に切り替え" aria-pressed="false"><span data-lp-theme-icon aria-hidden="true">☾</span></button>
 </header>
-<main id="main-content">
+<main id="main-content" tabindex="-1">
 <section id="archive" aria-labelledby="archive-title"><h1 class="sr-only" id="archive-title">Baked Kale</h1><div id="field" tabindex="0" role="region" aria-label="繰り返し表示する素材。ドラッグまたは矢印キーで移動" aria-describedby="archive-help"><div id="plane"></div></div><p class="sr-only" id="archive-help">矢印キーで移動、プラス・マイナスで60〜100%に拡大・縮小、ホームキーでリセット。素材の一覧を下に用意しています。</p><span class="sr-only" data-lp-reception>${LP_RECEPTION_NOTICE}</span>
 <div class="field-tools" aria-label="拡大・表示位置"><button type="button" data-do="minus" aria-label="縮小">−</button><output id="zoom-value">100%</output><button type="button" data-do="plus" aria-label="拡大">+</button><button class="reset" type="button" data-do="reset" aria-label="表示をリセット">↺</button><button class="archive-motion-control" type="button" hidden data-lp-motion aria-label="動きを一時停止" aria-pressed="false"><span data-lp-motion-icon aria-hidden="true">Ⅱ</span></button></div>
 <div class="material-access"><p>写真・映像を選択</p></div>
@@ -39,6 +39,10 @@ return `<a class="skip skip-link" href="#works">作品へスキップ</a>
 </section>
 </main>
 <dialog id="inspect" aria-labelledby="inspect-title"><div class="inspect-sheet"><div class="lp-inspect-tools">${showcaseDisplayTools({motion:true})}<button class="close-inspect" type="button" aria-label="閉じる">×</button></div><div class="inspect-image" data-lp-motion-scope></div><div class="inspect-caption"><h2 id="inspect-title"></h2></div></div></dialog>
-<noscript><style>#archive,.view-switch,.theme{display:none}.stories[hidden]{display:block}</style></noscript>
+<noscript><style>
+#archive,.view-switch,.theme,.paint-field{display:none}
+html:not([data-lp-examples]):not(:has(#works:target)) :is(.site-shell,.bk-room-tools,.bk-feed-nav){display:none}
+html:not([data-lp-examples]):not(:has(#works:target)) :is(#bk-library,#bk-library>.bk-studio){display:block}
+</style></noscript>
 `;
 }

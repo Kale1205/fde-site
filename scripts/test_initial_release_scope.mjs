@@ -62,7 +62,7 @@ for (const [locale,prefix] of [['en',''],['ja','ja/'],['zh','zh/']]) {
   test(locale + ': purchase surfaces show the target month without a specific launch day', () => {
     const target = releaseCopy[locale].date;
     assert.match(target, /(?:January 2027|2027年1月)$/);
-    for (const page of ['ims','license','order','quiet-form']) {
+    for (const page of ['ims','license','order']) {
       const html = read(prefix + page + '.html');
       assert.equal(html.split(target).length, 2, page);
       assert.doesNotMatch(html, /November 1, 2026|2026年11月1日|January \d+, 2027|2027年1月\d+日|2027-01-\d{2}/);
@@ -86,7 +86,7 @@ for (const [locale,prefix] of [['en',''],['ja','ja/'],['zh','zh/']]) {
     }
   });
   test(locale + ': catalogs distinguish recordings from native app availability', () => {
-    for (const page of ['ims','quiet-form']) {
+    for (const page of ['ims']) {
       const html = read(prefix + page + '.html');
       if (prefix === 'ja/' && page === 'ims') {
         assert.match(html, /<ims-pc-demo\b/);

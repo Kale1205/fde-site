@@ -1,10 +1,16 @@
 /* Shared by the LP canvas, its native preview and the individual case pages. */
 (() => {
  'use strict';
- const html=document.documentElement,themeKey='bk-archive-theme',motionKey='bk-detail-motion';
+ const html=document.documentElement,motionKey='bk-detail-motion';
+ // The standalone list has no hash by default. The museum only shows it on a direct #works visit.
+ const isStories=()=>html.hasAttribute('data-lp-examples')?location.hash!=='#archive':location.hash==='#works';
+ let stories=isStories();
+ const isArchive=()=>location.hash==='#archive';
+ const themeKey=()=>isArchive()?'bk-archive-paper-theme':stories?'bk-stories-theme':'bk-archive-theme';
  const read=key=>{try{return sessionStorage.getItem(key);}catch{return null;}};
  const write=(key,value)=>{try{sessionStorage.setItem(key,value);}catch{}};
- let dark=read(themeKey)!=='light',userPaused=read(motionKey)==='paused',ready=false;
+ const prefersDark=()=>(isArchive()||stories)?read(themeKey())==='dark':read(themeKey())!=='light';
+ let dark=prefersDark(),userPaused=read(motionKey)==='paused',ready=false;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let paused=userPaused||reduced.matches;
  html.toggleAttribute('data-lp-motion-paused',paused);
@@ -15,16 +21,18 @@
  const emit=()=>document.dispatchEvent(new CustomEvent('lp:motionchange',{detail:{paused,userPaused,reducedMotion:reduced.matches}}));
 
  function setTheme(value,persist=true){
+  html.toggleAttribute('data-lp-stories',stories);
+  html.toggleAttribute('data-lp-archive',isArchive());
   dark=!!value;html.dataset.lpTheme=dark?'dark':'light';
   if(document.body)document.body.dataset.theme=html.dataset.lpTheme;
   if(window.bkSkylight)window.bkSkylight.tint();
   else{
    const meta=document.querySelector('meta[name=theme-color]');
-   const color=dark?'#0a261a':'#e8ede2';
+   const color=isArchive()?(dark?'#302b24':'#f1ebde'):dark?'#0a261a':stories?'#f1ebde':'#e8ede2';
    html.style.backgroundColor=color;
    if(meta&&meta.content!==color)meta.content=color;
   }
-  if(persist)write(themeKey,html.dataset.lpTheme);
+  if(persist)write(themeKey(),html.dataset.lpTheme);
   document.querySelectorAll('button[data-lp-theme]').forEach(button=>{
    const label=dark?'昼の表示に切り替え':'夜の表示に切り替え';
    button.setAttribute('aria-pressed',String(dark));button.setAttribute('aria-label',label);button.title=label;
@@ -122,14 +130,19 @@
  }
  reduced.addEventListener('change',updateMotion);
  addEventListener('pageshow',()=>{
-  dark=read(themeKey)!=='light';userPaused=read(motionKey)==='paused';refresh();
+  dark=prefersDark();userPaused=read(motionKey)==='paused';refresh();
  });
  addEventListener('storage',event=>{
-  if(event.key===themeKey){dark=event.newValue==='dark';setTheme(dark,false);}
+  if(event.key===themeKey())setTheme(prefersDark(),false);
   if(event.key===motionKey){userPaused=event.newValue==='paused';updateMotion();}
  });
  // Custom JS artwork can subscribe to lp:motionchange and read motionPaused.
  // Current case material uses native media, CSS animations and WAAPI.
- window.BakedKaleDisplay={setTheme,setPaused,refresh,get motionPaused(){return paused;}};
+ function syncView(){
+  if(stories===isStories()&&html.hasAttribute('data-lp-archive')===isArchive())return;
+  stories=isStories();
+  setTheme(prefersDark(),false);
+ }
+ window.BakedKaleDisplay={setTheme,setPaused,refresh,isStories,syncView,get motionPaused(){return paused;}};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

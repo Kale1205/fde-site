@@ -77,8 +77,7 @@ function menuPanel(){
       <a href="./service.html#lp-production">予定料金と制作の流れ</a>
       <a href="./service.html#estimate">オプションと概算見積もり</a>
       <a href="./diagnosis.html">12問の参考診断</a>
-      <a href="#works">架空のLP制作例</a>
-      <a href="#archive">素材アーカイブ</a>
+      <a href="#studio" data-room="studio">架空のLP制作例</a>
       <a href="../ims.html">FDE製品</a>
     </div>
     <a class="bk-social" href="${esc(profile.profileUrl)}" target="_blank" rel="noopener noreferrer">${icon('instagram')} @${esc(profile.username)}</a>
@@ -184,7 +183,7 @@ function studio(){
           <span class="bk-project-meta"><strong>${esc(title)}</strong><span>${esc(description)}</span></span>
          </a></li>`).join('')}
       </ul>
-      <a class="bk-all" href="#works">制作例を詳しく見る</a>
+      <a class="bk-all" href="#portfolio" data-room="portfolio">写真と映像を見る</a>
     </div>
   </section>`;
 }
@@ -210,10 +209,16 @@ function selectInitialRoom(skylight){
   // canvas behind overscroll and the browser, before styles or modules load.
   const rim={dawn:'#0e0a08',day:'#100c09',amber:'#100b07',night:'#0c0907'};
   const meta=document.querySelector('meta[name="theme-color"]');
+  const robots=document.querySelector('meta[name="robots"]');
+  const publicRobots=robots.content;
   function tint(){
     const {bkRoom,bkSky,lpTheme}=root.dataset;
+    const archive=bkRoom==='legacy'&&location.hash==='#archive';
+    // Fragments share an HTTP document. Restore its original policy on exit.
+    robots.content=bkRoom==='legacy'?'noindex,follow':publicRobots;
     const color=bkRoom==='hall'?rim[bkSky]:bkRoom==='portfolio'?'#f1ebde':
-      bkRoom==='studio'?'#fcfaf6':lpTheme==='light'?'#e8ede2':'#0a261a';
+      bkRoom==='studio'?'#fcfaf6':archive?(lpTheme==='dark'?'#302b24':'#f1ebde'):
+      lpTheme==='dark'?'#0a261a':'#f1ebde';
     root.style.backgroundColor=color;
     if(meta&&meta.content!==color)meta.content=color;
   }
@@ -246,15 +251,18 @@ function selectInitialRoom(skylight){
   document.addEventListener('DOMContentLoaded',()=>{
     if(root.hasAttribute('data-bk-ready'))return;
     delete root.dataset.bkShot;
-    root.dataset.bkRoom='legacy';
-    tint();
-    // Keep ordinary links available even if a module failed during transit.
-    if(!['archive','works'].includes(hash))history.replaceState(null,'','#works');
-    const works=document.getElementById('works');
-    if(works)works.hidden=false;
-    const archive=document.getElementById('archive');
-    if(archive)archive.hidden=location.hash!=='#archive';
-    document.dispatchEvent(new Event('bk:legacy'));
+    // A missing gallery module must not expose Stories on public visits.
+    // Fragment changes are same-document navigation, even in this fallback.
+    function fallback(){
+      const works=location.hash==='#works',archive=location.hash==='#archive';
+      root.dataset.bkRoom=works||archive?'legacy':'studio';
+      document.getElementById('works').hidden=!works;
+      document.getElementById('archive').hidden=!archive;
+      tint();
+      if(works||archive)document.dispatchEvent(new Event('bk:legacy'));
+    }
+    window.addEventListener('hashchange',fallback,true);
+    fallback();
   },{once:true});
   const back=performance.getEntriesByType?.('navigation')[0]?.type==='back_forward';
   let still=false;

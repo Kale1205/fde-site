@@ -1,4 +1,35 @@
-/* LP Studio service. The shared painted field and the brand colors stay in place. */
+/* Match the Portfolio paper in atrium.css without changing the shared IMS paint. */
+@media screen {
+  html:has(body.lp-service) {background:#f1ebde;color-scheme:light}
+  html body.lp-page.lp-service.ims-portfolio {
+    background:
+      radial-gradient(ellipse at 45% 30%,#fff9ed8c,transparent 81%),
+      linear-gradient(120deg,#bd8f5321,transparent 54%,#d1b4821f)
+      #f1ebde!important;
+    color-scheme:light;
+  }
+  .lp-service .paint-field {display:none}
+  .lp-service::after {
+    content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;opacity:.1;
+    background:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="175" height="175"%3E%3Cfilter id="n"%3E%3CfeTurbulence type="fractalNoise" baseFrequency=".86" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Cpath fill="%2363472a" opacity=".65" filter="url(%23n)" d="M0 0h175v175H0z"/%3E%3C/svg%3E');
+  }
+
+  /* Use Portfolio ink on paper and retain the inherited palette inside dark panels. */
+  .lp-service {
+    --panel-ink:var(--field-ink);--panel-copy:var(--field-copy);--panel-muted:var(--field-muted);
+    --panel-accent:var(--field-accent);--panel-rule:var(--field-rule);
+  }
+  .lp-service :is(.lp-menu,.editorial-footer) {
+    --field-ink:#1c382d;--field-copy:#302b24;--field-muted:#675f53;
+    --field-accent:#1c382d;--field-rule:#4637234d;
+  }
+  .lp-service :is(.lp-taste,.lp-example,.lp-option,.lp-quantity,.lp-mobile-bar) {
+    --field-ink:var(--panel-ink);--field-copy:var(--panel-copy);--field-muted:var(--panel-muted);
+    --field-accent:var(--panel-accent);--field-rule:var(--panel-rule);
+    color:var(--field-copy);
+  }
+  .lp-service .lp-linkbutton {--field-accent:var(--panel-accent)}
+}
 html:has(.lp-service) {
   color-scheme:dark;
   --lp-header-height:74px;

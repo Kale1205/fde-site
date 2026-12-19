@@ -303,7 +303,7 @@ export function createPortfolio(panel, reduced) {
       });
     wall.setAttribute('aria-busy','false');
     if(!items.length){
-      wall.innerHTML='<p class="bk-loading">写真を読み込めませんでした。<br><a href="#archive">素材アーカイブを開く</a></p>';
+      wall.innerHTML='<p class="bk-loading">写真を読み込めませんでした。<br><a href="#hall" data-room="hall">美術館入口に戻る</a></p>';
       mode.disabled=pause.disabled=true;return;
     }
     total.textContent=items.length+'点';

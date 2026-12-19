@@ -26,7 +26,7 @@ test('News cues and view navigation keep article controls without redundant read
 test('v14 shares one painted surface across the public catalog, help, forms and portfolio',()=>{
   const pages=[];
   for (const prefix of ['', 'ja/', 'zh/']) {
-    for (const name of ['index','ims','ims-operations','license','contact','goals','customer','order','quiet-form']) {
+    for (const name of ['index','ims','ims-operations','license','contact','goals','customer','order']) {
       if (prefix==='ja/' && name==='index') continue; // Water entry redirects to ja/ims.html.
       pages.push(prefix+name+'.html');
     }

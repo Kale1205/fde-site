@@ -29,13 +29,13 @@ const copy = {
   },
   en: {
     title: 'IMS inventory software',
-    intro: 'Use IMS as it comes or build your own inventory app.',
+    intro: 'Record stock coming in and going out, check what’s on hand and spot items running low.',
     plans: 'Choose how you’ll use IMS',
     availability: 'IMS (Inventory Management System) is in development for Windows. We plan to include an app user guide with both products. No trial version is planned.',
-    recording: 'Watch the development build in action',
+    recording: 'See how to record a delivery', recordingHref: '#receiving',
     license: {
       purpose: 'Use IMS as it comes',
-      audience: 'For restaurants and small businesses that want ready-to-use software to track stock and record daily movements.',
+      audience: 'For restaurants and small businesses that want to check stock before closing each day.',
       label: 'Monthly subscription with Updates', link: 'See features and pricing',
       heading: 'Simplify daily stock checks',
       body: 'Find a product in the inventory list, record incoming and outgoing stock, and see which items are running low.',
@@ -44,8 +44,8 @@ const copy = {
     },
     plus: {
       purpose: 'Build your own app',
-      audience: 'For companies that want to start with the IMS source code and tailor an inventory app to their workflows.',
-      label: 'Source code and internal modification rights planned', link: 'Explore in-house development',
+      audience: 'For teams that want to adapt the receiving screen and entry fields to their workflows.',
+      label: 'Source code and internal modification rights planned', link: 'See customization and pricing',
       heading: 'Start with the IMS source code',
       body: 'Adapt the inventory screen and stock entry fields to match the way your team works. We plan to supply the source code and technical documentation.',
       scope: 'One-time purchase for internal customization. The scope of any custom development or maintenance by Baked Kale is still undecided.',
@@ -54,10 +54,9 @@ const copy = {
   },
   zh: {
     title: 'IMS 库存管理软件',
-    intro: '直接使用成品，或开发适合自己企业的应用。',
+    intro: '用 IMS 记录入库和出库，随时查看剩余库存和库存不足的商品。',
     plans: '根据使用目的选择产品',
-    availability: 'IMS（Inventory Management System）正在开发中，首个版本计划面向 Windows。两款产品均计划提供应用操作手册。暂无提供试用版的计划。',
-    recording: '观看开发版操作视频',
+    availability: 'IMS（Inventory Management System）正在开发中，首个版本计划面向 Windows。两款产品均计划提供应用操作手册。暂无提供试用版的计划。<span class="ims-shortcuts"><a class="ims-jump" href="#receiving">查看入库示例<span aria-hidden="true"> ↓</span></a> <a class="ims-jump" href="#ims-faq">常见问题<span aria-hidden="true"> ↓</span></a></span>',
     license: {
       purpose: '直接使用',
       audience: '适合餐饮店和小型企业。使用现成的软件管理日常库存，记录入库和出库。',
@@ -105,7 +104,7 @@ ${link('#'+target(key),item.link,'jump')}
   });
   return `<div class="ims-intro"><h1 id="hero-title">${c.title}</h1><p>${c.intro}</p></div>
 <div class="ims-choices">${cards.join('\n')}</div>
-<p class="ims-availability">${c.availability}${c.recording ? ' '+link('goals.html#layered-desk',c.recording,'jump') : ''}</p>`;
+<p class="ims-availability">${c.availability}${c.recording ? ' '+link(c.recordingHref ?? 'goals.html#layered-desk',c.recording,'jump') : ''}</p>`;
 }
 
 export function productPlans(locale) {

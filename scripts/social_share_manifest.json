@@ -26,7 +26,6 @@
     "contact.html",
     "customer.html",
     "docs/design-review/home-comparison-20260924/comparison.html",
-    "docs/design-review/license-switcher-20260923/comparison.html",
     "goals.html",
     "ims.html",
     "index.html",
@@ -37,13 +36,11 @@
     "ja/index.html",
     "ja/license.html",
     "ja/order.html",
-    "ja/quiet-form.html",
     "ja/why.html",
     "license.html",
     "order.html",
     "overview.html",
     "products.html",
-    "quiet-form.html",
     "why.html",
     "zh/contact.html",
     "zh/customer.html",
@@ -51,8 +48,7 @@
     "zh/ims.html",
     "zh/index.html",
     "zh/license.html",
-    "zh/order.html",
-    "zh/quiet-form.html"
+    "zh/order.html"
   ],
   "legacyImageTags": {
     "about.html": [],

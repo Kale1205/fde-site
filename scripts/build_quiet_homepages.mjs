@@ -1,4 +1,4 @@
-import {JPY_CAMPAIGN, money, subscriptionCopy} from '../price-policy.js';
+import {JPY_CAMPAIGN, USD_CAMPAIGN, money, subscriptionCopy} from '../price-policy.js';
 import {productIntro, productPlans} from './ims_product_choices.mjs';
 import {withV14Presentation} from './v14_presentation.mjs';
 // Canonical brand entrance (index.html) and the independent IMS catalog (ims.html).
@@ -59,7 +59,6 @@ export async function renderBrandEntrance(locale) {
   Object.assign(page,{'@id':canonical+'#webpage',name:copy.title,url:canonical,inLanguage:lang});
   const tokens=Object.fromEntries(Object.entries(copy).map(([key,value])=>[key,html(value)]));
   Object.assign(tokens,{lang,build:version,prefix,canonical,graph:scriptJSON(graph),
-    lpAttrs:locale==='ja'?'href="./lp/"':`href="${locale==='en'?'./':'../'}ja/lp/" hreflang="ja" aria-label="${html(copy.lpLabel)}"`,
     languageLinks:Object.entries(locales).filter(([key])=>key!==locale).map(([,to])=>`      <a href="${prefix+to.dir}" hreflang="${to.lang}" lang="${to.lang}">${to.label}</a>`).join('\n')});
   return withSharedImage(markup.replace(/\{\{(\w+)\}\}/g,(_,key)=>{if(!Object.hasOwn(tokens,key))throw Error('Unknown entrance token '+key);return tokens[key]}));
 }
@@ -78,7 +77,54 @@ export async function renderImsProduct(locale) {
   if (start < 0 || plans <= start || title <= plans || end <= title) throw Error('Missing IMS catalog sections');
   const catalog = page.slice(0,start) + productIntro(locale) + '\n</div>\n</section>\n' +
     page.slice(plans,title) + productPlans(locale) + '\n' + developmentNotice(locale) + '\n' + page.slice(end);
-  return withV14Presentation(settings(locale).dir+'ims.html', catalog);
+  const result = withV14Presentation(settings(locale).dir+'ims.html', catalog);
+  if (locale === 'zh') {
+    const [version, receiving, afterPlans, viewer] = await Promise.all([
+      build(),
+      ...['receiving', 'after-plans', 'viewer'].map(part =>
+        readFile(new URL(`./templates/v11/${part}-zh.html.inc`, import.meta.url), 'utf8'))
+    ]);
+    const {license, plus} = USD_CAMPAIGN;
+    const answers = afterPlans
+      .replace('{{monthly}}', String(license.monthly))
+      .replace('{{duration}}', String(plus.durationMonths))
+      .replace('{{launch}}', plus.launch.toLocaleString('en-US'))
+      .replace('{{standard}}', plus.standard.toLocaleString('en-US'))
+      .replace('{{targetMonth}}', releaseCopy.zh.date.split('：')[1].replace('年', ' 年 ').replace('月', ' 月'));
+    const assets = `<link rel="stylesheet" href="../ims-guides.css?v=${version}">
+<link rel="stylesheet" href="../ims-cm-embed-v9.css?v=${version}">
+<link rel="stylesheet" href="ims-zh.css?v=${version}">
+<script defer src="../ims-cm-v9.js?v=${version}"></script>
+<script defer src="ims-zh.js?v=${version}"></script>
+`;
+    return result
+      .replace('</head>', () => assets + '</head>')
+      .replace('<section class="quiet-plans ', match => receiving + match)
+      .replace('</main>', () => answers + '</main>')
+      .replace('</body>', () => viewer + '</body>');
+  }
+  if (locale !== 'en') return result;
+
+  const [version, receiving, afterPlans] = await Promise.all([
+    build(),
+    readFile(new URL('./templates/v11/receiving-en.html.inc', import.meta.url), 'utf8'),
+    readFile(new URL('./templates/v11/after-plans-en.html.inc', import.meta.url), 'utf8')
+  ]);
+  const {license, plus} = USD_CAMPAIGN;
+  const answers = afterPlans.trimEnd()
+    .replace('{{monthly}}', money(license.monthly, 'en'))
+    .replace('{{launch}}', money(plus.launch, 'en'))
+    .replace('{{standard}}', money(plus.standard, 'en'))
+    .replace('{{duration}}', String(plus.durationMonths))
+    .replace('{{targetMonth}}', releaseCopy.en.date.replace(/^Target launch: /, ''));
+  const assets = `<link rel="stylesheet" href="ims-guides.css?v=${version}">
+<link rel="stylesheet" href="ims-cm-embed-v9.css?v=${version}">
+<link rel="stylesheet" href="ims-product-en.css?v=${version}">
+<script defer src="ims-cm-v9.js?v=${version}"></script>
+<script defer src="ims-product-en.js?v=${version}"></script>`;
+  return result.replace('</head>', () => assets + '\n</head>')
+    .replace('<section class="quiet-plans ', match => receiving + match)
+    .replace('</main>', () => answers);
 }
 
 // The order and customer generators share the original catalog's header and pricing table.

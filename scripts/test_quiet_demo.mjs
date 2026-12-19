@@ -21,7 +21,7 @@ test('public catalogs link to existing footage without exposing an interactive i
       assert.match(product,prefix==='zh/'?/暂无提供试用版的计划/:/No trial version is planned/);
       assert.match(product,/Windows.*iOS.*iPadOS.*macOS/);
     }
-    for(const page of ['index','ims','contact','quiet-form','license','order','customer']){
+    for(const page of ['index','ims','contact','license','order','customer']){
       assert.doesNotMatch(read(page),/id="imsDemoRoot"|demoOperationForm|motion-demo|demo-v1\.js|quiet-form\.js|公开演示|公開デモ|Public demo|(?:href|src)="[^"]*demo\.html/i,prefix+page);
     }
   }
