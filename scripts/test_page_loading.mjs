@@ -91,7 +91,7 @@ test('only entry documents contain the FDE loader; other page shells are unchang
   if(!eligible && !/(?:^|\/)index\.html$/.test(file)){
    assert.equal(strip(beforeV8Text(file)),strip(retired(file,withJapaneseImsSearchPresentation(file,applyReviewedJapaneseUpdatesHtml(file,execFileSync('git',['show',baseline+':'+file],{cwd:root,encoding:'utf8'}))))),file);
   }
-  if(!eligible&&/(?:^|\/)index\.html$/.test(file))assert.match(html,file === 'ja/index.html' ? /<body data-water-entry>/ : /bk-top/);
+  if(!eligible&&/(?:^|\/)index\.html$/.test(file))assert.match(html,/<body\b[^>]*class="[^"]*\bbk-top\b/);
  }
 });
 test('reload and history traversals never start the entry animation',()=>{

@@ -6,7 +6,7 @@ import {wide,tall} from '../water/glass-track.js?v=23';
 const root=new URL('../',import.meta.url);
 const get=p=>readFileSync(new URL(p,root),'utf8');
 const exists=p=>existsSync(new URL(p,root));
-const groups=[['','en',[]],['ja/','ja',['./lp/']],['zh/','zh-CN',[]]];
+const groups=[['','en',[]],['ja/','ja',['./lp/','./lp/#portfolio','./lp/#studio']],['zh/','zh-CN',[]]];
 const site='https://kale1205.github.io/fde-site/';
 const profiles=['https://www.instagram.com/bakedkale/','https://www.instagram.com/kale1999_/','https://www.linkedin.com/in/okumoto-kakeru-326a49429/'];
 for(const [prefix,locale,expectedLpLinks] of groups){
@@ -16,10 +16,19 @@ for(const [prefix,locale,expectedLpLinks] of groups){
   assert.ok(source.includes(`rel="canonical" href="${site+prefix}"`));
   assert.ok(source.includes('href="./ims.html"'));
   const lpLinks=Array.from(source.matchAll(/<a\b[^>]*\bhref=["']((?:[^"']*\/)?lp(?:[/?#][^"']*)?)["']/gi),m=>m[1]);
-  assert.deepEqual(lpLinks,expectedLpLinks);
+  assert.deepEqual([...new Set(lpLinks)].sort(),expectedLpLinks);
   if (locale !== 'ja') assert.doesNotMatch(source,/landing pages?|广告|落地页|data-lp-destination/i);
   if (locale === 'ja') {
-    assert.ok(source.includes("location.replace('./ims.html?entrance=water')"));
+    // The primary links work without scripting. Cinematic routes are opt-in.
+    assert.doesNotMatch(source, /<noscript\b|location\s*(?:[.](?:href|assign|replace)\b|=)|data-water-entry|noindex/i);
+    const main = source.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+    assert.ok(main);
+    const links = cls => Array.from(main.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*class="([^"]+)"[^>]*>/g))
+      .filter(m=>m[2].split(' ').includes(cls)).map(m=>m[1]);
+    assert.deepEqual(links('k-panel-link'),['./ims.html','./lp/#studio']);
+    assert.deepEqual(links('k-watch'),['./ims.html?entrance=water','./lp/']);
+    assert.doesNotMatch(get('ja/entrance.js'), /location\s*(?:[.](?:href|assign|replace)\b|=)|window\.open\(/);
+    assert.doesNotMatch(source, /<video\b|<iframe\b|<canvas\b|water\/(?:entrance|world)\.js|\.mp4\b/i);
     const product = get('ja/ims.html');
     assert.ok(product.includes("import('../water/entrance.js?v=23')"));
     assert.ok(product.includes("preload('entrance.js?v=23')"));

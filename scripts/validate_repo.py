@@ -718,7 +718,13 @@ for prefix in ("", "ja/", "zh/"):
             fail(f"{rel}: home identity graph must not advertise offers or hidden FAQs")
     except (KeyError, TypeError, ValueError, StopIteration):
         fail(f"{rel}: malformed home identity graph")
-    experience = ('<body data-water-entry>', "location.replace('./ims.html?entrance=water')") if prefix == "ja/" else ('class="top-links"', 'class="top-demo-video" controls', 'assets/ims-v1-operation-en.mp4"')
+    if prefix == "ja/":
+        experience = ('<body class="bk-top">', 'class="k-panel k-panel-lake"', 'class="k-panel k-panel-hall"',
+                      'href="./lp/#studio"', 'href="./lp/"', 'href="./ims.html?entrance=water"')
+        if re.search(r'<noscript\b|http-equiv="refresh"|location\s*(?:[.](?:replace|assign|href)\b|=)', source, re.I):
+            fail(f"{rel}: both destinations must be directly accessible without a redirect")
+    else:
+        experience = ('class="top-links"', 'class="top-demo-video" controls', 'assets/ims-v1-operation-en.mp4"')
     for marker in ('href="./ims.html"', 'asset') + experience:
         if marker not in source:
             fail(f"{rel}: missing landing navigation or recording: {marker}")
