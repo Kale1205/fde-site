@@ -1,10 +1,11 @@
+import {returnMenu} from './lp_navigation.mjs';
 import {LP_RECEPTION_NOTICE} from '../ja/lp/lp-policy.js';
 export function showcaseDisplayTools({motion=false}={}){return `<div class="lp-display-tools" role="group" aria-label="表示と動き"><button class="lp-display-button" type="button" data-lp-theme aria-label="夜の表示に切り替え" aria-pressed="false"><span data-lp-theme-icon aria-hidden="true">☾</span></button>${motion?'<button class="lp-display-button" type="button" hidden data-lp-motion aria-label="動きを一時停止" aria-pressed="false"><span data-lp-motion-icon aria-hidden="true">Ⅱ</span></button>':''}</div>`;}
 export function showcaseBody(base='./'){
 const p=base||'./';
 return `<a class="skip skip-link" href="#main-content">作品へスキップ</a>
 <header class="parallel-head">
-<div class="left-tools"><a class="identity" href="${p}index.html"><img src="${p}assets/bakedkale-character.png" width="28" height="28" alt=""><b>Baked Kale</b></a><a href="${p}service.html">制作の流れ <span aria-hidden="true">↗</span></a><a class="fde-link" href="${p === './' ? '' : p}../ims.html">FDE製品 <span aria-hidden="true">↗</span></a></div>
+<div class="left-tools"><a class="identity" href="${p}index.html"><img src="${p}assets/bakedkale-character.png" width="28" height="28" alt=""><b>Baked Kale</b></a><a href="${p}service.html">制作の流れ <span aria-hidden="true">↗</span></a>${returnMenu({base:p,showcase:true})}</div>
 <nav class="view-switch" aria-label="表示切替"><a class="archive-current" aria-current="page" tabindex="-1">Archive</a><a href="${p}index.html#portfolio">Portfolio</a><a class="stories-current" aria-current="page" tabindex="-1">Stories</a></nav>
 <button class="theme" type="button" data-lp-theme aria-label="夜の表示に切り替え" aria-pressed="false"><span data-lp-theme-icon aria-hidden="true">☾</span></button>
 </header>
