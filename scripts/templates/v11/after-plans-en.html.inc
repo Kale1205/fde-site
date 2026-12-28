@@ -27,7 +27,7 @@
     </details>
     <details>
       <summary>Can I buy or try IMS now?</summary>
-      <p>No. We’re aiming for {{targetMonth}}, but the launch date is unconfirmed. No trial is planned. The free first month applies to the License subscription after launch. You can <a href="goals.html#layered-desk">watch the development build in action</a> with sample data.</p>
+      <p>No. We’re aiming for {{launchDate}}, but the launch date is unconfirmed. No trial is planned. The free first month applies to the License subscription after launch. You can <a href="goals.html#layered-desk">watch the development build in action</a> with sample data.</p>
     </details>
   </div>
   <p class="ims-help"><a href="contact.html#faqSearch">Search all IMS questions</a> <a href="contact.html#contactForm">Ask about IMS</a></p>

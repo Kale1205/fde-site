@@ -44,7 +44,7 @@ for(const prefix of ['', 'ja/', 'zh/']){
       const name=key==='license'?'IMS License':'IMS License Plus';
       assert.ok(home.includes('class="ims-name">'+name+'</p>') && page.includes('>'+name+'</h2>'));
     }
-    assert.match(page, /(?:January 2027|2027年1月)<\/p>/);
+    assert.match(page, /(?:March 1, 2027|2027年3月1日)<\/p>/);
     assert.match(page,/<ol class="order-process-rail">/);assert.equal((page.match(/class="order-step-icon"/g)||[]).length,3);
     assert.match(page,/License Agreement \/ EULA/);
     assert.doesNotMatch(page,/<form|stripe\.com|order\.js|customer\.js|希望する場合|opt-in|追加オプション|候选价格/);

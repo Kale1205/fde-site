@@ -140,9 +140,9 @@ test('Japanese entry, metadata and visible product answers agree with the planne
   for (const file of ['ja/index.html','ja/ims.html']) {
     const html=read(file);
     const description=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
-    assert.ok(description?.includes(rate) && description.includes('2027年1月'),file);
+    assert.ok(description?.includes(rate) && description.includes('2027年3月1日の発売を目標'),file);
     assert.ok(html.includes(`<meta property="og:description" content="${description}">`));
-    assert.doesNotMatch(html,/\{\{(?:launchMonth|licenseRate|plusRate)\}\}/);
+    assert.doesNotMatch(html,/\{\{(?:launchMonth|launchDate|licenseRate|plusRate)\}\}/);
     assert.doesNotMatch(html,obsolete);
     if (file==='ja/ims.html') {
       const graph=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);

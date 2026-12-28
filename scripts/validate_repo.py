@@ -334,9 +334,9 @@ QUIET_HOMEPAGES = {
 }
 # The IMS catalog and order preview must describe the same plans.
 quiet_home_markers = {
-    "ims.html": ("Use IMS as it comes", "Build your own app", "Monthly subscription", "One-time purchase", "Ask about adoption and customization", "First month free", "From month 2", "The monthly fee covers IMS access and Updates.", "Target launch: January 2027"),
-    "ja/ims.html": ("そのまま使う", "自社向けに作る", "月額制", "買い切り", "導入・改修について相談する", "初月無料", "2か月目から", "月額料金にIMSの利用料とUpdatesが含まれます。", "発売目標：2027年1月"),
-    "zh/ims.html": ("直接使用", "开发企业自用应用", "按月订阅", "一次性购买", "咨询引入与定制开发", "首月免费", "第2个月起", "月费包含 IMS 使用权和 Updates 更新服务。", "目标发布月份：2027年1月"),
+    "ims.html": ("Use IMS as it comes", "Build your own app", "Monthly subscription", "One-time purchase", "Ask about adoption and customization", "First month free", "From month 2", "The monthly fee covers IMS access and Updates.", "Target launch: March 1, 2027"),
+    "ja/ims.html": ("そのまま使う", "自社向けに作る", "月額制", "買い切り", "導入・改修について相談する", "初月無料", "2か月目から", "月額料金にIMSの利用料とUpdatesが含まれます。", "発売目標：2027年3月1日"),
+    "zh/ims.html": ("直接使用", "开发企业自用应用", "按月订阅", "一次性购买", "咨询引入与定制开发", "首月免费", "第2个月起", "月费包含 IMS 使用权和 Updates 更新服务。", "目标发布日期：2027年3月1日"),
 }
 for rel in sorted(QUIET_HOMEPAGES):
     visible = public_visible_text[rel]

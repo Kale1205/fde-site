@@ -1,11 +1,14 @@
 // Build-time copy policy. Never controls checkout or changes product terms.
 import {applyApprovedInitialReleaseScope} from './initial_release_copy.mjs';
-// Current notices are month-only. The v8 migration retains its historical day.
-export const launchMonthJa = '2027年1月';
+// A display target only. Keep the same calendar day in every build time zone.
+// Historical v8 migration fixtures in initial_release_copy.mjs retain their original dates.
+const target = new Date('2027-03-01T00:00:00Z');
+const format = locale => new Intl.DateTimeFormat(locale, {dateStyle:'long', timeZone:'UTC'}).format(target);
+export const launchDate = {en:format('en-US'), ja:format('ja-JP'), zh:format('zh-CN')};
 export const releaseCopy = {
-  en: {date: 'Target launch: January 2027', unavailable: 'Not yet available for purchase.'},
-  ja: {date: `発売目標：${launchMonthJa}`, unavailable: '現在は購入できません。'},
-  zh: {date: '目标发布月份：2027年1月', unavailable: '目前尚不可购买。'},
+  en: {date: `Target launch: ${launchDate.en}`, unavailable: 'Not yet available for purchase.'},
+  ja: {date: `発売目標：${launchDate.ja}`, unavailable: '現在は購入できません。'},
+  zh: {date: `目标发布日期：${launchDate.zh}`, unavailable: '目前尚不可购买。'},
 };
 
 export function removePurchaseStatusCopy(text) {

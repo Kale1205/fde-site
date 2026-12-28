@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {withPublicPresentation} from './public_presentation.mjs';
 import {withSharedImage} from './social_share_metadata.mjs';
-import {launchMonthJa, releaseCopy} from './release_notice_policy.mjs';
+import {launchDate, releaseCopy} from './release_notice_policy.mjs';
 import {developmentNotice,renderQuietPreview} from './build_quiet_form_preview.mjs';
 import {approvedHeadPrefix} from './approved_head_prefix.mjs';
 import {withSiteTabIcon} from './site_tab_icon.mjs';
@@ -27,7 +27,7 @@ function japaneseTerms(source) {
   const {license,plus}=JPY_CAMPAIGN;
   const yen=amount=>money(amount,'ja',{word:true});
   const sub=subscriptionCopy.ja;
-  return source.replaceAll('{{launchMonth}}',launchMonthJa)
+  return source.replaceAll('{{launchDate}}',launchDate.ja)
     .replaceAll('{{licenseRate}}',`${sub.free}、${sub.from}月額${yen(license.monthly)}（税込）`)
     .replaceAll('{{plusRate}}',`発売から${plus.durationMonths}か月間は${yen(plus.launch)}、その後は${yen(plus.standard)}（いずれも税込）`);
 }
@@ -90,7 +90,7 @@ export async function renderImsProduct(locale) {
       .replace('{{duration}}', String(plus.durationMonths))
       .replace('{{launch}}', plus.launch.toLocaleString('en-US'))
       .replace('{{standard}}', plus.standard.toLocaleString('en-US'))
-      .replace('{{targetMonth}}', releaseCopy.zh.date.split('：')[1].replace('年', ' 年 ').replace('月', ' 月'));
+      .replace('{{launchDate}}', launchDate.zh.replace(/([年月日])/g, ' $1 ').trim());
     const assets = `<link rel="stylesheet" href="../ims-guides.css?v=${version}">
 <link rel="stylesheet" href="../ims-cm-embed-v9.css?v=${version}">
 <link rel="stylesheet" href="ims-zh.css?v=${version}">
@@ -116,7 +116,7 @@ export async function renderImsProduct(locale) {
     .replace('{{launch}}', money(plus.launch, 'en'))
     .replace('{{standard}}', money(plus.standard, 'en'))
     .replace('{{duration}}', String(plus.durationMonths))
-    .replace('{{targetMonth}}', releaseCopy.en.date.replace(/^Target launch: /, ''));
+    .replace('{{launchDate}}', launchDate.en);
   const assets = `<link rel="stylesheet" href="ims-guides.css?v=${version}">
 <link rel="stylesheet" href="ims-cm-embed-v9.css?v=${version}">
 <link rel="stylesheet" href="ims-product-en.css?v=${version}">
