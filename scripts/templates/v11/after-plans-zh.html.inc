@@ -28,7 +28,7 @@
     </details>
     <details>
       <summary>现在可以购买或试用吗？</summary>
-      <p>目前还不能购买或试用，也没有提供试用版的计划。我们的目标是 {{targetMonth}}发布，具体日期和优惠时间尚未确定。首月免费是 IMS License 上市后的订阅计划。您可以先<a href="goals.html#layered-desk">在概览页观看纸杯入库视频（英文界面）</a>。</p>
+      <p>目前还不能购买或试用，也没有提供试用版的计划。我们的目标是 {{launchDate}}发布，具体日期和优惠时间尚未确定。首月免费是 IMS License 上市后的订阅计划。您可以先<a href="goals.html#layered-desk">在概览页观看纸杯入库视频（英文界面）</a>。</p>
     </details>
   </div>
 </section>

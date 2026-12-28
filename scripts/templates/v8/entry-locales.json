@@ -12,7 +12,7 @@
     "languages": "Language"
   },
   "ja": {
-    "description": "Baked Kaleの在庫管理ソフトIMSは{{launchMonth}}の発売を目標に開発中です。IMS Licenseは{{licenseRate}}の予定。自社向けに改修するIMS License Plusは買い切りです。広告・LP制作もご紹介します。",
+    "description": "Baked Kaleの在庫管理ソフトIMSは{{launchDate}}の発売を目標に開発中です。IMS Licenseは{{licenseRate}}の予定。自社向けに改修するIMS License Plusは買い切りです。広告・LP制作もご紹介します。",
     "title": "Baked Kale | IMS・FDE製品と広告・LP制作",
     "skip": "本文へスキップ",
     "lead": "小さな事業に、使える仕組みを。",

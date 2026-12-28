@@ -49,7 +49,7 @@
 </style>
 
 <title>在庫管理ソフト IMS｜飲食店の入庫・残数確認と自社開発の費用比較 | Baked Kale</title>
-<meta name="description" content="小さな飲食店で入庫と残数確認を簡単にしたい方へ。Windows向け在庫管理アプリIMSの操作を3画面で紹介し、Excelの継続、自作、IMSを使った自社開発の費用と手間を比較します。月額版は{{licenseRate}}の予定。{{launchMonth}}の発売を目標に開発中で、購入・試用はできません。">
+<meta name="description" content="小さな飲食店で入庫と残数確認を簡単にしたい方へ。Windows向け在庫管理アプリIMSの操作を3画面で紹介し、Excelの継続、自作、IMSを使った自社開発の費用と手間を比較します。月額版は{{licenseRate}}の予定。{{launchDate}}の発売を目標に開発中で、購入・試用はできません。">
 <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://kale1205.github.io/fde-site/ja/ims.html">
   <link rel="alternate" hreflang="en" href="https://kale1205.github.io/fde-site/ims.html">
@@ -64,7 +64,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Baked Kale FDE">
 <meta property="og:title" content="在庫管理ソフト IMS｜飲食店の入庫・残数確認と自社開発の費用比較 | Baked Kale">
-<meta property="og:description" content="小さな飲食店で入庫と残数確認を簡単にしたい方へ。Windows向け在庫管理アプリIMSの操作を3画面で紹介し、Excelの継続、自作、IMSを使った自社開発の費用と手間を比較します。月額版は{{licenseRate}}の予定。{{launchMonth}}の発売を目標に開発中で、購入・試用はできません。">
+<meta property="og:description" content="小さな飲食店で入庫と残数確認を簡単にしたい方へ。Windows向け在庫管理アプリIMSの操作を3画面で紹介し、Excelの継続、自作、IMSを使った自社開発の費用と手間を比較します。月額版は{{licenseRate}}の予定。{{launchDate}}の発売を目標に開発中で、購入・試用はできません。">
 <meta property="og:url" content="https://kale1205.github.io/fde-site/ja/ims.html">
 
 
@@ -117,7 +117,7 @@
       "operatingSystem": "Windows",
       "applicationSubCategory": "在庫管理ソフト",
       "creativeWorkStatus": "開発中",
-      "description": "小さな飲食店で入庫と残数確認を簡単にしたい方へ。Windows向け在庫管理アプリIMSの操作を3画面で紹介し、Excelの継続、自作、IMSを使った自社開発の費用と手間を比較します。月額版は{{licenseRate}}の予定。{{launchMonth}}の発売を目標に開発中で、購入・試用はできません。",
+      "description": "小さな飲食店で入庫と残数確認を簡単にしたい方へ。Windows向け在庫管理アプリIMSの操作を3画面で紹介し、Excelの継続、自作、IMSを使った自社開発の費用と手間を比較します。月額版は{{licenseRate}}の予定。{{launchDate}}の発売を目標に開発中で、購入・試用はできません。",
       "featureList": [
         "在庫一覧と検索",
         "入庫記録",
@@ -395,7 +395,7 @@
 <details><summary>小さなお店にはどんな在庫管理アプリがおすすめですか？</summary><p>まずはお店の端末で使えて、入庫後に残数と履歴を一緒に見られるものを選びましょう。IMSの初回はWindows向けのインストール型アプリを予定しています。必要なWindowsのバージョンと動作要件は発売前にご案内します。iOS版とiPadOS版の提供時期は未定です。</p></details>
 <details><summary>自社向けに改修する場合、保守は誰が担当しますか？</summary><p>IMS License Plusでは、購入者がソースコード、更新、セキュリティを管理します。月額版のUpdatesは含まれません。Baked Kaleによる受託改修や保守の提供範囲は未定です。</p></details>
 <details><summary>IMSの月額料金と買い切り価格はいくらですか？</summary><p>IMS Licenseは{{licenseRate}}の予定です。月額料金にはIMSの利用料とUpdatesが含まれます。ソースコード付きのIMS License Plusは買い切りで、{{plusRate}}の予定です。更新・管理は購入者が行います。詳しくは<a href="license.html">ライセンスと利用条件</a>をご確認ください。</p></details>
-<details><summary>今すぐ購入や試用はできますか？</summary><p>現在、IMSの購入や試用はできません。{{launchMonth}}の発売を目標に開発中です。発売日は未定で、体験版の提供予定はありません。月額制のIMS Licenseは、発売後の契約初月を無料とする予定です。開発版の操作映像は<a href="goals.html#layered-desk">概要ページ</a>でご覧いただけます。</p></details>
+<details><summary>今すぐ購入や試用はできますか？</summary><p>現在、IMSの購入や試用はできません。{{launchDate}}の発売を目標に開発中です。発売日は確定しておらず、変更になる場合があります。体験版の提供予定はありません。月額制のIMS Licenseは、発売後の契約初月を無料とする予定です。開発版の操作映像は<a href="goals.html#layered-desk">概要ページ</a>でご覧いただけます。</p></details>
 </div></section>
 </main>
 <footer class="site-footer section-frame"><a class="v6-footer-brand" href="./" aria-label="Baked Kale ホーム"><img src="../assets/bakedkale-character-intact.png" width="48" height="48" alt=""><span aria-hidden="true">Baked Kale</span></a><nav class="footer-nav" aria-label="フッターナビゲーション"><a href="./">トップ</a><a href="ims.html" data-ims-destination aria-current="page">IMS・FDE製品</a><a href="lp/" data-lp-destination>広告・LP制作</a><a href="goals.html">概要</a><a href="contact.html">お問い合わせ</a></nav><small>© 2026 Baked Kale FDE</small></footer>

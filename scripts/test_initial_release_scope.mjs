@@ -50,22 +50,40 @@ test('Japanese IMS FAQ explains the launch target, trial availability and first 
   const answer = html.match(/<summary>今すぐ購入や試用はできますか？<\/summary><p>(.*?)<\/p>/)?.[1];
   assert.ok(answer, 'purchase and trial FAQ must have an answer');
   assert.match(answer, /購入や試用はできません/);
-  assert.match(answer, /2027年1月の発売を目標/);
-  assert.match(answer, /発売日は未定/);
+  assert.match(answer, /2027年3月1日の発売を目標/);
+  assert.match(answer, /発売日は確定しておらず、変更になる場合があります/);
   assert.match(answer, /体験版の提供予定はありません/);
   assert.match(answer, /href="goals\.html#layered-desk"/);
   assert.match(answer, /IMS License.*発売後の契約初月を無料/);
 });
 
+const expectedTarget = {
+  en: 'Target launch: March 1, 2027',
+  ja: '発売目標：2027年3月1日',
+  zh: '目标发布日期：2027年3月1日',
+};
+const oldTarget = /November 1, 2026|2026年11月1日|January\s+(?:\d+,\s*)?2027|2027\s*年\s*0?1\s*月|2027-01-\d{2}/i;
+
+test('Japanese entrance metadata and Excel guide stay aligned with the unconfirmed IMS target', () => {
+  for (const file of ['ja/index.html', 'ja/guide/excel-inventory.html']) {
+    const html = read(file);
+    assert.match(html, /2027年3月1日の発売を目標に開発中/);
+    assert.doesNotMatch(html, oldTarget);
+  }
+  assert.match(read('ja/guide/excel-inventory.html'), /現在は購入・試用できません/);
+});
+
 for (const [locale,prefix] of [['en',''],['ja','ja/'],['zh','zh/']]) {
   const copy = initialReleaseCopy[locale];
-  test(locale + ': purchase surfaces show the target month without a specific launch day', () => {
+  test(locale + ': purchase surfaces show the same provisional target date', () => {
     const target = releaseCopy[locale].date;
-    assert.match(target, /(?:January 2027|2027年1月)$/);
+    assert.equal(target, expectedTarget[locale]);
     for (const page of ['ims','license','order']) {
       const html = read(prefix + page + '.html');
       assert.equal(html.split(target).length, 2, page);
-      assert.doesNotMatch(html, /November 1, 2026|2026年11月1日|January \d+, 2027|2027年1月\d+日|2027-01-\d{2}/);
+      assert.doesNotMatch(html, oldTarget);
+      if (page === 'ims' && locale === 'en') assert.match(html, /aiming for March 1, 2027, but the launch date is unconfirmed/);
+      if (page === 'ims' && locale === 'zh') assert.match(html, /目标是 2027 年 3 月 1 日发布，具体日期和优惠时间尚未确定/);
     }
     for (const page of ['index','goals','contact','customer']) {
       assert.ok(!read(prefix + page + '.html').includes(target), 'no extra release notices');
